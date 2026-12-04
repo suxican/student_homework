@@ -17,7 +17,7 @@
 
 ## 下一步
 
-1. **Codex 复核 PRD v0.3**：对照 docs/ai/tasks/T001.md 里 2 个 P0、3 个 P1 逐项查；用户确认第 11 节三个默认值。
+1. **Codex 复核 PRD v0.3**：对照 docs/ai/tasks/T001.md 里 2 个 P0、3 个 P1 逐项查；第 11 节三个默认值已由用户确认。
 2. **用户把任务书原文放入仓库**（如 docs/00-任务书原文.md），用于核验第 4～13 节功能覆盖。
 3. T001 通过后：合并 task/T001 → main（会与 T002 在 PROGRESS/CHANGELOG/TASKS/HANDOFF 有文本冲突，需手工合并）；T003 改回 IN_PROGRESS，按 PRD v0.3 补位新增需求，并同步 docs/02 功能表的首发口径。
 4. 可并行启动 T004。
