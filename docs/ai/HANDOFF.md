@@ -3,23 +3,24 @@
 > 每次会话结束时**覆盖写**本文件，只保留最新状态。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-04
-- **更新者**：Codex
-- **当前分支**：task/T001（基于 main 的 init）。另有 task/T003（1 个提交，草稿）。均未推送、未合并。
+- **更新者**：Claude
+- **当前分支**：task/T001（PRD v0.3）。main 已含 T002（41 条知识点，2f38a9f）；task/T001 基于 init，尚未同步 main。task/T003 为草稿。未推送 task/*。
 
 ## 进行中的任务
 
 | ID | 标题 | 状态 | 执行者 | 分支/worktree |
 |---|---|---|---|---|
-| T001 | PRD v0.2 复审 | CHANGES_REQUESTED | Claude | task/T001 |
-| T002 | 审核五上数学 36 个知识点草稿 | CHANGES_REQUESTED | 用户（审核：Antigravity） | 工作区未提交（docs/ai/tasks/T002.md） |
+| T001 | PRD v0.3 复核 | REVIEW | Claude（审核：Codex） | task/T001 |
+| T002 | 审核五上数学知识点（41 条） | DONE（已在 main） | 用户 / Antigravity | main |
 | T003 | 信息架构与核心流程 | BLOCKED（依赖 T001） | Claude | task/T003 |
-| T004 | 新旧教材一至四年级对比 | TODO（依赖 T002） | — | — |
+| T004 | 新旧教材一至四年级对比 | TODO（依赖 T002 已满足，可启动） | — | — |
 
 ## 下一步
 
-1. **修订 T001 PRD**：按 docs/ai/tasks/T001.md 的 Codex 复审意见，先统一第三方图片授权与 AI 数学题放行规则，再补齐初始化、证据更正、追溯与备份还原的边界。补充任务书第 4～13 节原文用于核验。
-2. **T002**：用户审阅 docs/ai/tasks/T002.md 中 Antigravity 的审核意见（9 项 P1、若干 P2），决定是否新增 / 拆分知识点（商与被除数的大小关系、商的近似数与循环小数拆分、平移求不规则图形面积、含字母式子化简与代入求值、用字母表示规律）以及发布前是否按教学顺序重排编号；确认后可授权 AI 修订 seeds/curriculum/math-rj2024-5a.json 并同步 docs/10。
-3. T001 通过并获用户同意合并后：合并 task/T001 → main；把 T003 改回 IN_PROGRESS，按 PRD v0.2 在 docs/04、docs/05 中补位新增需求（F-PRO-07、F-REC-11、F-GEN-08、F-PRA-10、F-AIC-07、F-OPS-05），再提交审核。
+1. **Codex 复核 PRD v0.3**：对照 docs/ai/tasks/T001.md 里 2 个 P0、3 个 P1 逐项查；用户确认第 11 节三个默认值。
+2. **用户把任务书原文放入仓库**（如 docs/00-任务书原文.md），用于核验第 4～13 节功能覆盖。
+3. T001 通过后：合并 task/T001 → main（会与 T002 在 PROGRESS/CHANGELOG/TASKS/HANDOFF 有文本冲突，需手工合并）；T003 改回 IN_PROGRESS，按 PRD v0.3 补位新增需求，并同步 docs/02 功能表的首发口径。
+4. 可并行启动 T004。
 
 ## 本次交接说明
 
