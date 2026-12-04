@@ -5,7 +5,7 @@
 
 | ID | 标题 | 状态 | 依赖 | 建议工具 | 执行者 | 审核者 |
 |---|---|---|---|---|---|---|
-| T001 | 第二阶段：PRD 与知识点体系（任务书覆盖验收发现缺口） | CHANGES_REQUESTED | 无 | Claude | Claude | Codex / 用户 |
+| T001 | 第二阶段：PRD 与知识点体系（v0.5 待覆盖复核） | REVIEW | 无 | Claude | Claude | Codex / 用户 |
 | T002 | 审核五上数学 36 个知识点草稿 | CHANGES_REQUESTED | 无 | 用户 | 用户 | Antigravity |
 | T003 | 第三阶段：信息架构与核心流程细化 | BLOCKED（依赖 T001；草稿在 task/T003） | T001 | Claude / Codex | Claude | 用户 |
 | T004 | 新旧教材一至四年级数学对比，标注“可能未学过”的前置知识点 | TODO | T002 | Claude / Codex | | 用户 |
