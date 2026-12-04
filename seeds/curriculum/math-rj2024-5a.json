@@ -615,7 +615,8 @@
             "先旋转与旋转中心相连的两条边，再连接其余部分"
           ],
           "prerequisites": [
-            "MATH-PRE-GEO-05"
+            "MATH-PRE-GEO-05",
+            "MATH-PRE-GEO-06"
           ],
           "importance": 3,
           "difficulty": 4
@@ -726,7 +727,8 @@
           ],
           "prerequisites": [
             "MATH-RJ2024-5A-U05-K01",
-            "MATH-RJ2024-5A-U05-K02"
+            "MATH-RJ2024-5A-U05-K02",
+            "MATH-PRE-REL-01"
           ],
           "importance": 3,
           "difficulty": 3
@@ -1254,5 +1256,69 @@
     "review_status": "pending",
     "version": 1,
     "optional": false
-  }
+  },
+  "prerequisite_knowledge_points": [
+    {
+      "code": "MATH-PRE-DEC-01",
+      "name": "小数的意义、读写与数位"
+    },
+    {
+      "code": "MATH-PRE-DEC-02",
+      "name": "小数的性质与大小比较"
+    },
+    {
+      "code": "MATH-PRE-DEC-03",
+      "name": "小数点移动引起小数大小变化"
+    },
+    {
+      "code": "MATH-PRE-DEC-04",
+      "name": "小数加减法"
+    },
+    {
+      "code": "MATH-PRE-INT-01",
+      "name": "多位数乘法（笔算）"
+    },
+    {
+      "code": "MATH-PRE-INT-02",
+      "name": "除数是两位数的除法"
+    },
+    {
+      "code": "MATH-PRE-INT-03",
+      "name": "商不变的规律"
+    },
+    {
+      "code": "MATH-PRE-INT-04",
+      "name": "运算定律（加法、乘法交换律、结合律、分配律）"
+    },
+    {
+      "code": "MATH-PRE-GEO-01",
+      "name": "长方形、正方形的面积"
+    },
+    {
+      "code": "MATH-PRE-GEO-02",
+      "name": "平行四边形与梯形的认识、高"
+    },
+    {
+      "code": "MATH-PRE-GEO-03",
+      "name": "三角形的认识、高"
+    },
+    {
+      "code": "MATH-PRE-GEO-04",
+      "name": "从不同方向观察物体"
+    },
+    {
+      "code": "MATH-PRE-GEO-05",
+      "name": "轴对称、平移的初步认识"
+    },
+    {
+      "code": "MATH-PRE-GEO-06",
+      "name": "辨认旋转中心和方向",
+      "maybe_not_learned": true
+    },
+    {
+      "code": "MATH-PRE-REL-01",
+      "name": "从不同情境概括加法或乘法关系",
+      "maybe_not_learned": true
+    }
+  ]
 }
