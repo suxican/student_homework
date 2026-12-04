@@ -1,0 +1,1032 @@
+{
+  "schema_version": 1,
+  "edition": {
+    "code": "MATH-RJ2024",
+    "subject": "MATH",
+    "publisher": "人民教育出版社",
+    "approved_year": 2024
+  },
+  "volume": {
+    "code": "MATH-RJ2024-5A",
+    "grade": 5,
+    "term": "上",
+    "first_used": "2026-09",
+    "catalog_verified_at": "2026-12-04"
+  },
+  "status_note": "单元、小节标题已按课本（纸质目录页与电子版）核对（2026-12-04）；知识点内容全部待家长审核。",
+  "units": [
+    {
+      "code": "MATH-RJ2024-5A-U01",
+      "order": 1,
+      "name": "观察简单组合体",
+      "catalog_status": "section_verified",
+      "lessons": [],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U01-K01",
+          "name": "从不同方向观察组合体",
+          "description": "从前面、上面、左面观察由小正方体搭成的组合体，画出看到的形状图。",
+          "objectives": [
+            "能辨认并画出组合体从三个方向看到的形状"
+          ],
+          "common_errors": [
+            "把左面看到的形状画成右面看到的",
+            "漏画被挡住但仍可见的一层",
+            "把看到的形状图画成立体图"
+          ],
+          "methods": [
+            "先数每个方向上每一列有几层，再画方格"
+          ],
+          "prerequisites": [
+            "MATH-PRE-GEO-04"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U01-K02",
+          "name": "根据一个方向的形状图摆组合体",
+          "description": "已知从一个方向看到的形状，摆出符合要求的组合体，并认识摆法可能不唯一。",
+          "objectives": [
+            "能摆出至少一种符合要求的组合体",
+            "知道仅凭一个方向的形状图往往不能唯一确定组合体"
+          ],
+          "common_errors": [
+            "认为只有一种摆法",
+            "忽略被挡住的方块"
+          ],
+          "methods": [
+            "先按形状图摆出看得见的一层，再考虑后面可以添加的位置"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U01-K01"
+          ],
+          "importance": 2,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U01-K03",
+          "name": "根据三个方向的形状图还原组合体",
+          "description": "综合从前面、上面、左面看到的形状，推断组合体的搭法及小正方体的个数（或个数范围）。",
+          "objectives": [
+            "能根据三视图还原组合体",
+            "能判断最少、最多需要几个小正方体"
+          ],
+          "common_errors": [
+            "只用两个方向的信息",
+            "数个数时重复计算或遗漏"
+          ],
+          "methods": [
+            "以上面看到的形状为底图，在每个格子里标出该位置的层数"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U01-K02"
+          ],
+          "importance": 2,
+          "difficulty": 4
+        }
+      ],
+      "type": "unit",
+      "page_start": 1,
+      "page_end": 6,
+      "lessons_note": "课本本单元正文不设小节标题（以例题组织），只列出了带标题的选学活动与整理和复习。"
+    },
+    {
+      "code": "MATH-RJ2024-5A-U02",
+      "order": 2,
+      "name": "小数乘法",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U02-L01",
+          "order": 1,
+          "name": "小数乘整数",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-L02",
+          "order": 2,
+          "name": "小数乘小数",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-L03",
+          "order": 3,
+          "name": "整数乘法运算律推广到小数",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-L04",
+          "order": 4,
+          "name": "整理和复习",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U02-K01",
+          "name": "小数乘整数",
+          "description": "理解小数乘整数表示几个相同小数相加的和；通过把小数看作整数计算，再根据因数的小数位数点上小数点。",
+          "objectives": [
+            "说清算理",
+            "能正确笔算小数乘整数"
+          ],
+          "common_errors": [
+            "积的小数点位置错误",
+            "竖式按小数点对齐而不是末位对齐"
+          ],
+          "methods": [
+            "先按整数乘法计算，再看因数中有几位小数，就从积的右边数出几位点上小数点"
+          ],
+          "prerequisites": [
+            "MATH-PRE-INT-01",
+            "MATH-PRE-DEC-01",
+            "MATH-PRE-DEC-03"
+          ],
+          "importance": 3,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-K02",
+          "name": "小数乘小数",
+          "description": "积的小数位数等于两个因数小数位数之和；位数不够时在前面补 0，积末尾的 0 可以去掉。",
+          "objectives": [
+            "能正确笔算小数乘小数",
+            "能处理补 0 与去 0"
+          ],
+          "common_errors": [
+            "积的小数位数数错",
+            "位数不够时忘记补 0",
+            "先去掉末尾 0 再点小数点导致位数错误"
+          ],
+          "methods": [
+            "先点小数点，再化简末尾的 0"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U02-K01"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-K07",
+          "name": "积的近似数",
+          "description": "根据需要按“四舍五入”法保留一定的小数位数，求出积的近似数。",
+          "objectives": [
+            "能按要求保留小数位数"
+          ],
+          "common_errors": [
+            "没有多算一位就四舍五入",
+            "保留位数后去掉了末尾应保留的 0（如保留两位写成 3.5 而不是 3.50）"
+          ],
+          "methods": [
+            "先算出准确积，再看要保留位数的下一位"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U02-K02"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-K03",
+          "name": "积与乘数的大小关系",
+          "description": "一个数（0 除外）乘大于 1 的数，积比原数大；乘小于 1 的数，积比原数小；乘 1 积不变。",
+          "objectives": [
+            "不计算也能判断积与原数的大小关系"
+          ],
+          "common_errors": [
+            "认为乘法的积一定比因数大"
+          ],
+          "methods": [
+            "看另一个因数与 1 的大小关系"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U02-K02"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-K04",
+          "name": "运算律推广到小数乘法",
+          "description": "整数乘法的交换律、结合律、分配律对小数同样适用，可用于简便计算。",
+          "objectives": [
+            "能用运算律对小数乘法进行简便计算"
+          ],
+          "common_errors": [
+            "分配律只乘了其中一项",
+            "凑整时拆数错误（如 1.25×8.8 拆成 1.25×8+8）"
+          ],
+          "methods": [
+            "找能凑整的数对（如 0.25 与 4、1.25 与 8）"
+          ],
+          "prerequisites": [
+            "MATH-PRE-INT-04",
+            "MATH-RJ2024-5A-U02-K02"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-K05",
+          "name": "小数乘法估算解决实际问题",
+          "description": "在购物等实际问题中，根据需要把小数估成整数或整十数进行估算，判断够不够、大约多少。",
+          "objectives": [
+            "能选择合适的估算策略并说明理由"
+          ],
+          "common_errors": [
+            "该估大时估小（判断钱够不够时）",
+            "把估算结果当精确结果"
+          ],
+          "methods": [
+            "判断“够不够”时往大估，判断“至少需要”时按题意选择"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U02-K02"
+          ],
+          "importance": 2,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U02-K06",
+          "name": "分段计费问题",
+          "description": "出租车、水电费等按不同区间不同单价计费的问题，分段计算后求和。",
+          "objectives": [
+            "能找出各段的数量与单价并正确计算总费用"
+          ],
+          "common_errors": [
+            "起步价包含的部分被重复计算",
+            "分段边界算错（如超出 3 千米的部分）"
+          ],
+          "methods": [
+            "列表或画线段图标出每一段"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U02-K02"
+          ],
+          "importance": 2,
+          "difficulty": 4
+        }
+      ],
+      "type": "unit",
+      "page_start": 7,
+      "page_end": 23
+    },
+    {
+      "code": "MATH-RJ2024-5A-U03",
+      "order": 3,
+      "name": "小数除法",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U03-L01",
+          "order": 1,
+          "name": "除数是整数的小数除法",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U03-L02",
+          "order": 2,
+          "name": "一个数除以小数",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U03-L03",
+          "order": 3,
+          "name": "整理和复习",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U03-K01",
+          "name": "除数是整数的小数除法",
+          "description": "按整数除法计算，商的小数点与被除数的小数点对齐；整数部分不够商 1 时商 0；有余数时在余数后添 0 继续除。",
+          "objectives": [
+            "能正确笔算除数是整数的小数除法"
+          ],
+          "common_errors": [
+            "商的小数点位置错误",
+            "整数部分不够除时漏写 0",
+            "中间不够商时漏写 0"
+          ],
+          "methods": [
+            "先确定商的小数点位置，再逐位商"
+          ],
+          "prerequisites": [
+            "MATH-PRE-INT-02",
+            "MATH-PRE-DEC-01"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U03-K02",
+          "name": "一个数除以小数",
+          "description": "利用商不变的规律，把除数转化为整数，被除数的小数点同时向右移动相同的位数，位数不够时补 0。",
+          "objectives": [
+            "能把除数是小数的除法转化为除数是整数的除法并正确计算"
+          ],
+          "common_errors": [
+            "只移动除数的小数点",
+            "被除数位数不够时忘记补 0",
+            "移动位数不一致"
+          ],
+          "methods": [
+            "看除数有几位小数，被除数和除数的小数点就同时右移几位"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U03-K01",
+            "MATH-PRE-INT-03",
+            "MATH-PRE-DEC-03"
+          ],
+          "importance": 3,
+          "difficulty": 4
+        },
+        {
+          "code": "MATH-RJ2024-5A-U03-K03",
+          "name": "小数除法解决实际问题",
+          "description": "用小数除法解决平均分、包含、单价等实际问题，并根据实际情况处理结果（如“进一”“去尾”）。",
+          "objectives": [
+            "能列式计算并结合实际处理商"
+          ],
+          "common_errors": [
+            "装箱、租车问题该进一时去尾",
+            "单位不统一"
+          ],
+          "methods": [
+            "算完后回到题目情境检查结果是否合理"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U03-K02"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U03-K04",
+          "name": "商的近似数与循环小数",
+          "description": "除不尽时按要求取商的近似数；认识循环小数、循环节及其简便写法，知道循环小数是无限小数；可用计算器探索规律。",
+          "objectives": [
+            "能按要求取商的近似数",
+            "能用简便形式写循环小数"
+          ],
+          "common_errors": [
+            "保留位数时没有多除一位再四舍五入",
+            "循环点标错位置",
+            "把有限小数当成循环小数"
+          ],
+          "methods": [
+            "要保留几位小数，就除到下一位"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U03-K01"
+          ],
+          "importance": 2,
+          "difficulty": 3
+        }
+      ],
+      "type": "unit",
+      "page_start": 24,
+      "page_end": 38
+    },
+    {
+      "code": "MATH-RJ2024-5A-U04",
+      "order": 4,
+      "name": "图形的运动",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U04-L01",
+          "order": 1,
+          "name": "轴对称",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-L02",
+          "order": 2,
+          "name": "平移",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-L03",
+          "order": 3,
+          "name": "旋转",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-L04",
+          "order": 4,
+          "name": "设计图案",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-L05",
+          "order": 5,
+          "name": "整理和复习",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U04-K01",
+          "name": "轴对称",
+          "description": "认识轴对称图形及对称轴；知道对应点到对称轴距离相等，对应点连线与对称轴垂直；在方格纸上补全轴对称图形。",
+          "objectives": [
+            "能找出对称轴",
+            "能在方格纸上补全轴对称图形"
+          ],
+          "common_errors": [
+            "把平行四边形当作轴对称图形",
+            "补图时对应点距离数错格子"
+          ],
+          "methods": [
+            "先找关键点，数出到对称轴的格数，再画对应点并连线"
+          ],
+          "prerequisites": [
+            "MATH-PRE-GEO-05"
+          ],
+          "importance": 3,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-K02",
+          "name": "平移",
+          "description": "说清平移的方向和距离；在方格纸上画出平移后的图形。",
+          "objectives": [
+            "能描述并画出平移"
+          ],
+          "common_errors": [
+            "数格子时数的是图形间的空格而不是对应点之间的距离"
+          ],
+          "methods": [
+            "选一个关键点，数它移动了几格"
+          ],
+          "prerequisites": [
+            "MATH-PRE-GEO-05"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-K03",
+          "name": "旋转",
+          "description": "说清旋转中心、方向（顺时针、逆时针）和角度；在方格纸上画出绕一点旋转 90° 后的图形。",
+          "objectives": [
+            "能描述并画出旋转 90° 后的图形"
+          ],
+          "common_errors": [
+            "顺时针、逆时针弄反",
+            "旋转中心找错",
+            "只转了一条边"
+          ],
+          "methods": [
+            "先旋转与旋转中心相连的两条边，再连接其余部分"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U04-K02"
+          ],
+          "importance": 3,
+          "difficulty": 4
+        },
+        {
+          "code": "MATH-RJ2024-5A-U04-K04",
+          "name": "运用图形运动设计图案",
+          "description": "说出一个图案是由基本图形经过哪些轴对称、平移、旋转得到的，并能设计简单图案。",
+          "objectives": [
+            "能分析图案的形成过程"
+          ],
+          "common_errors": [
+            "把旋转说成平移"
+          ],
+          "methods": [
+            "先找基本图形，再看它每一步怎么运动"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U04-K01",
+            "MATH-RJ2024-5A-U04-K02",
+            "MATH-RJ2024-5A-U04-K03"
+          ],
+          "importance": 1,
+          "difficulty": 3
+        }
+      ],
+      "type": "unit",
+      "page_start": 39,
+      "page_end": 54
+    },
+    {
+      "code": "MATH-RJ2024-5A-U05",
+      "order": 5,
+      "name": "用字母表示数和数量关系",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U05-L01",
+          "order": 1,
+          "name": "探秘百数表",
+          "optional": true
+        },
+        {
+          "code": "MATH-RJ2024-5A-U05-L02",
+          "order": 2,
+          "name": "整理和复习",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U05-K01",
+          "name": "用字母表示数",
+          "description": "用字母表示一个未知的或变化的数；理解同一式子中相同字母表示同一个数。",
+          "objectives": [
+            "能用字母表示数"
+          ],
+          "common_errors": [
+            "认为不同字母一定表示不同的数"
+          ],
+          "methods": [
+            "把具体数换成字母试一试"
+          ],
+          "prerequisites": [],
+          "importance": 3,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U05-K02",
+          "name": "含字母式子的书写规则",
+          "description": "数字与字母、字母与字母相乘时乘号可写成“·”或省略，数字写在字母前面；a×a 写作 a²，并区分 a² 与 2a。",
+          "objectives": [
+            "能按规则正确书写含字母的式子"
+          ],
+          "common_errors": [
+            "把 a² 当作 a×2",
+            "加号、减号也省略",
+            "数字写在字母后面"
+          ],
+          "methods": [
+            "只有乘号可以省略"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U05-K01"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U05-K03",
+          "name": "用字母表示数量关系",
+          "description": "根据情境用含字母的式子表示数量关系，如年龄差、单价×数量、比某数多几。",
+          "objectives": [
+            "能根据文字描述写出含字母的式子"
+          ],
+          "common_errors": [
+            "“比 a 少 3”写成 3-a",
+            "漏掉括号"
+          ],
+          "methods": [
+            "先用文字写出数量关系，再把量替换成字母"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U05-K01"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U05-K04",
+          "name": "用字母表示运算定律和计算公式",
+          "description": "用字母表示交换律、结合律、分配律，以及长方形、正方形的周长和面积公式。",
+          "objectives": [
+            "能用字母写出运算定律与常用公式"
+          ],
+          "common_errors": [
+            "分配律写成 a×(b+c)=a×b+c"
+          ],
+          "methods": [
+            "用具体数代入检验"
+          ],
+          "prerequisites": [
+            "MATH-PRE-INT-04",
+            "MATH-PRE-GEO-01"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U05-K05",
+          "name": "等式的基本性质与求未知数",
+          "description": "等式两边同时加、减同一个数，或同时乘、除以同一个不为 0 的数，等式仍成立，并能用字母表示；利用等式的基本性质求含一个字母的等式中的未知数（如 a+25=37、6m=9）。",
+          "objectives": [
+            "能用字母表示等式的基本性质",
+            "能利用等式的基本性质求简单等式中的未知数"
+          ],
+          "common_errors": [
+            "只在等式一边进行运算",
+            "两边除以 0",
+            "把 6m=9 算成 m=9-6"
+          ],
+          "methods": [
+            "看未知数被加、减、乘还是除，就在两边做相反的运算"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U05-K02"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U05-K06",
+          "name": "探秘百数表（选学）",
+          "description": "用含字母的式子表示百数表中相邻数之间的关系并探索规律。",
+          "objectives": [
+            "能用字母表示数表中的规律"
+          ],
+          "common_errors": [
+            "上下相邻关系写成 ±1"
+          ],
+          "methods": [
+            "先用具体数找规律，再用字母概括"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U05-K03"
+          ],
+          "importance": 1,
+          "difficulty": 3,
+          "optional": true
+        }
+      ],
+      "type": "unit",
+      "page_start": 55,
+      "page_end": 71,
+      "lessons_note": "课本本单元正文不设小节标题（以例题组织），只列出了带标题的选学活动与整理和复习。"
+    },
+    {
+      "code": "MATH-RJ2024-5A-U06",
+      "order": 6,
+      "name": "多边形的面积",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U06-L01",
+          "order": 1,
+          "name": "平行四边形的面积",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-L02",
+          "order": 2,
+          "name": "三角形的面积",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-L03",
+          "order": 3,
+          "name": "梯形的面积",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-L04",
+          "order": 4,
+          "name": "组合图形的面积",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-L05",
+          "order": 5,
+          "name": "格点多边形的面积",
+          "optional": true
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-L06",
+          "order": 6,
+          "name": "整理和复习",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U06-K01",
+          "name": "平行四边形的面积",
+          "description": "通过剪拼转化成长方形，推导面积 = 底 × 高；底和高必须对应。",
+          "objectives": [
+            "能说清推导过程并计算面积"
+          ],
+          "common_errors": [
+            "用底乘邻边",
+            "底和高不对应"
+          ],
+          "methods": [
+            "先找到与底垂直的那条高"
+          ],
+          "prerequisites": [
+            "MATH-PRE-GEO-01",
+            "MATH-PRE-GEO-02"
+          ],
+          "importance": 3,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-K06",
+          "name": "公顷和平方千米",
+          "description": "认识较大的面积单位：1 公顷 = 10000 平方米，1 平方千米 = 100 公顷 = 1000000 平方米；能进行换算并估计实际面积。",
+          "objectives": [
+            "能进行平方米、公顷、平方千米之间的换算",
+            "对 1 公顷、1 平方千米有实际感受"
+          ],
+          "common_errors": [
+            "进率记成 1000",
+            "平方千米与千米混淆",
+            "换算方向弄反（大单位化小单位却除以进率）"
+          ],
+          "methods": [
+            "大单位化小单位乘进率，小单位化大单位除以进率"
+          ],
+          "prerequisites": [
+            "MATH-PRE-GEO-01"
+          ],
+          "importance": 3,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-K02",
+          "name": "三角形的面积",
+          "description": "两个完全一样的三角形可拼成平行四边形，面积 = 底 × 高 ÷ 2。",
+          "objectives": [
+            "能计算三角形面积，已知面积和底求高"
+          ],
+          "common_errors": [
+            "忘记除以 2",
+            "已知面积求高时忘记先乘 2"
+          ],
+          "methods": [
+            "先想对应的平行四边形"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U06-K01",
+            "MATH-PRE-GEO-03"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-K03",
+          "name": "梯形的面积",
+          "description": "两个完全一样的梯形可拼成平行四边形，面积 =（上底 + 下底）× 高 ÷ 2。",
+          "objectives": [
+            "能计算梯形面积及其逆向问题"
+          ],
+          "common_errors": [
+            "漏加上底或下底",
+            "忘记除以 2",
+            "括号缺失导致运算顺序错误"
+          ],
+          "methods": [
+            "列式时先写括号"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U06-K02",
+            "MATH-PRE-GEO-02"
+          ],
+          "importance": 3,
+          "difficulty": 3
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-K04",
+          "name": "组合图形的面积",
+          "description": "把组合图形分割或添补成学过的基本图形，再求和或求差。",
+          "objectives": [
+            "能选择合适方法求组合图形面积"
+          ],
+          "common_errors": [
+            "分割后某块用错数据",
+            "重叠部分重复计算"
+          ],
+          "methods": [
+            "在图上画出分割线并标出每块所需的数据"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U06-K01",
+            "MATH-RJ2024-5A-U06-K02",
+            "MATH-RJ2024-5A-U06-K03"
+          ],
+          "importance": 3,
+          "difficulty": 4
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-K05",
+          "name": "不规则图形面积的估计",
+          "description": "用数方格或转化成学过的图形的方法估计不规则图形的面积（课本在“阅读理解”中出现）。",
+          "objectives": [
+            "能估计不规则图形的面积"
+          ],
+          "common_errors": [
+            "不满格的计数规则用错"
+          ],
+          "methods": [
+            "满格与不满格分开数"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U06-K01"
+          ],
+          "importance": 1,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U06-K07",
+          "name": "格点多边形的面积（选学）",
+          "description": "探索格点多边形面积与边上格点数、内部格点数之间的关系。",
+          "objectives": [
+            "能通过数格点探索面积规律"
+          ],
+          "common_errors": [
+            "边上格点与内部格点数混"
+          ],
+          "methods": [
+            "列表记录格点数与面积"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U06-K04"
+          ],
+          "importance": 1,
+          "difficulty": 4,
+          "optional": true
+        }
+      ],
+      "type": "unit",
+      "page_start": 72,
+      "page_end": 94
+    },
+    {
+      "code": "MATH-RJ2024-5A-S01",
+      "order": 7,
+      "name": "有趣的密铺",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-S01-L01",
+          "order": 1,
+          "name": "有趣的密铺",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-S01-K01",
+          "name": "密铺",
+          "description": "认识密铺（平面图形无空隙、不重叠地铺满平面）；探究哪些图形能单独密铺，理解与拼接点处角度之和为 360° 有关。",
+          "objectives": [
+            "能判断常见图形能否密铺并说明理由"
+          ],
+          "common_errors": [
+            "认为正五边形能密铺"
+          ],
+          "methods": [
+            "看拼接点周围的角加起来是不是 360°"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U04-K02",
+            "MATH-RJ2024-5A-U04-K03"
+          ],
+          "importance": 1,
+          "difficulty": 3
+        }
+      ],
+      "type": "practice",
+      "page_start": 95,
+      "page_end": 97
+    },
+    {
+      "code": "MATH-RJ2024-5A-U07",
+      "order": 8,
+      "name": "可能性",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U07-L01",
+          "order": 1,
+          "name": "掷一掷",
+          "optional": true
+        },
+        {
+          "code": "MATH-RJ2024-5A-U07-L02",
+          "order": 2,
+          "name": "整理和复习",
+          "optional": false
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U07-K01",
+          "name": "事件的确定性与不确定性",
+          "description": "用“一定”“可能”“不可能”描述事件发生的情况。",
+          "objectives": [
+            "能正确判断并描述"
+          ],
+          "common_errors": [
+            "把“可能性很大”说成“一定”"
+          ],
+          "methods": [
+            "看所有可能结果中有没有、是不是全部"
+          ],
+          "prerequisites": [],
+          "importance": 2,
+          "difficulty": 1
+        },
+        {
+          "code": "MATH-RJ2024-5A-U07-K02",
+          "name": "可能性的大小",
+          "description": "根据数量多少判断可能性大小，并能按要求设计摸球等游戏。",
+          "objectives": [
+            "能比较可能性大小",
+            "能设计满足要求的方案"
+          ],
+          "common_errors": [
+            "认为可能性小的事件不会发生"
+          ],
+          "methods": [
+            "比较各种结果的数量"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U07-K01"
+          ],
+          "importance": 2,
+          "difficulty": 2
+        },
+        {
+          "code": "MATH-RJ2024-5A-U07-K03",
+          "name": "游戏规则的公平性",
+          "description": "判断游戏规则是否公平（双方获胜可能性是否相等），并能设计公平的游戏；课本在选学活动“掷一掷”和整理和复习中出现。",
+          "objectives": [
+            "能判断并说明理由"
+          ],
+          "common_errors": [
+            "只看结果种类不看每种结果出现的可能"
+          ],
+          "methods": [
+            "列表列出所有等可能的结果"
+          ],
+          "prerequisites": [
+            "MATH-RJ2024-5A-U07-K02"
+          ],
+          "importance": 1,
+          "difficulty": 3
+        }
+      ],
+      "type": "unit",
+      "page_start": 98,
+      "page_end": 106,
+      "lessons_note": "课本本单元正文不设小节标题（以例题组织），只列出了带标题的选学活动与整理和复习。"
+    },
+    {
+      "code": "MATH-RJ2024-5A-U08",
+      "order": 9,
+      "name": "复习与关联",
+      "catalog_status": "section_verified",
+      "lessons": [
+        {
+          "code": "MATH-RJ2024-5A-U08-L01",
+          "order": 1,
+          "name": "复习与关联",
+          "optional": false
+        },
+        {
+          "code": "MATH-RJ2024-5A-U08-L02",
+          "order": 2,
+          "name": "数学广角：植树问题",
+          "optional": true
+        }
+      ],
+      "knowledge_points": [
+        {
+          "code": "MATH-RJ2024-5A-U08-K01",
+          "name": "植树问题（选学）",
+          "description": "两端都栽：棵数 = 间隔数 + 1；只栽一端：棵数 = 间隔数；两端都不栽：棵数 = 间隔数 - 1；封闭图形：棵数 = 间隔数。",
+          "objectives": [
+            "能判断情况并正确计算"
+          ],
+          "common_errors": [
+            "不区分两端是否栽树，直接用总长 ÷ 间隔"
+          ],
+          "methods": [
+            "先画小段线段图找规律"
+          ],
+          "prerequisites": [],
+          "importance": 1,
+          "difficulty": 3,
+          "optional": true
+        }
+      ],
+      "page_start": 107,
+      "page_end": null,
+      "type": "unit"
+    }
+  ],
+  "defaults_for_all_knowledge_points": {
+    "source": "ai_draft",
+    "review_status": "pending",
+    "version": 1,
+    "optional": false
+  }
+}

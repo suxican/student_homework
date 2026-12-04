@@ -1,0 +1,48 @@
+# 机密与本地配置
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# 教材电子版（有版权，只在本地使用，不得提交）
+docs/教材电子版/
+
+# 学生数据与测试样本（不得提交真实学生信息、作业照片）
+samples/
+uploads/
+data/
+backups/
+*.dump
+*.sql.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node
+node_modules/
+dist/
+.vite/
+coverage/
+
+# 编辑器与系统
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# 模型文件
+models/
+*.onnx
+*.pdparams
