@@ -1,6 +1,6 @@
 # 08 API 接口设计
 
-> 状态：v0.1（第五阶段收口：§2、§19 已汇总，§3～§12 来自 T013，§13～§18 来自 T014）
+> 状态：v0.1（第五阶段收口：§2、§19 已汇总，§3～§12 来自 T013，§13～§18 来自 T014；第六阶段 T021 按原型缺口补了若干只读字段、1 个列表端点和 API Key 重输密码，决策 0014）
 > 分工见 `docs/ai/plans/第五阶段-数据库与API设计.md`。实现阶段改动接口时，先改对应章节，再同步 §2、§19。
 
 ## 1. 总则（所有章节共同遵守）
@@ -43,7 +43,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 | P-C02 | 初始化和首次建档 | §3.3.5～§3.3.6、§5.2.1、§12.2 | §3.1 |
 | P-C03 | 异常提示 | 纯前端。按当前请求的 HTTP 状态和 `code` 显示，离线由客户端检测 | §3.1 |
 | P-C04 | 系统维护 | §3.3.1 | §3.1 |
-| P-S01 | 学生首页 | §5.2.2、§6.3.1～§6.3.2、§7.2.1、§9.2.1 | §3.1 |
+| P-S01 | 学生首页 | §4.1、§5.2.2、§5.2.7、§6.3.1～§6.3.2、§6.4.1～§6.4.3、§7.2.1、§7.2.4、§9.2.1 | §3.1 |
 | P-S02 | 错题列表 | §6.5.1 | §3.1 |
 | P-S03 | 错题详情 | §4.2、§6.5.2～§6.5.8、§7.2.2、§12.3 | §3.1 |
 | P-S04 | 拍照、手录和写作资料 | §6.2、§6.3.3、§6.5.4 | §3.1 |
@@ -69,7 +69,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 | P-P09 | 掌握度详情 | §8.4.2～§8.4.5 | §3.1 |
 | P-P10 | 诊断 | §10.2.3、§6.5.2、§7.4.1、§12.3 | §3.1 |
 | P-P11 | 布置练习 | §7.2.2～§7.2.3、§8.2.1～§8.2.2 | §3.1 |
-| P-P12 | 组卷 | §11.2.1～§11.2.4 | §3.1 |
+| P-P12 | 组卷 | §11.2.1～§11.2.4、§11.2.1A | §3.1 |
 | P-P13 | 预览与下载 | §11.2.3～§11.2.6、§4.1～§4.2 | §3.1 |
 | P-P14 | 周报列表 | §10.3.1、§10.3.3 | §3.1 |
 | P-P15 | 周报详情 | §10.3.2、§12.3、§7.2.2、§11.2.1～§11.2.2 | §3.1 |
@@ -115,7 +115,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 | P-C02 | 初始化和首次建档 | §3.3.5～§3.3.6、§5.2.1、§12.2 |
 | P-C03 | 异常提示 | 纯前端。按当前请求的 HTTP 状态和 `code` 显示，离线由客户端检测 |
 | P-C04 | 系统维护 | §3.3.1 |
-| P-S01 | 学生首页 | §5.2.2、§6.3.1～§6.3.2、§7.2.1、§9.2.1 |
+| P-S01 | 学生首页 | §4.1、§5.2.2、§5.2.7、§6.3.1～§6.3.2、§6.4.1～§6.4.3、§7.2.1、§7.2.4、§9.2.1 |
 | P-S02 | 错题列表 | §6.5.1 |
 | P-S03 | 错题详情 | §4.2、§6.5.2～§6.5.8、§7.2.2、§12.3 |
 | P-S04 | 拍照、手录和写作资料 | §6.2、§6.3.3、§6.5.4 |
@@ -141,7 +141,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 | P-P09 | 掌握度详情 | §8.4.2～§8.4.5 |
 | P-P10 | 诊断 | §10.2.3、§6.5.2、§7.4.1、§12.3 |
 | P-P11 | 布置练习 | §7.2.2～§7.2.3、§8.2.1～§8.2.2 |
-| P-P12 | 组卷 | §11.2.1～§11.2.4 |
+| P-P12 | 组卷 | §11.2.1～§11.2.4、§11.2.1A |
 | P-P13 | 预览与下载 | §11.2.3～§11.2.6、§4.1～§4.2 |
 | P-P14 | 周报列表 | §10.3.1、§10.3.3 |
 | P-P15 | 周报详情 | §10.3.2、§12.3、§7.2.2、§11.2.1～§11.2.2 |
@@ -363,7 +363,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - `UploadPurpose = Literal["mistake_scan", "manual_figure", "writing_material"]`。过程照片由 §7.3.4 按题位接收。`UploadView = {id: UUID, purpose: UploadPurpose, exam_batch_id: UUID | None, exam_page_no: int | None, mime_type: str, width_px: int, height_px: int, preprocess_params: PreprocessParams, revision: int, file: FileRef, is_possible_duplicate: bool}`。重复提示来自同生图像指纹，换新键可明确重新上传。
 - `ExamBatch = {id: UUID, title: str, subject: Subject | None, exam_date_at: datetime | None, page_count: int, revision: int}`。多页图片同归 `exam_batch_id`，按 `exam_page_no` 和 ID 稳定展示。
 - `RecognitionState = Literal["queued", "preprocessing", "local_only", "gate_checking", "blocked_pii", "awaiting_auth", "revoked", "recognizing", "fallback_gate", "fallback", "cross_checking", "done", "failed"]`。`RecognitionJobView = {id: UUID, state: RecognitionState, upload_image_id: UUID, exam_batch_id: UUID | None, exam_page_no: int | None, target_vendor_id: UUID | None, revision: int, is_artifact_ready: bool, pii_blocked_boxes: list[{bbox_norm: Box, rule_code: str}], error_code: str | None, error_message: str | None, review_item_count: int, created_at: datetime}`。PII 命中只返回规则类别和坐标。对学生的待授权提示指向联系家长，对家长附厂商入口。
-- `ReviewState = Literal["ready_to_confirm", "pending_review", "unrecognizable", "discarded", "confirmed"]`。`RecognitionItemSummary = {id: UUID, recognition_task_id: UUID, exam_batch_id: UUID | None, item_order: int, review_state: ReviewState, is_low_confidence: bool, has_red_pen_conflict: bool, has_figure_pending_supplement: bool, unrecognizable_reason: str | None, discard_reason: str | None, confirmed_mistake_id: UUID | None, source: Source, confidence: float | None, revision: int}`。`confirmed_mistake_id` 供打开已入库记录或确认后打印。
+- `ReviewState = Literal["ready_to_confirm", "pending_review", "unrecognizable", "discarded", "confirmed"]`。`RecognitionItemSummary = {id: UUID, recognition_task_id: UUID, exam_batch_id: UUID | None, item_order: int, review_state: ReviewState, is_low_confidence: bool, has_red_pen_conflict: bool, has_figure_pending_supplement: bool, unrecognizable_reason: str | None, discard_reason: str | None, confirmed_mistake_id: UUID | None, stem_preview: str | None, can_confirm: bool, source: Source, confidence: float | None, revision: int}`。`confirmed_mistake_id` 供打开已入库记录或确认后打印。`stem_preview` 为清洗后题干的前 40 字摘要，不含答案、不含姓名等去标识前的内容，供首页和队列列表一行展示，免去逐条调 §6.4.1。`can_confirm` 按当前调用者派生：学生为 §6.4.3 学生分支的全部前置条件（开关开启、本人上传、`ready_to_confirm`、字段达标）；家长为 `ready_to_confirm` 或 `pending_review`。它只决定按钮是否显示，实际提交仍由 §6.4.3 重读状态判定（T021 补，来自 T017 跨任务事项 1）。
 - `FigureView = {region_id: UUID, region_kind: Literal["geometry", "table", "diagram"], bbox_norm: Box, supplement_note: str | None, file: FileRef}`。A 阶段配图为裁剪图和人工补录，图中文字或图形推断不作自动评分依据。
 - `RecognitionFieldName = Literal["bbox", "subject", "question_type", "stem", "options", "student_answer", "teacher_mark", "correct_answer", "solution", "primary_kp", "secondary_kps", "difficulty", "cause_candidates"]`。`FieldRef = {sub_index: int, field_name: RecognitionFieldName}`，单问题或整题属性为 0，多小问从 1 起。`FieldValue` 在 DTO 中按 `field_name` 判别，依次为 `Box | Subject | QuestionType | str | list[Option] | str | TeacherMark | str | str | list[KpCandidate] | list[KpCandidate] | int | list[CauseView]`。未知值为 `null`。知识点候选最多 3 项，`KpCandidate = {kp_code: str, name: str, source: Source, confidence: float | None}`，仅已发布版本。
 - `RecognitionField` 在 `FieldRef` 上增加 `{field_value: FieldValue | None, source: Source, confidence: float | None, threshold_applied: float, is_below_threshold: bool}`。监护人详情可附 `initial_ai_value`、`initial_confidence`、`recheck_ai_value`、`recheck_confidence`，预测值供人工对照。`TeacherMark` 为 `Literal["correct", "wrong", "partial", "unseen", "unclear"]`。`unseen` 指图中无明确批改标记，`unclear` 进入人工核查。
@@ -491,13 +491,13 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - 错误 `RECOGNITION_STRUCTURE_INVALID`、`STATE_CONFLICT`、`CONFLICT_REVISION`。
 - 重输密码 否 · 审计 是 · 作业 否（本地裁图） · 幂等 `Idempotency-Key`，原题修订与丢弃状态约束并发拆分。
 
-`unrecognizable` 允许按原因重拍、改手工录入或丢弃。一次确认以前可撤回提交动作。入库后保留错误事件与确认审计，修订题面和错因使用下节接口。已入库后对拍照确认执行撤销的状态迁移交由合并者统一 docs/05、07、13 后定义。
+`unrecognizable` 允许按原因重拍、改手工录入或丢弃。一次确认以前可撤回提交动作。入库后保留错误事件与确认审计，修订题面和错因使用下节接口。**已入库后的“撤销”本版不提供**：它牵动错题状态、错误事件、掌握度重放、FSRS 卡片与打印资格，须同时改 docs/05、07，已记入 PROGRESS 待办留待第七阶段前定义（T021 裁定，决策 0014）。P-P04 的“撤销上一题”只在提交前可用，入库后改动走 §6.5.5、§6.5.6 的内容更正。`next_item_id` 的范围：同一 `recognition_task_id`（跨页试卷为同一 `exam_batch_id`）内，按 `item_order` 排在当前项之后、仍为 `ready_to_confirm` 或 `pending_review` 的第一项；已确认和已丢弃的项跳过；没有则为 `null`。
 
 ### 6.5 错题本
 
 - `MistakeStatus = Literal["active", "mastered", "revoked"]`。`QuestionType = Literal["single_choice", "multiple_choice", "true_false", "fill_blank", "calculation", "word_problem", "short_answer", "reading_comp", "composite"]`。A 阶段使用数学六种小问题型和整题 `composite`。`Option = {id: str, text: str}`。`CauseCode` 采用 docs/07 §6.12 的 16 项枚举。`CauseInput = {cause_code: CauseCode, explanation: str | None, is_primary: bool}`。`CauseView` 再含 `{is_effective: bool, is_human_confirmed: bool, source: Source, confidence: float | None}`。
-- `KpLinkInput = {kp_code: str, kp_role: Literal["primary", "secondary"]}`。`KpLinkView` 再含 `{knowledge_point_version_id: UUID, source: Source, confidence: float | None}`。主/次关联以小问为单位，发布版本由服务端核验并写入。
-- `MistakeSummary = {id: UUID, status: MistakeStatus, source_type: Literal["recognition", "manual", "practice"], entry_mode: str, stem: str, question_type: QuestionType, difficulty: int, difficulty_source: Source, difficulty_confidence: float | None, exam_batch_id: UUID | None, exam_title_snapshot: str | None, mistake_group_id: UUID | None, occurrence_count: int, first_error_at: datetime, last_error_at: datetime, last_practiced_at: datetime | None, due_at: datetime | None, due_date: date | None, is_parent_confirmed: bool, revision: int, content_revision: int, history: MistakeHistory, source: Source, confidence: float | None}`。`MistakeHistory` 含 `hist_subject`、`hist_grade`、`hist_term_half`、`hist_textbook_edition_id`、`hist_textbook_edition_code`、`hist_term_id`、`hist_term_code`、`hist_unit_id`、`hist_unit_code` 各原列。学科、年级、学期和教材册次为已存快照，单元可空。
+- `KpLinkInput = {kp_code: str, kp_role: Literal["primary", "secondary"]}`。`KpLinkView` 再含 `{knowledge_point_version_id: UUID, kp_name: str, source: Source, confidence: float | None}`，`kp_name` 取绑定的知识点版本的名称，只读展示字段（T021 补，来自 T017 跨任务事项 2）。主/次关联以小问为单位，发布版本由服务端核验并写入。
+- `MistakeSummary = {id: UUID, status: MistakeStatus, source_type: Literal["recognition", "manual", "practice"], entry_mode: str, stem: str, question_type: QuestionType, difficulty: int, difficulty_source: Source, difficulty_confidence: float | None, exam_batch_id: UUID | None, exam_title_snapshot: str | None, mistake_group_id: UUID | None, occurrence_count: int, first_error_at: datetime, last_error_at: datetime, last_practiced_at: datetime | None, due_at: datetime | None, due_date: date | None, is_parent_confirmed: bool, revision: int, content_revision: int, history: MistakeHistory, source: Source, confidence: float | None}`。`MistakeHistory` 含 `hist_subject`、`hist_grade`、`hist_term_half`、`hist_textbook_edition_id`、`hist_textbook_edition_code`、`hist_term_id`、`hist_term_code`、`hist_unit_id`、`hist_unit_code` 各原列，另有只读展示字段 `hist_textbook_edition_name: str`、`hist_unit_name: str | None`，由服务端按已存的历史 ID 联表取名称，不新增存储列（docs/07 不变；T021 补，来自 T017 跨任务事项 2）。学科、年级、学期和教材册次为已存快照，单元可空。
 - `MistakeSubItem = {id: UUID, sub_index: int, stem: str | None, question_type: QuestionType, question_type_source: Source, question_type_confidence: float | None, options: list[Option], latest_student_answer: str | None, is_wrong_sub_item: bool, kp_links: list[KpLinkView], causes: list[CauseView], source: Source, confidence: float | None, revision: int}`。`MistakeDetail` 在 `MistakeSummary` 上增加 `{sub_items: list[MistakeSubItem], files: list[FileRef], figure_crops: list[FigureView], practice_count: int, correct_count: int, streak: int, answer_view_count: int, confirmed_content_revision: int | None, source_answer_record_id: UUID | None, source_practice_task_id: UUID | None, origin_mistake_id: UUID | None, has_ai_trace: bool}`。
 - `MistakeAnswers = {solution_note: str | None, sub_items: list[{id: UUID, sub_index: int, correct_answer: str | None, solution: str | None, source: Source, confidence: float | None}], files: list[FileRef]}`。仅家长详情附 `answers: MistakeAnswers`，学生通过 §6.5.7 主动展开。答案结构化契约用于服务端判分。
 - `MistakeContentInput = {stem: str, question_type: QuestionType, difficulty: int, solution_note: str | None, primary_upload_image_id: UUID | None, figure_upload_image_ids: list[UUID], sub_items: list[{sub_index: int, stem: str | None, question_type: QuestionType, options: list[Option], latest_student_answer: str | None, correct_answer: str | None, answer_spec: AnswerSpec | None, solution: str | None, is_wrong_sub_item: bool, kp_links: list[KpLinkInput], causes: list[CauseInput]}]}`。`AnswerSpec` 使用 docs/12 §2.1 的精确答案类型。服务端核验选择项编号、来源和必要条件，裁剪及配图使用同生的允许图件。对练习回流题可修订其知识点或错因，对关联原题的题面问题进入对应题目处理流程。
@@ -505,7 +505,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 6.5.1 `GET /students/{student_id}/mistakes`
 
 - 权限 `student_self`、`guardian_of_student` · 页面 `P-S02`、`P-S07`、`P-P07`
-- 请求 分页和可选筛选 `{hist_subject: Subject, hist_grade: int, hist_term_half: TermHalf, hist_textbook_edition_id: UUID, hist_term_id: UUID, hist_unit_id: UUID, lesson_id: UUID, kp_code: str, question_type: QuestionType, difficulty: int, cause_code: CauseCode, source_type: str, exam_batch_id: UUID, first_error_from: datetime, first_error_to: datetime, last_error_from: datetime, last_error_to: datetime, last_practiced_from: datetime, last_practiced_to: datetime, occurrence_count_min: int, occurrence_count_max: int, status: MistakeStatus, is_repeated: bool, is_due: bool, sort: Literal["last_error_at", "last_practiced_at", "due_at"]}`。课时由绑定的知识点版本关联派生。
+- 请求 分页和可选筛选 `{hist_subject: Subject, hist_grade: int, hist_term_half: TermHalf, hist_textbook_edition_id: UUID, hist_term_id: UUID, hist_unit_id: UUID, lesson_id: UUID, kp_code: str, question_type: QuestionType, difficulty: int, cause_code: CauseCode, source_type: str, exam_batch_id: UUID, first_error_from: datetime, first_error_to: datetime, last_error_from: datetime, last_error_to: datetime, last_practiced_from: datetime, last_practiced_to: datetime, occurrence_count_min: int, occurrence_count_max: int, status: MistakeStatus, is_repeated: bool, is_due: bool, is_parent_confirmed: bool, sort: Literal["last_error_at", "last_practiced_at", "due_at"]}`。课时由绑定的知识点版本关联派生。
 - 响应 `200 Page[MistakeSummary]`。默认按最近出错和 ID 倒序。重复按有效出错动作数 `≥ 2`，到期按卡片 `due_date`，学生视图只含 `active`、`mastered`。
 - 错误 `VALIDATION_FAILED`、`AUTH_FORBIDDEN`。
 - 重输密码 否 · 审计 否 · 作业 否 · 幂等 只读。
@@ -573,7 +573,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - `PracticeSource = Literal["daily_review", "daily_consolidation", "similar", "special", "parent_assigned", "daily_plan"]`。`PracticeStatus = Literal["preparing", "partially_ready", "ready", "in_progress", "grading", "graded", "awaiting_manual", "cancelled", "expired", "abandoned"]`。
 - `PracticeSummary = {id: UUID, subject: Subject, source: PracticeSource, status: PracticeStatus, plan_date: date | None, requested_count: int, actual_count: int | None, valid_until: datetime | None, started_at: datetime | None, submitted_at: datetime | None, graded_at: datetime | None, duration_sec: int | None, revision: int, created_at: datetime}`。
 - `SelectionBasis = {reason_codes: list[str], kp_codes: list[str], mistake_ids: list[UUID], cause_codes: list[CauseCode], selection_kind: Literal["reused", "generated", "original_mistake"] | None}`。`PracticeOpen = {practice: PracticeSummary, preparation_job: JobRef | None, grading_job: JobRef | None, selection_basis: SelectionBasis, slots: list[PracticeSlot]}`。
-- `PracticeSlot = {id: UUID, slot_no: int, state: Literal["filling", "filled", "dropped"], question_version_id: UUID | None, source_mistake_id: UUID | None, source_mistake_revision: int | None, target_mistake_id: UUID | None, target_kp_code: str | None, question_invalidated_at: datetime | None, selection_basis: SelectionBasis, stem: str | None, question_type: QuestionType | None, figures: list[FileRef], subquestions: list[PracticeSubQuestion], source: Source | None, confidence: float | None}`。`PracticeSubQuestion = {sub_index: int, stem: str | None, question_type: QuestionType, options: list[Option], hints_available: list[int], answer: AnswerDraftView | None}`。题位 ID 即算法的 `attempt_id`。题面持有固定版本引用，AI 派生内容按 §3.2 带来源与置信度，答题投影的字段白名单仅包括题面所需内容。
+- `PracticeSlot = {id: UUID, slot_no: int, state: Literal["filling", "filled", "dropped"], question_version_id: UUID | None, source_mistake_id: UUID | None, source_mistake_revision: int | None, target_mistake_id: UUID | None, target_kp_code: str | None, question_invalidated_at: datetime | None, selection_basis: SelectionBasis, stem: str | None, question_type: QuestionType | None, figures: list[FileRef], subquestions: list[PracticeSubQuestion], source: Source | None, confidence: float | None}`。`PracticeSubQuestion = {sub_index: int, stem: str | None, question_type: QuestionType, options: list[Option], hints_available: list[int], unit_choices: list[str] | None, has_preprinted_unit: bool, answer: AnswerDraftView | None}`。`unit_choices` 是题面绑定的同量纲单位候选（如 `["元", "角", "分"]`），供 docs/13 §6.2～§6.3 数字键盘的单位条使用，只含候选集合、不标出正确单位；`has_preprinted_unit=true`（空后已印单位）时前端不显示单位条（T021 补，来自 T017 跨任务事项 3）。题位 ID 即算法的 `attempt_id`。题面持有固定版本引用，AI 派生内容按 §3.2 带来源与置信度，答题投影的字段白名单仅包括题面所需内容。
 - `AnswerDraftView = {id: UUID, practice_slot_id: UUID, sub_index: int, phase: Literal["draft", "submitted", "graded"], answer_text: str | None, answer_options: list[str] | None, saved_at: datetime | None, duration_sec: int | None, revision: int, highest_hint_level: int | None}`。`AnswerInput = {revision: int, answer_text: str | None, answer_options: list[str] | None, saved_at: datetime | None, duration_sec: int | None}`。按题型选择文字或选项，空白用两者均空表示。判断题文本为 `true` 或 `false`，数学答案按 docs/12 的精确字符串传输。
 - `AnswerResult = Literal["independent_correct", "hint1_correct", "hint2_correct", "answer_viewed", "wrong", "unanswered"]`。`GradeVerdict = Literal["correct", "wrong", "unanswered"]`。`AnswerPhoto = {id: UUID, practice_slot_id: UUID, sub_index: int | None, content_type: str, size_bytes: int, taken_at: datetime, file: FileRef}`。
 - `PracticeAccepted = {practice: PracticeSummary, job: JobRef | None}`。有后台工作返回 `202` 和阶段作业引用。题库直接成卷、无需等待时返回 `201`，复用已有任务时返回 `200`。
@@ -664,7 +664,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 7.4.1 `GET /students/{student_id}/practice-tasks/{task_id}/result`
 
 - 权限 `student_self`、`guardian_of_student` · 页面 `P-S12`、`P-S13`、`P-P07`、`P-P20`、`P-P09`、`P-P10`
-- 请求 查询 `answer_record_id: UUID | None`，可定位同任务小问。响应 `200 {practice: PracticeSummary, correct_count: int, graded_count: int, accuracy: float | None, slots: list[{id: UUID, slot_no: int, question_invalidated_at: datetime | None, answers: list[AnswerResultView], photos: list[AnswerPhoto]}]}`。适用流程状态为 `grading`、`awaiting_manual`、`graded`、`abandoned`。正确率依据有效已判小问，零分母时为空。用时使用 `practice.duration_sec`，统计学习时间用小问用时。
+- 请求 查询 `answer_record_id: UUID | None`，可定位同任务小问。响应 `200 {practice: PracticeSummary, correct_count: int, graded_count: int, accuracy: float | None, slots: list[{id: UUID, slot_no: int, question_invalidated_at: datetime | None, question: ResultQuestionView, answers: list[AnswerResultView], photos: list[AnswerPhoto]}]}`。`ResultQuestionView = {stem: str | None, question_type: QuestionType | None, figures: list[FileRef], subquestions: list[{sub_index: int, stem: str | None, question_type: QuestionType, options: list[Option]}]}` 是 §7.1 题位的答题投影（不含答案与解析），使结果页和 P-P20 不必再额外调用 §7.2.3（T021 补，来自 T017 跨任务事项 4、T019 跨任务事项 3）。适用流程状态为 `grading`、`awaiting_manual`、`graded`、`abandoned`。正确率依据有效已判小问，零分母时为空。用时使用 `practice.duration_sec`，统计学习时间用小问用时。
 - 错误 `PRACTICE_NOT_READY`、`AUTH_FORBIDDEN`。仅对已结算的有效小问向学生显示正确答案、解析和错题跳转，待人工复核的小问保留待确认态。家长可查看过程照及待人工复核参考答案与评分要点。V1.1 的步骤诊断另以待确认或推测字段呈现。
 - 重输密码 否 · 审计 否 · 作业 否 · 幂等 只读。
 
@@ -690,7 +690,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 
 `QuestionVersionView = {id: UUID, question_id: UUID, version_no: int, stem: str, question_type: QuestionType, difficulty: int, subquestions: list[QuestionReviewSubItem], template_code: str | None, template_version: str | None, condition_slots: dict[str, JsonValue] | None, figure_refs: list[FileRef], source: Source, confidence: float | None}`。`QuestionReviewSubItem` 含 `{sub_index: int, stem: str | None, question_type: QuestionType, options: list[Option], answer_spec: AnswerSpec | None, solution: str | None, kp_links: list[KpLinkView]}`。`QuestionEdit` 使用上述内容字段，可用登记模板和条件槽更新数学题，请求中的小问知识点取 `KpLinkInput`，候选图件 ID 按本生校验。来源、版本、摘要和求解结果由服务端填写。
 
-`QuestionState = Literal["generating", "validating", "gen_failed", "needs_review", "verified", "rejected", "retired"]`。`QuestionReviewItem = {id: UUID, subject: Subject, state: QuestionState, current_version_id: UUID, verified_version_id: UUID | None, generation_prompt_version_id: UUID | None, review_reason: str | None, revision: int, sampling_audit_id: UUID | None, sampling_state: str | None}`。`ValidationCheck = {run_no: int, check_code: str, result: str, reason_code: str | None, confidence: float | None, source: Source}` 使用 docs/07 §12.8 七项枚举。待审核原因包含 `prompt_paused`，抽检按指定已发布版本。
+`QuestionState = Literal["generating", "validating", "gen_failed", "needs_review", "verified", "rejected", "retired"]`。`QuestionReviewItem = {id: UUID, subject: Subject, state: QuestionState, current_version_id: UUID, verified_version_id: UUID | None, generation_prompt_version_id: UUID | None, review_reason: str | None, stem_preview: str | None, revision: int, sampling_audit_id: UUID | None, sampling_state: str | None}`，`stem_preview` 为当前版本题干前 40 字（学生 AI 题的 `guardian_of_student` 视图提供，仍绑定本生、管理员不能绕过监护权限）。`ValidationCheck = {run_no: int, check_code: str, result: str, reason_code: str | None, confidence: float | None, source: Source, checked_version_id: UUID, recomputed_answers: list[{sub_index: int, answer_text: str}] | None}`，`checked_version_id` 为被校验的题目版本，`recomputed_answers` 为程序重算值（仅家长与管理员的审核视图返回，不进入学生答题投影；T021 补，来自 T018、T020 跨任务事项） 使用 docs/07 §12.8 七项枚举。待审核原因包含 `prompt_paused`，抽检按指定已发布版本。
 
 #### 7.5.1 `GET /students/{student_id}/question-reviews`
 
@@ -850,7 +850,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 
 - `ReviewItemStatus = Literal["pending", "started", "completed", "invalidated"]`。`ReviewInvalidReason = Literal["mistake_inactive", "not_due", "kp_not_weak", "kp_unlearned", "no_questions_available"]`。
 - `DailyReviewList = {id: UUID, list_date: date, param_version_id: UUID, item_total: int, generated_at: datetime}`。`DailyReviewItem = {id: UUID, list_id: UUID, position: int, item_type: Literal["mistake", "knowledge_point"], mistake_id: UUID | None, kp_code: str | None, basis: ReviewBasis, status: ReviewItemStatus, practice_task_id: UUID | None, started_at: datetime | None, completed_at: datetime | None, invalidated_at: datetime | None, invalid_reason: ReviewInvalidReason | None, revision: int}`。`ReviewBasis` 按项类型使用 `{due_date: date}` 或 `{score: int, status: MasteryState, confidence: float}`，学生显示使用简版状态与选入原因，数值用于家长视图。
-- `Completion = {completed_count: int, due_count: int, invalidated_count: int, completion_rate: float | None}`。分母为清单总项数扣除失效项。零分母时比率为空。A 阶段每日巩固练习另按 `practice_tasks.source="daily_consolidation"` 领取，两个模块分别完成。
+- `Completion = {completed_count: int, due_count: int, invalidated_count: int, completion_rate: float | None, link: Drilldown | None}`。`link` 仅仪表盘 §10.2.2 的 `daily_review`、`daily_consolidation` 填写：复习卡为 `target=daily_reviews`，巩固卡为 `target=practice_history` 且 `filters` 含 `source=daily_consolidation`（T021 补，对齐 `Drilldown.target` 四个取值，来自 T019 审核 P2-1）。分母为清单总项数扣除失效项。零分母时比率为空。A 阶段每日巩固练习另按 `practice_tasks.source="daily_consolidation"` 领取，两个模块分别完成。
 
 ### 9.2 今日复习与历史清单
 
@@ -906,7 +906,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 10.2.1 `GET /students/{student_id}/todo-summary`
 
 - 权限 `guardian_of_student` · 页面 `P-P01`、`P-P02`
-- 请求 路径参数。响应 `200 {recognition_items: int, awaiting_auth_tasks: int, blocked_pii_tasks: int, failed_tasks: int, question_reviews: int, sampling_audits: int, knowledge_point_reviews: int, cancelled_practice_tasks: int, as_of: datetime}`。按当前作用域临时聚合，任务类计数和候选题数分别展示，避免按同一作业与其子题重复计数。教材快审范围与 §8.3.1 一致。
+- 请求 路径参数。响应 `200 {recognition_items: int, awaiting_auth_tasks: int, blocked_pii_tasks: int, failed_tasks: int, question_reviews: int, sampling_audits: int, knowledge_point_reviews: int, cancelled_practice_tasks: int, as_of: datetime}`。按当前作用域临时聚合，任务类计数和候选题数分别展示，避免按同一作业与其子题重复计数。`recognition_items` 只计 `ready_to_confirm` 与 `pending_review` 的候选，不含 `unrecognizable`（无法识别的候选按图片计入 `failed_tasks` 所属任务，不重复计数）；首页徽标由“是否存在待处理项”派生，图片任务数与候选数分开显示（T021 补，来自 T018 跨任务事项）。教材快审范围与 §8.3.1 一致。
 - 错误 共用错误。
 - 重输密码 否 · 审计 否 · 作业 否 · 幂等 只读。
 
@@ -985,6 +985,13 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - 权限 `guardian_of_student` · 页面 `P-P12`、`P-P15`
 - 请求 `PrintSelection` 中可用条件及 `source_type: Literal["question", "mistake"] | None`、分页。响应 `200 Page[PrintCandidate]`。可按已选练习、知识点或错题范围查询，未确认的原错题带补确认入口。
 - 错误 `CURRICULUM_SCOPE_INVALID`、`AUTH_FORBIDDEN`。
+- 重输密码 否 · 审计 否 · 作业 否 · 幂等 只读。
+
+#### 11.2.1A `GET /students/{student_id}/print-jobs`
+
+- 权限 `guardian_of_student` · 页面 `P-P12`
+- 请求 查询 `{state: list[PrintJobState] | None}` 和分页。响应 `200 Page[{id: UUID, state: PrintJobState, title: str, paper_day: date, item_count: int, artifact_ready: bool, revision: int, updated_at: datetime}]`，按 `updated_at` 和 ID 倒序，只列本生任务。用于组卷页续编未完成的 `draft` 和查看历史打印卷，详情仍取 §11.2.3（T021 补，来自 T019 跨任务事项 1）。
+- 错误 `AUTH_FORBIDDEN`、`VALIDATION_FAILED`。
 - 重输密码 否 · 审计 否 · 作业 否 · 幂等 只读。
 
 #### 11.2.2 `POST /students/{student_id}/print-jobs`
@@ -1256,7 +1263,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - 因此**没有任何 `/api/v1/admin/*` 端点在维护期仍可用**。“维护状态查询”在维护期由公开的基础设施端点 `GET /api/v1/ready` 承担（docs/06 §3.7，不属于 `/admin`，无需会话；其维护字段只含枚举值：`maintenance_kind`、`phase`、`step_code`、`error_code`、`since`，不含 UUID 与路径）。管理端的 `GET /api/v1/admin/system/maintenance`（§17.7）只在开放状态下可用，用于查看最近一次维护记录、待执行还原请求与告警。
 - 维护解除后，`restore_requests.state` 才由宿主机置 `done`；管理端据此展示结果，不依赖维护期内的接口。
 
-**重输密码协议**（五类操作中管理端承担四类：整档导出、整档删除、还原备份、修改第三方图片厂商清单；修改第三方图片授权在家长端，归 T013）
+**重输密码协议**（五类操作中管理端承担四类：整档导出、整档删除、还原备份、修改第三方图片厂商清单；修改第三方图片授权在家长端，归 T013。T021 另增一类：写入或清除厂商 API Key，AI-05、AI-06 及带 Key 的 AI-03，决策 0014）
 
 1. 请求体含 `current_password: str`，校验对象是**当前会话账号**自己的密码（Argon2id），不接受别人的密码，也不返回任何密码相关字段。
 2. 校验顺序固定：权限（`admin`）→ **重输密码** → 请求体其余字段校验（422）→ 业务前置条件 → 副作用。这样密码缺失或错误时不泄露业务状态，也保证无副作用。
@@ -1299,7 +1306,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 | P-A06 | 知识点审核 | AC-29～AC-31（§14.7） |
 | P-A07 | 题目列表 | AQ-01、AQ-02、AQ-04、AQ-15（§15.2、§15.3、§15.5）。AI 来源的学生题目不在管理端逐条列出，见下注 |
 | P-A08 | 题目编辑与导入 | AQ-03～AQ-09、AQ-15（§15.3～§15.5） |
-| 同 P-P05 | `/admin/questions/review` 页面 | **纯前端复用**家长端 P-P05 的 `guardian_of_student` 端点（T013 负责，端点所在章节以合并后的 §2 为准），管理端无独立端点；仅限同时是该生监护人的管理员，见下注 |
+| 同 P-P05 | `/admin/questions/review` 页面 | **纯前端复用**家长端 P-P05 的 `guardian_of_student` 端点（T013 负责，端点所在章节以合并后的 §2 为准），管理端无独立端点；仅限同时是该生监护人的管理员，见下注。同一路由另有“公共题库”视图（标签页切换），复用 AQ-01、AQ-02、AQ-04～AQ-07，只需 `admin` 角色，不涉及学生监护权限（T021 登记，来自 T020 跨任务事项） |
 | P-A09 | 厂商、模型与图片厂商清单 | AI-01～AI-16（§16.2～§16.4） |
 | P-A10 | 场景路由与阈值 | AI-17～AI-21（§16.5） |
 | P-A11 | Prompt 版本管理 | AI-22～AI-24（§16.5）、AQ-10～AQ-14（§15.6、§15.7） |
@@ -2213,7 +2220,7 @@ class QualitySummary(BaseModel):
 
 ### 16.1 规则
 
-- **API Key 只写不读**：只有 AI-03（创建时可带）与 AI-05 能提交明文 Key；任何响应只返回 `has_api_key` 与 `api_key_last4`（授权接口临时解密后截取，docs/07 §11.1），既不返回密文、`api_key_key_ver`，也不返回完整 Key 或其哈希。请求体日志脱敏器过滤 `api_key`（§13.1）。
+- **API Key 只写不读**：只有 AI-03（创建时可带）与 AI-05 能提交明文 Key；AI-05 与 AI-06（清除）须带 `current_password`，AI-03 在请求带 `api_key` 时同样须带（不带 Key 的创建不要求；决策 0014、docs/13 §10.6）；任何响应只返回 `has_api_key` 与 `api_key_last4`（授权接口临时解密后截取，docs/07 §11.1），既不返回密文、`api_key_key_ver`，也不返回完整 Key 或其哈希。请求体日志脱敏器过滤 `api_key`（§13.1）。
 - **端点变更使旧测试失效**：`base_url` 变化时同事务 `endpoint_revision + 1`，并把厂商 `is_enabled` 置 `false`，旧探针结果不再被采信；重新启用须给 `confirm_endpoint_identity=true`（管理员已核实厂商身份、服务地域与能力，docs/09 §2）。
 - **启用顺序**：厂商必须已配 Key 才能启用（`PROVIDER_KEY_MISSING`）；模型可在厂商启用前登记和测试；场景配置要求主/备模型与其厂商均已启用且探针通过（§16.5）。已被当前场景引用的厂商/模型可以停用，历史调用继续可查，被影响的场景变为“未就绪”，响应里的 `warnings` 列出（docs/07 §11.2）。
 - **出站安全**：`base_url` 须 `https`，不得带用户信息、查询串、片段，主机名不得解析到内网/回环/链路本地地址（防 SSRF），每次实际调用前再校验一次；违反 `422 BASE_URL_INVALID`。
@@ -2230,8 +2237,8 @@ class QualitySummary(BaseModel):
 | AI-02 | `GET /api/v1/admin/ai/providers/{provider_id}` | → `AiProviderItem` | `NOT_FOUND` | 否 | 否 | — |
 | AI-03 | `POST /api/v1/admin/ai/providers` | `AiProviderCreate` → 201 `AiProviderItem`（`is_enabled=false`） | `PROVIDER_CODE_EXISTS` `BASE_URL_INVALID` `VALIDATION_FAILED` | 否 | `ai_provider_create` | `code` 唯一键防重 |
 | AI-04 | `PATCH /api/v1/admin/ai/providers/{provider_id}` | `AiProviderPatch` → `AiProviderResult` | `BASE_URL_INVALID` `PROVIDER_KEY_MISSING` `ENDPOINT_NOT_CONFIRMED` `IMAGE_VENDOR_IDENTITY_LOCKED` `CONFLICT_REVISION` | 否 | `ai_provider_update` | `revision` |
-| AI-05 | `PUT /api/v1/admin/ai/providers/{provider_id}/api-key` | `AiProviderKeySet` → `AiProviderResult` | `VALIDATION_FAILED` `CONFLICT_REVISION` | 否 | `ai_provider_key_set` | `revision`；覆盖式，重复提交同值等价 |
-| AI-06 | `DELETE /api/v1/admin/ai/providers/{provider_id}/api-key?revision=` | → `AiProviderResult`（同事务 `is_enabled=false`） | `CONFLICT_REVISION` | 否 | `ai_provider_key_clear` | `revision`；无 Key 时幂等返回当前状态 |
+| AI-05 | `PUT /api/v1/admin/ai/providers/{provider_id}/api-key` | `AiProviderKeySet` → `AiProviderResult` | `VALIDATION_FAILED` `CONFLICT_REVISION` `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` | 是 | `ai_provider_key_set` | `revision`；覆盖式，重复提交同值等价 |
+| AI-06 | `POST /api/v1/admin/ai/providers/{provider_id}/api-key/clear` | `AiProviderKeyClear` → `AiProviderResult`（同事务 `is_enabled=false`） | `CONFLICT_REVISION` `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` | 是 | `ai_provider_key_clear` | `revision`；无 Key 时幂等返回当前状态 |
 
 - 厂商编码 `code` 创建后不可改（历史调用快照引用）；`adapter_kind` 创建后不可改，换协议须新建厂商。AI-04 可改 `display_name`、`base_url`、`max_concurrency`、`is_enabled`。**若该厂商已关联图片厂商清单行且该行已有学生授权记录，`base_url` 的主机（scheme + host + port）不可变更**（接收方变化，见 §16.4），否则 `409 IMAGE_VENDOR_IDENTITY_LOCKED`；仅路径部分的变化按“改前缀”处理，使关联清单行停用并待重新核实。
 - **启用（`is_enabled: false → true`）前置**：已有 Key，且 `confirm_endpoint_identity=true`；否则分别返回 `409 PROVIDER_KEY_MISSING`、`422 ENDPOINT_NOT_CONFIRMED`。停用不需要确认。
@@ -2267,6 +2274,7 @@ class AiProviderCreate(BaseModel):
     adapter_kind: str
     max_concurrency: int = 2                   # ≥ 1
     api_key: str | None = None                 # 可在创建时一并写入；永不回显
+    current_password: str | None = None        # 带 api_key 时必填（§13.1）
 
 class AiProviderPatch(BaseModel):
     revision: int
@@ -2279,6 +2287,11 @@ class AiProviderPatch(BaseModel):
 class AiProviderKeySet(BaseModel):
     revision: int
     api_key: str
+    current_password: str                      # 重输密码（§13.1）
+
+class AiProviderKeyClear(BaseModel):
+    revision: int
+    current_password: str
 
 class AiProviderResult(BaseModel):
     provider: AiProviderItem

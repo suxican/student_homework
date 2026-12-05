@@ -55,7 +55,7 @@
 
       <section class="section">
         <p class="t-caption">也可以切换其他记录方式</p>
-        <div class="segmented" style="width: 100%; margin-top: 8px;" role="tablist" aria-label="记录模式">
+        <div class="segmented segmented--block" style="margin-top: var(--sp-2);" role="tablist" aria-label="记录模式">
           <button type="button" class="segmented__item is-active grow" role="tab" aria-selected="true" onclick="Proto.applyState('default')">拍错题</button>
           <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('manual')">手工录题</button>
           <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('writing')">写作资料</button>
@@ -151,7 +151,7 @@
 
     <!-- 手工录题 -->
     <section data-state="manual" class="stack">
-      <div class="segmented" style="width: 100%;" role="tablist" aria-label="记录模式">
+      <div class="segmented segmented--block" role="tablist" aria-label="记录模式">
         <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('default')">拍错题</button>
         <button type="button" class="segmented__item is-active grow" role="tab" aria-selected="true" onclick="Proto.applyState('manual')">手工录题</button>
         <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('writing')">写作资料</button>
@@ -192,7 +192,7 @@
 
     <!-- 写作资料保存 -->
     <section data-state="writing" class="stack">
-      <div class="segmented" style="width: 100%;" role="tablist" aria-label="记录模式">
+      <div class="segmented segmented--block" role="tablist" aria-label="记录模式">
         <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('default')">拍错题</button>
         <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('manual')">手工录题</button>
         <button type="button" class="segmented__item is-active grow" role="tab" aria-selected="true" onclick="Proto.applyState('writing')">写作资料</button>

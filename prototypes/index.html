@@ -4,58 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>原型索引 · 第六阶段</title>
-<!-- 规划者预置骨架（2026-12-05）。T016 完成后可改为引用 assets/tokens.css；链接文件名固定，T017～T020 不改本文件，由 T021 更新状态。 -->
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
 <style>
-  body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; margin: 24px; line-height: 1.6; }
-  table { border-collapse: collapse; }
-  th, td { border: 1px solid; padding: 4px 12px; text-align: left; }
+  .index { max-width: 960px; margin: 0 auto; padding: var(--sp-6) var(--sp-4); }
+  .index h1 { margin-bottom: var(--sp-2); }
+  .index h2 { margin-top: var(--sp-6); margin-bottom: var(--sp-2); }
+  .index table { width: 100%; border-collapse: collapse; }
+  .index th, .index td { border-bottom: 1px solid var(--c-divider); padding: var(--sp-2) var(--sp-3); text-align: left; vertical-align: top; }
+  .index th { color: var(--c-text-2); font-weight: var(--fw-medium); }
 </style>
 </head>
 <body>
+<main class="index">
 <h1>原型索引</h1>
-<p>页面说明以 docs/13 为准。尚未完成的页面打开会显示文件不存在。</p>
+<p class="t-body">共 18 个核心页原型和 1 个样式指南，全部完成。页面说明以 docs/13 为准，其余 V1.0-a 页面只有布局表（docs/13 §11.2）。页面右上的工具条可切换状态，也可在地址后加 <code>?state=名称</code>。</p>
+<p class="t-hint">直接用浏览器打开本文件即可；个别浏览器不执行本地脚本时，在 <code>prototypes/</code> 下运行 <code>python -m http.server</code> 再打开。</p>
 
 <h2>共用</h2>
-<ul>
-  <li><a href="style-guide.html">样式指南</a>（T016，docs/13 §5～§6）</li>
-</ul>
-
-<h2>学生端（docs/13 §7，T017）</h2>
 <table>
-  <tr><th>页面</th><th>名称</th><th>原型</th></tr>
-  <tr><td>P-S01</td><td>学习工作台</td><td><a href="student/s01-home.html">s01-home.html</a></td></tr>
-  <tr><td>P-S04</td><td>拍错题（取景、预处理、提交）</td><td><a href="student/s04-capture.html">s04-capture.html</a></td></tr>
-  <tr><td>P-S03</td><td>错题详情</td><td><a href="student/s03-mistake-detail.html">s03-mistake-detail.html</a></td></tr>
-  <tr><td>P-S11</td><td>答题</td><td><a href="student/s11-answer.html">s11-answer.html</a></td></tr>
-  <tr><td>P-S12</td><td>练习结果</td><td><a href="student/s12-result.html">s12-result.html</a></td></tr>
+  <tr><th>页面</th><th>说明</th><th>docs/13</th><th>状态</th></tr>
+  <tr><td><a href="style-guide.html">样式指南</a></td><td>色彩、字号、组件、数字键盘</td><td>§5～§6（T016）</td><td><span class="tag tag--success">完成</span></td></tr>
 </table>
 
-<h2>家长端：工作台、待办与审核（docs/13 §8，T018）</h2>
+<h2>学生端（375 × 812）</h2>
 <table>
-  <tr><th>页面</th><th>名称</th><th>原型</th></tr>
-  <tr><td>P-P01</td><td>家长工作台</td><td><a href="parent/p01-home.html">p01-home.html</a></td></tr>
-  <tr><td>P-P03</td><td>识别确认队列</td><td><a href="parent/p03-recognition-queue.html">p03-recognition-queue.html</a></td></tr>
-  <tr><td>P-P04</td><td>单题确认</td><td><a href="parent/p04-recognition-confirm.html">p04-recognition-confirm.html</a></td></tr>
-  <tr><td>P-P05</td><td>AI 题目审核与抽检</td><td><a href="parent/p05-question-review.html">p05-question-review.html</a></td></tr>
+  <tr><th>页面</th><th>名称</th><th>原型</th><th>docs/13</th><th>状态</th></tr>
+  <tr><td>P-S01</td><td>学习工作台</td><td><a href="student/s01-home.html">s01-home.html</a></td><td>§7.1</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-S04</td><td>拍错题（取景、预处理、提交）</td><td><a href="student/s04-capture.html">s04-capture.html</a></td><td>§7.2</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-S03</td><td>错题详情</td><td><a href="student/s03-mistake-detail.html">s03-mistake-detail.html</a></td><td>§7.3</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-S11</td><td>答题</td><td><a href="student/s11-answer.html">s11-answer.html</a></td><td>§7.4</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-S12</td><td>练习结果</td><td><a href="student/s12-result.html">s12-result.html</a></td><td>§7.5</td><td><span class="tag tag--success">完成</span></td></tr>
 </table>
 
-<h2>家长端：学情、改判与打印（docs/13 §9，T019）</h2>
+<h2>家长端：工作台、待办与审核（375 × 812）</h2>
 <table>
-  <tr><th>页面</th><th>名称</th><th>原型</th></tr>
-  <tr><td>P-P07</td><td>学情仪表盘与下钻</td><td><a href="parent/p07-dashboard.html">p07-dashboard.html</a></td></tr>
-  <tr><td>P-P09</td><td>掌握度详情</td><td><a href="parent/p09-mastery-detail.html">p09-mastery-detail.html</a></td></tr>
-  <tr><td>P-P20</td><td>作答详情与改判</td><td><a href="parent/p20-result-regrade.html">p20-result-regrade.html</a></td></tr>
-  <tr><td>P-P12</td><td>组卷打印</td><td><a href="parent/p12-print-compose.html">p12-print-compose.html</a></td></tr>
-  <tr><td>P-P13</td><td>打印预览</td><td><a href="parent/p13-print-preview.html">p13-print-preview.html</a></td></tr>
+  <tr><th>页面</th><th>名称</th><th>原型</th><th>docs/13</th><th>状态</th></tr>
+  <tr><td>P-P01</td><td>家长工作台</td><td><a href="parent/p01-home.html">p01-home.html</a></td><td>§8.1</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P03</td><td>识别确认队列</td><td><a href="parent/p03-recognition-queue.html">p03-recognition-queue.html</a></td><td>§8.2</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P04</td><td>单题确认</td><td><a href="parent/p04-recognition-confirm.html">p04-recognition-confirm.html</a></td><td>§8.3</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P05</td><td>AI 题目审核与抽检</td><td><a href="parent/p05-question-review.html">p05-question-review.html</a></td><td>§8.4</td><td><span class="tag tag--success">完成</span></td></tr>
 </table>
 
-<h2>管理端与公共页（docs/13 §10，T020）</h2>
+<h2>家长端：学情、改判与打印（375 × 812）</h2>
 <table>
-  <tr><th>页面</th><th>名称</th><th>原型</th></tr>
-  <tr><td>P-A09</td><td>厂商、模型与图片厂商清单</td><td><a href="admin/a09-providers.html">a09-providers.html</a></td></tr>
-  <tr><td>—</td><td>题目审核与抽检（电脑双栏）</td><td><a href="admin/a-question-review.html">a-question-review.html</a></td></tr>
-  <tr><td>P-A14</td><td>备份与还原</td><td><a href="admin/a14-backup.html">a14-backup.html</a></td></tr>
-  <tr><td>P-C04</td><td>系统维护页</td><td><a href="admin/c04-maintenance.html">c04-maintenance.html</a></td></tr>
+  <tr><th>页面</th><th>名称</th><th>原型</th><th>docs/13</th><th>状态</th></tr>
+  <tr><td>P-P07</td><td>学情仪表盘与下钻</td><td><a href="parent/p07-dashboard.html">p07-dashboard.html</a></td><td>§9.1</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P09</td><td>掌握度详情</td><td><a href="parent/p09-mastery-detail.html">p09-mastery-detail.html</a></td><td>§9.2</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P20</td><td>作答详情与改判</td><td><a href="parent/p20-result-regrade.html">p20-result-regrade.html</a></td><td>§9.3</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P12</td><td>组卷打印</td><td><a href="parent/p12-print-compose.html">p12-print-compose.html</a></td><td>§9.4</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P13</td><td>打印预览</td><td><a href="parent/p13-print-preview.html">p13-print-preview.html</a></td><td>§9.5</td><td><span class="tag tag--success">完成</span></td></tr>
 </table>
+
+<h2>管理端与公共页（1280 × 800）</h2>
+<table>
+  <tr><th>页面</th><th>名称</th><th>原型</th><th>docs/13</th><th>状态</th></tr>
+  <tr><td>P-A09</td><td>厂商、模型与图片厂商清单</td><td><a href="admin/a09-providers.html">a09-providers.html</a></td><td>§10.1</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-P05（管理端视图）</td><td>题目审核与抽检（电脑双栏）</td><td><a href="admin/a-question-review.html">a-question-review.html</a></td><td>§10.2</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-A14</td><td>备份与还原</td><td><a href="admin/a14-backup.html">a14-backup.html</a></td><td>§10.3</td><td><span class="tag tag--success">完成</span></td></tr>
+  <tr><td>P-C04</td><td>系统维护页</td><td><a href="admin/c04-maintenance.html">c04-maintenance.html</a></td><td>§10.4</td><td><span class="tag tag--success">完成</span></td></tr>
+</table>
+</main>
 </body>
 </html>

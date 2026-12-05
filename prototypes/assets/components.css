@@ -503,6 +503,9 @@ a.list-item:active, .list-item--link:active { background: var(--c-surface-2); }
   font-size: var(--fs-sm);
 }
 .offline-bar .btn--text { color: var(--c-inverse); margin-left: auto; }
+/* 顶部栏与离线条同时吸顶时上下错开，避免重叠（无手机外框的单页模式） */
+.navbar ~ .offline-bar { top: var(--navbar-h); }
+.offline-bar ~ .navbar { top: var(--tap-min); }
 
 /* 后台任务提示（识别、出题、PDF、导出） */
 .job-banner {
@@ -764,3 +767,25 @@ a.list-item:active, .list-item--link:active { background: var(--c-surface-2); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ================= T021 收口补充 ================= */
+/* <dialog> 版弹窗与抽屉：用原生 dialog 打开，样式与 .modal-mask / .drawer-mask 一致 */
+dialog.modal-mask, dialog.drawer-mask {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; border: 0;
+}
+dialog.drawer-mask { padding: 0; }
+dialog.modal-mask:not([open]), dialog.drawer-mask:not([open]), dialog::backdrop { display: none; }
+.modal-mask > .modal { max-height: 100%; overflow: auto; }
+
+.segmented--block { display: flex; width: 100%; }
+.segmented--block > .segmented__item { flex: 1; }
+
+/* 标签页项的链接写法（<a class="tabs__item">） */
+a.tabs__item { text-decoration: none; }
+
+/* 管理端：双栏（左列表右详情）与三列概览网格 */
+.admin-split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); align-items: start; }
+.admin-cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+
+/* A4 纸张比例的预览画布（打印预览） */
+.a4-sheet { aspect-ratio: 210 / 297; background: var(--c-surface); border: 1px solid var(--c-border); }

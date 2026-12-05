@@ -278,7 +278,16 @@
     return ps.length - 1;
   }
 
+  // 先选了单位再输数字时，数字要落在单位前面：把光标挪到单位之前的那一段末尾
+  function leaveUnit(m) {
+    var cur = m.items[m.pos.i];
+    if (!cur || cur.t !== "unit") return;
+    var prev = m.items[m.pos.i - 1];
+    if (!prev) m.pos = { i: -1, k: null };
+    else m.pos = { i: m.pos.i - 1, k: prev.t === "text" ? null : "after" };
+  }
   function insertText(m, ch) {
+    leaveUnit(m);
     var it = m.items[m.pos.i];
     if (it && typeof m.pos.k === "number") { it.s[m.pos.k] += ch; return; }
     if (it && it.t === "text") { it.v += ch; return; }
@@ -289,6 +298,7 @@
   }
 
   function insertStruct(m, type) {
+    leaveUnit(m);
     var it = m.items[m.pos.i];
     if (it && typeof m.pos.k === "number") return; // 槽位内不嵌套
     var item = type === "frac" ? { t: "frac", s: ["", ""] } : { t: "mixed", s: ["", "", ""] };
@@ -388,7 +398,7 @@
     ["left", icon("chevron-left") + '<span class="sr-only">光标左移</span>', "fn"], ["right", icon("chevron-right") + '<span class="sr-only">光标右移</span>', "fn"],
     ["done", "完成", "confirm"]
   ];
-  var EXPR_STRIP = ["a", "b", "x", "+", "−", "×", "÷", "(", ")", ":", "="];
+  var EXPR_STRIP = ["a", "b", "x", "²", "+", "−", "×", "÷", "(", ")", ":", "="];
 
   function renderNumpad(pad) {
     var target = activeAnswer;
@@ -452,6 +462,9 @@
       var pad = key.closest("[data-numpad]");
       var m = model(activeAnswer);
       var k = key.getAttribute("data-key");
+      // 系统键盘模式：切回数字键盘或点“完成”时，把输入框里的内容写回答案框
+      var nat = pad.querySelector("[data-native]");
+      if (nat && nat.value && (k === "num" || k === "done")) { insertText(m, nat.value); nat.value = ""; }
       if (/^[0-9.%]$/.test(k)) insertText(m, k);
       else if (k.indexOf("ch:") === 0) insertText(m, k.slice(3));
       else if (k.indexOf("unit:") === 0) setUnit(m, k.slice(5));
@@ -460,7 +473,7 @@
       else if (k === "left") move(m, -1);
       else if (k === "right") move(m, 1);
       else if (k === "abc") { pad.setAttribute("data-mode", "system"); renderNumpad(pad); var n = pad.querySelector("[data-native]"); if (n) n.focus(); return; }
-      else if (k === "num") { pad.setAttribute("data-mode", "num"); renderNumpad(pad); return; }
+      else if (k === "num") { pad.setAttribute("data-mode", "num"); renderNumpad(pad); renderAnswer(activeAnswer); return; }
       else if (k === "done") {
         var a2 = activeAnswer; activeAnswer = null; renderAnswer(a2);
         if (pad.hasAttribute("data-autohide")) pad.hidden = true;

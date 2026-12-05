@@ -9,17 +9,6 @@
 <link rel="stylesheet" href="../assets/components.css">
 <script src="../assets/proto.js" defer></script>
 <style>
-  dialog.modal-mask, dialog.drawer-mask {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    border: 0;
-  }
-  dialog.drawer-mask { padding: 0; }
-  dialog.modal-mask:not([open]), dialog.drawer-mask:not([open]), dialog::backdrop { display: none; }
-  .modal-mask > .modal { max-height: 100%; overflow: auto; }
   main .table th, main .table td { padding-block: var(--sp-2); }
 </style>
 </head>
@@ -46,31 +35,31 @@
 <section data-state="default public-validating public-not-run public-conflict public-verified public-rejected public-retired public-approve-validating">
 <div class="stack">
   <nav class="tabs" aria-label="题库范围">
-  <a class="tabs__item is-active" aria-current="page" href="?state=default" style="text-decoration: none">公共题库</a>
-  <a class="tabs__item" href="?state=ai-needs-review" style="text-decoration: none">监护学生的 AI 题</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=default">公共题库</a>
+  <a class="tabs__item" href="?state=ai-needs-review">监护学生的 AI 题</a>
 </nav>
-  <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); align-items: start">
+  <div class="admin-split">
     <aside class="card stack" aria-label="公共题队列">
   <h2 class="t-subtitle">公共题队列</h2>
   <section data-state="default public-validating public-not-run public-conflict public-approve-validating">
 <nav class="tabs" aria-label="题目队列">
-  <a class="tabs__item is-active" aria-current="page" href="?state=default" style="text-decoration: none">待审核</a>
-  <a class="tabs__item" href="?state=public-verified" style="text-decoration: none">已发布</a>
-  <a class="tabs__item" href="?state=public-rejected" style="text-decoration: none">审核历史</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=default">待审核</a>
+  <a class="tabs__item" href="?state=public-verified">已发布</a>
+  <a class="tabs__item" href="?state=public-rejected">审核历史</a>
 </nav>
 </section>
   <section data-state="public-verified" hidden>
 <nav class="tabs" aria-label="题目队列">
-  <a class="tabs__item" href="?state=default" style="text-decoration: none">待审核</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=public-verified" style="text-decoration: none">已发布</a>
-  <a class="tabs__item" href="?state=public-rejected" style="text-decoration: none">审核历史</a>
+  <a class="tabs__item" href="?state=default">待审核</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=public-verified">已发布</a>
+  <a class="tabs__item" href="?state=public-rejected">审核历史</a>
 </nav>
 </section>
   <section data-state="public-rejected public-retired" hidden>
 <nav class="tabs" aria-label="题目队列">
-  <a class="tabs__item" href="?state=default" style="text-decoration: none">待审核</a>
-  <a class="tabs__item" href="?state=public-verified" style="text-decoration: none">已发布</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=public-rejected" style="text-decoration: none">审核历史</a>
+  <a class="tabs__item" href="?state=default">待审核</a>
+  <a class="tabs__item" href="?state=public-verified">已发布</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=public-rejected">审核历史</a>
 </nav>
 </section>
   <div class="list">
@@ -169,22 +158,22 @@
 <section data-state="ai-needs-review prompt-paused ai-validating ai-approve-validating ai-rejected sampling sampling-passed sampling-failed" hidden>
 <div class="stack">
   <nav class="tabs" aria-label="题库范围">
-  <a class="tabs__item" href="?state=default" style="text-decoration: none">公共题库</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review" style="text-decoration: none">监护学生的 AI 题</a>
+  <a class="tabs__item" href="?state=default">公共题库</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review">监护学生的 AI 题</a>
 </nav>
-  <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); align-items: start">
+  <div class="admin-split">
     <aside class="card stack" aria-label="小禾的 AI 题队列">
   <div class="row row--between"><h2 class="t-subtitle">AI 题目队列</h2><span class="tag tag--info">小禾 · 当前监护</span></div>
   <section data-state="ai-needs-review prompt-paused ai-validating ai-rejected ai-approve-validating" hidden>
 <nav class="tabs" aria-label="题目队列">
-  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review" style="text-decoration: none">待审核</a>
-  <a class="tabs__item" href="?state=sampling" style="text-decoration: none">已发布抽检</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review">待审核</a>
+  <a class="tabs__item" href="?state=sampling">已发布抽检</a>
 </nav>
 </section>
   <section data-state="sampling sampling-passed sampling-failed" hidden>
 <nav class="tabs" aria-label="题目队列">
-  <a class="tabs__item" href="?state=ai-needs-review" style="text-decoration: none">待审核</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=sampling" style="text-decoration: none">已发布抽检</a>
+  <a class="tabs__item" href="?state=ai-needs-review">待审核</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=sampling">已发布抽检</a>
 </nav>
 </section>
   <div class="list">
@@ -288,8 +277,8 @@
 </section>
 <section data-state="guardian-required" hidden>
 <div class="stack"><nav class="tabs" aria-label="题库范围">
-  <a class="tabs__item" href="?state=default" style="text-decoration: none">公共题库</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review" style="text-decoration: none">监护学生的 AI 题</a>
+  <a class="tabs__item" href="?state=default">公共题库</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review">监护学生的 AI 题</a>
 </nav><div class="error-block">
   <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-lock"></use></svg></div>
   <h2 class="error-block__title">没有这个学生的监护权限</h2>
