@@ -1206,7 +1206,7 @@
 
 - 任何响应都不含：API Key 明文或密文、`password_hash`、`login_code_hash`、任何令牌或其哈希、会话标识、`api_key_ciphertext`、原始输出**密文**、`storage_key`/`temp_key`（不暴露存储路径）、`student_uuid`（删除控制的临时字段，终态前也不返回，只返回 `student_id`）。
 - 学生相关信息只以 `student_id`（UUID）出现；昵称仅出现在 §13.4 的学生目录与 §17.5 的删除确认里，不出现在审计、AI 日志、作业与队列响应中。
-- **三处受控例外**，在各自端点写明、写审计、响应带 `Cache-Control: no-store`：①一次性登录码明文（§13.3，生成时展示一次）；②AI 原始输出明文（§16.7，管理员查看单条调用的响应原文，docs/09 §7、F-AIC-07）；③导出包下载链接中的一次性令牌（§17.4，仅签发时出现一次）。
+- **三处受控例外**，在各自端点写明、写审计、响应带 `Cache-Control: no-store`：①一次性登录码明文（§13.3，生成时展示一次）；②**系统调用**（教材草拟、连接探针）的 AI 原始输出明文（§16.7，docs/09 §7、F-AIC-07）；学生调用的原文**不**经管理端，由监护人经 T013 §12.3.2 按业务记录读取；③导出包下载链接中的一次性令牌（§17.4，仅签发时出现一次）。
 
 **管理员读取学生侧表的边界**（决策 0011 第 1 条）
 
@@ -1228,12 +1228,12 @@
 | P-A04 | 知识点列表与版本 | AC-16（导入，与 P-A03 共用）、AC-17～AC-25（§14.4、§14.5） |
 | P-A05 | AI 草拟知识点 | AC-26～AC-28（§14.6） |
 | P-A06 | 知识点审核 | AC-29～AC-31（§14.7） |
-| P-A07 | 题目列表 | AQ-01、AQ-02、AQ-04（§15.2、§15.3）。AI 来源的学生题目不在管理端逐条列出，见下注 |
-| P-A08 | 题目编辑与导入 | AQ-03～AQ-09（§15.3～§15.5） |
+| P-A07 | 题目列表 | AQ-01、AQ-02、AQ-04、AQ-15（§15.2、§15.3、§15.5）。AI 来源的学生题目不在管理端逐条列出，见下注 |
+| P-A08 | 题目编辑与导入 | AQ-03～AQ-09、AQ-15（§15.3～§15.5） |
 | 同 P-P05 | `/admin/questions/review` 页面 | **纯前端复用**家长端 P-P05 的 `guardian_of_student` 端点（T013 负责，端点所在章节以合并后的 §2 为准），管理端无独立端点；仅限同时是该生监护人的管理员，见下注 |
 | P-A09 | 厂商、模型与图片厂商清单 | AI-01～AI-16（§16.2～§16.4） |
 | P-A10 | 场景路由与阈值 | AI-17～AI-21（§16.5） |
-| P-A11 | Prompt 版本管理 | AI-22～AI-24（§16.5）、AQ-10～AQ-13（§15.6、§15.7） |
+| P-A11 | Prompt 版本管理 | AI-22～AI-24（§16.5）、AQ-10～AQ-14（§15.6、§15.7） |
 | P-A12 | 调用统计、日志与队列 | AI-25～AI-29（§16.6～§16.8）、AS-02（§18.3） |
 | P-A13 | 账号与角色管理 | AU-01～AU-10、AU-13（§13.3、§13.4） |
 | P-A14 | 备份与还原 | AO-01～AO-08（§17.2、§17.3）、AO-19（§17.7） |
@@ -1261,7 +1261,7 @@
 规则：
 
 - **新增家长/管理员账号（AU-03）**：`roles` 取 `parent`、`admin` 的非空子集；学生账号不能走这个端点。`guardian_student_ids` 只对含 `parent` 的账号有效，同事务写 `student_guardians`（`is_primary=false`）。创建者写 `created_by`。成功响应不回显任何凭据。
-- **停用/改角色（AU-04）**：`is_active=false` 或去掉 `admin` 角色时，服务层在事务内锁定全部启用的管理员并计数，剩余少于 1 个即 `409 LAST_ADMIN_PROTECTED` 并写审计 `result_code=rejected`（docs/07 §3.3、F-PRO-07）；停用同事务删除该账号在 `sessions` 与 `student_sessions` 的全部会话（下一次请求即 401）。账号类型与角色必须符合 `user_roles` 的 CHECK（学生账号只能是 `student`），否则 `ROLE_COMBINATION_INVALID`。去掉 `parent` 角色而该账号仍是某生监护人时，同事务解除其监护绑定；若这使该生没有监护人，则拒绝 `GUARDIAN_SET_INVALID`（`detail.reason=last_guardian`）。
+- **停用/改角色（AU-04）**：`is_active=false` 或去掉 `admin` 角色时，服务层在事务内锁定全部启用的管理员并计数，剩余少于 1 个即 `409 LAST_ADMIN_PROTECTED` 并写审计 `result_code=rejected`（docs/07 §3.3、F-PRO-07）；停用同事务删除该账号在 `sessions` 与 `student_sessions` 的全部会话（下一次请求即 401）。账号类型与角色必须符合 `user_roles` 的 CHECK（学生账号只能是 `student`），否则 `ROLE_COMBINATION_INVALID`。**监护不变量**（AU-04 与 AU-13 共同维护）：每个学生始终至少有一名**启用且具备 `parent` 角色**的监护人，且恰好一名主监护人（`is_primary=true`）是这样的账号。AU-04 在“停用”或“去掉 `parent` 角色”时，对该账号监护的每个学生，按学生 ID 升序先锁学生行、再锁其监护关系与相关账号（与 AU-13 同一锁序，避免互锁），在锁内检查**变更后**的有效监护人：①没有任何有效监护人 → `422 GUARDIAN_SET_INVALID`，`detail.reason=last_guardian`，`detail.student_ids` 不返回（只返回数量 `detail.student_count`，避免借错误信息枚举学生）；②该账号是某生的主监护人而仍有其他有效监护人 → `422 GUARDIAN_SET_INVALID`，`detail.reason=primary_handover_required`，须先用 AU-13 移交主监护人。**不自动改派主监护人，也不自动解除绑定**（停用只是暂时失效，重新启用后绑定仍在）；去掉 `parent` 角色且检查通过时，同事务解除该账号对这些学生的监护绑定。
 - **重置密码（AU-05）**：管理员给出 `new_password`（长度 10～128，不得等于用户名；其余强度规则第八阶段定）。同事务写 `password_hash`、`password_changed_at`，并删除该账号全部会话。**不允许重置自己的密码**（防止绕开 `/me` 的“当前密码”校验），`409 SELF_PASSWORD_RESET_FORBIDDEN`，应走 T013 的账号设置。
 - **学生登录码（AU-06/07）**：仅学生账号。服务端生成随机码，**只在本次响应里出现一次**（`Cache-Control: no-store`），库里只存 Argon2id 哈希（docs/07 §3.2）；`expires_in_hours` 为 1～720，缺省为空表示不设过期。码的长度与字母表第八阶段定，须满足离线穷举不可行的熵要求并走 `login_attempts` 限速。撤销时账号必须仍有密码，否则 `CREDENTIAL_REQUIRED`（`users` 的 CHECK 要求至少一种凭据）。
 - **学生独立账号（AU-08）**：为已存在的学生档案创建登录账号并写 `students.user_id`、`user_roles(student)`；`password` 与 `issue_login_code` 至少给一项，否则 `CREDENTIAL_REQUIRED`；该生已有账号 `STUDENT_ACCOUNT_EXISTS`；档案处于 `purging` 返回 `STUDENT_PURGING`。
@@ -1324,7 +1324,7 @@ class StudentAccountCreated(BaseModel):
 
 - **目录只返回最小档案**：`AdminStudentItem` 只含昵称、年级、学期、状态、账号与监护摘要、同意摘要、进行中的导出/删除标记；不含教材、进度、学习数据、图片授权明细。理由与边界见 §13.1 与决策 0011。
 - **删除中的学生**（`status=purging`）仍出现在目录里，`jobs.purge_request_id` 指向进度（§17.5），其他管理操作（AU-08、AU-13、§17.4 导出）一律 `STUDENT_PURGING`。删除 `done` 后该行消失。
-- **监护绑定（AU-13）**：`guardians` 整体替换，须满足：至少 1 人；恰好 1 个 `is_primary=true`；每个 `user_id` 为启用的成人账号且具备 `parent` 角色；无重复。违反即 `422 GUARDIAN_SET_INVALID`，`detail.reason ∈ {empty, no_primary, multiple_primary, not_parent, inactive, duplicate}`。被移出的家长，其会话中的学生作用域在下一次请求按新绑定重新构造（docs/07 §10.2），无需注销会话。
+- **监护绑定（AU-13）**：`guardians` 整体替换，须满足：至少 1 人；恰好 1 个 `is_primary=true`；每个 `user_id` 为启用的成人账号且具备 `parent` 角色；无重复。违反即 `422 GUARDIAN_SET_INVALID`，`detail.reason ∈ {empty, no_primary, multiple_primary, not_parent, inactive, duplicate, last_guardian, primary_handover_required}`（后两项来自 AU-04，见 §13.3）。AU-13 与 AU-04 对同一学生按同一锁序先锁学生行，故并发的“停用唯一监护人”与“替换监护人”不会同时通过检查。被移出的家长，其会话中的学生作用域在下一次请求按新绑定重新构造（docs/07 §10.2），无需注销会话。
 
 ```python
 class GuardianRef(BaseModel):
@@ -1431,7 +1431,6 @@ class ConsentVersionCreate(BaseModel):
 
 | 错误码 | HTTP | 含义与 `detail` |
 | --- | --- | --- |
-| `REAUTH_RATE_LIMITED` | 429 | 重输密码失败过多被限速，`retry_after_seconds`（§13.1，§17、§16 同用） |
 | `USERNAME_TAKEN` | 409 | 用户名（规范化后）已存在 |
 | `LAST_ADMIN_PROTECTED` | 409 | 操作会使启用的管理员少于 1 个（停用或去掉 `admin` 角色） |
 | `ROLE_COMBINATION_INVALID` | 422 | 账号类型与角色不符（学生账号不得有家长/管理员角色，反之亦然），或对非学生账号签发登录码 |
@@ -1565,7 +1564,7 @@ F-CUR-02 要求导入前预览与逐行校验；编号重复、上级不存在�
 - `kind` 对应模板：`catalog` 为 `seeds/templates/catalog_template.csv` 的列（单元、课时）；`knowledge_points` 为 `seeds/templates/knowledge_points_template.csv`（多值字段以 `|` 分隔）；`seed` 为 `seeds/curriculum/*.json`（教材版本、册、单元、课时、知识点与跨册前置知识点一次导入）。`.xlsx` 与 CSV 同列，第一个工作表有效。
 - **校验项**（docs/10 §9）：编号格式；上级存在（可以是同文件内先出现的行）；编号唯一；前置/关联知识点存在（库内或同文件）；必填字段非空；`review_status` 只允许 `draft`、`pending`（`published`、`rejected` 报 `IMPORT_STATUS_NOT_ALLOWED`）；前置关系无环；课时与知识点同属一个单元。
 - **`preview`**：只校验，不写库，返回 `ImportReport`；`can_commit=false`（有错）时不得提交。**`commit`**：服务端先核对 `file_sha256 == expected_file_sha256`（否则 `409 IMPORT_PREVIEW_MISMATCH`），再在**一个事务**里校验并写入；任何一行有错整批回滚，返回 422 与同样的逐行报告。
-- **知识点行的落法**（docs/07 §4.3）：新编号 → 新建主表行与 `v1`，`origin_channel` 取文件 `source` 映射值（`ai_draft/manual/import`），统一追溯列 `source='human'`、`ai_call_id=NULL`，`review_status` 取文件值；已存在且规范内容摘要 `content_sha256` 未变 → `unchanged`，不生成新版本；摘要变化 → 新版本（旧版本已发布则新版为 `pending`，否则为文件指定的 `draft/pending`），旧发布版继续生效。
+- **知识点行的落法**（docs/07 §4.3）：新编号 → 新建主表行与 `v1`，`origin_channel` 取文件 `source` 映射值（`ai_draft/manual/import`），统一追溯列 `source='human'`、`ai_call_id=NULL`，`review_status` 取文件值；已存在且规范内容摘要 `content_sha256` 未变 → `unchanged`，不生成新版本；摘要变化 → 新版本（旧版本已发布则新版为 `pending`，否则为文件指定的 `draft/pending`），旧发布版继续生效。**与 AC-21 同一前置**：该知识点已有 `pending` 版本时，该行报 `error`（`code=KP_VERSION_PENDING`），整批阻断；导入、管理端编辑、家长端 P-P06 都经 `curriculum.service` 的同一个“新建版本”函数，在锁住 `knowledge_points` 行后检查，不会并存两个待审版本。
 - 报告只列 `create/update/error` 行（上限 500 条，超出置 `truncated=true`，计数仍完整）；`unchanged` 只计数。
 
 ```python
@@ -1573,6 +1572,7 @@ class ImportRowIssue(BaseModel):
     field: str | None
     code: str                       # CODE_FORMAT / PARENT_MISSING / DUPLICATE_CODE / PREREQ_MISSING
                                     # / REQUIRED_EMPTY / IMPORT_STATUS_NOT_ALLOWED / RELATION_CYCLE / LESSON_UNIT_MISMATCH
+                                    # / KP_VERSION_PENDING
     message: str
 
 class ImportRowReport(BaseModel):
@@ -1742,10 +1742,12 @@ class KpDraftRequestItem(BaseModel):
 | AC-30 | `GET /api/v1/admin/curriculum/kp-reviews/{item_kind}/{item_id}` | → `KpReviewDetail` | `NOT_FOUND` | 否 | — |
 | AC-31 | `POST /api/v1/admin/curriculum/kp-reviews/{item_kind}/{item_id}/decision` | `KpReviewDecision` → `KpReviewDecisionResult` | `KP_REVIEW_ALREADY_DECIDED` `CONFLICT_REVISION` `KP_CONTENT_INCOMPLETE` `KP_RELATION_INVALID` `VALIDATION_FAILED` | `kp_review_decide` | `revision`；对已决定条目再次提交 `KP_REVIEW_ALREADY_DECIDED`，不重复生效 |
 
-- `item_kind ∈ ai_draft / version`。`item_id` 在 `ai_draft` 时是 `kp_drafts.id`，在 `version` 时是 `knowledge_point_versions.id`。`revision` 在 `ai_draft` 时是 `kp_drafts.revision`，在 `version` 时是该知识点主表的 `revision`。
+- `item_kind ∈ ai_draft / version`。`item_id` 在 `ai_draft` 时是 `kp_drafts.id`，在 `version` 时是 `knowledge_point_versions.id`。`revision` 在 `ai_draft` 时是 `kp_drafts.revision`，在 `version` 时是该知识点主表的 `revision`（每次新建版本、审核、发布都使其递增）。
+- **决定的前置条件（固定审核对象）**：AC-31 在事务内先锁住目标（`ai_draft` 锁 `kp_drafts` 行；`version` 先锁 `knowledge_points` 行再锁版本行），然后同时检查：①目标 `review_status` 仍是 `pending`，否则 `409 KP_REVIEW_ALREADY_DECIDED`；②请求的 `revision` 与当前一致，否则 `409 CONFLICT_REVISION`；③`version` 目标必须仍是该知识点**唯一**的 `pending` 版本（由上面的“同一新建版本函数”保证至多一个）。管理端与家长端 P-P06 共用这一函数与同一组条件，谁先提交谁生效，另一方得到 `KP_REVIEW_ALREADY_DECIDED`。
+- **AI 草拟的内容契约**（docs/07 §4.12 `draft_payload`；docs/09 §5 的 `KnowledgePointDraft` 只列出 `name、subject、lesson_ref、description、prerequisite_codes、source_refs`，缺 `objectives`、`common_errors` 等发布必填项，两者须对齐，见跨任务事项）：AC-30 对 `ai_draft` 返回 `draft: KpDraftContent`，其中**每个字段可为 `null`**，并给出 `missing_fields`（发布必填而草拟没给的字段）与逐字段置信度 `field_confidences`；`missing_fields` 非空时，`approve` 一律 `422 KP_CONTENT_INCOMPLETE`（`detail.missing_fields`），审核人必须走 `modify_approve` 并在 `revised_content` 里补全到可发布内容（再经 §14.5 同一完整性校验）。`version` 目标的内容本来就完整，`missing_fields=[]`。
 - **决定**：
   - `approve`：原样通过。`ai_draft` 在同事务内创建（或复用）主表行、写 `published` 版本（`source='ai'`，保留 `ai_call_id`、`confidence`，`origin_channel='ai_draft'`）并切换 `current_published_version_id`；`version` 直接把该版本置 `published` 并切换指针。同事务按版本替换关系出边（§14.1）。
-  - `modify_approve`：必须给 `revised_content`（完整 `KnowledgePointContent`）。**不覆写**原草拟或原版本，新建 `based_on` 它的版本，`source='human'`、`published`；`kp_drafts.revised_payload` 保存修订内容、`draft_payload` 保持 AI 原值（docs/07 §4.2 第 4 条、§4.12）。
+  - `modify_approve`：必须给 `revised_content`（完整 `KnowledgePointContent`）。**不覆写**原草拟或原版本，新建 `based_on` 它的版本，`source='human'`、`published`；`kp_drafts.revised_payload` 保存修订内容、`draft_payload` 保持 AI 原值（docs/07 §4.2 第 4 条、§4.12）。`version` 目标的原待审版本**在同一事务里结算**为 `rejected`（版本不可变，只改 `review_status` 与 `reviewed_*`），`review_note` 记 `modified_approved_as_v<n>`，使它离开待审队列且保留原内容；docs/07 的版本状态没有“被取代”一项，用 `rejected` + 标记承载（跨任务事项：建议增加 `superseded`）。同事务切换 `current_published_version_id`、递增 `knowledge_points.revision`、替换关系出边（§14.1）。
   - `reject`：`note` 必填；`ai_draft` 置 `rejected`，`version` 置该版本 `rejected`。已有已发布版本的知识点不受影响。
 - 发布前再做一次 `KP_CONTENT_INCOMPLETE` 与 `KP_RELATION_INVALID` 校验（内容可能是导入的），失败不改状态。发布后异步发布事件（§14.1）；响应里 `events_scheduled=true` 只表示已写入 outbox。
 
@@ -1763,8 +1765,26 @@ class KpReviewItem(BaseModel):
     created_at: datetime
     revision: int
 
+class KpDraftContent(BaseModel):                  # draft_payload 的投影；全部可空，缺项显式表达
+    name: str | None = None
+    description: str | None = None
+    objectives: list[str] | None = None
+    core_concepts: list[str] | None = None
+    key_points: list[str] | None = None
+    difficulties: list[str] | None = None
+    common_errors: list[str] | None = None
+    methods: list[str] | None = None
+    examples: list[ExampleItem] | None = None
+    importance: int | None = None
+    difficulty: int | None = None
+    lesson_codes: list[str] | None = None
+    prerequisite_codes: list[str] | None = None   # 对应 docs/09 的 prerequisite_codes
+    source_refs: list[str] | None = None
+
 class KpReviewDetail(KpReviewItem):
-    content: KnowledgePointContent                # ai_draft 取 draft_payload
+    content: KnowledgePointContent | None         # version 取版本内容；ai_draft 为 null
+    draft: KpDraftContent | None                  # 仅 ai_draft，取 draft_payload
+    missing_fields: list[str]                     # 发布必填而内容缺失的字段；非空则不能 approve
     field_confidences: dict[str, float] | None    # 仅 ai_draft
     published_content: KnowledgePointContent | None   # 供并排对比
     ai_call_id: UUID | None                       # 可经 §16.6 的系统调用查询追溯
@@ -1781,6 +1801,7 @@ class KpReviewDecisionResult(BaseModel):
     review_status: Literal["published", "rejected"]
     kp_code: str
     published_version_no: int | None
+    settled_version_no: int | None                # modify_approve 时被结算的原待审版本号
     events_scheduled: bool
 ```
 
@@ -1929,6 +1950,7 @@ class PublicQuestionVersionBrief(BaseModel):
 class PublicQuestionDetail(PublicQuestionItem):
     current: PublicQuestionContent | None         # 当前版本全文（公共内容，含答案与解析）
     versions: list[PublicQuestionVersionBrief]
+    figures: list[FigureRef]                      # 当前版本引用的配图
     latest_run: ValidationRunItem | None
     allowed_actions: list[Literal["approve", "edit", "reject", "retire"]]
 
@@ -1982,9 +2004,11 @@ class ValidationRunItem(BaseModel):
 | 编号 | 方法与路径 | 页面 | 请求 → 响应 | 错误码 | 审计 | 幂等/并发 |
 | --- | --- | --- | --- | --- | --- | --- |
 | AQ-08 | `POST /api/v1/admin/public-questions/imports` | P-A08 | `multipart/form-data`：`file`（`.json`、`.csv`、`.xlsx`）、`mode`（`preview` / `commit`）、`expected_file_sha256`（`commit` 必填）→ `QuestionImportReport` | `IMPORT_FILE_INVALID` `IMPORT_VALIDATION_FAILED` `IMPORT_PREVIEW_MISMATCH` | `public_question_import`（仅 `commit`） | 预览/提交两步绑定文件摘要；规范比较摘要 `comparison_sha256` 相同的行记 `duplicate` 并跳过 |
+| AQ-15 | `GET /api/v1/admin/public-questions/figures/{figure_id}` | P-A07、P-A08 | → 图片二进制（`image/jpeg` 或 `image/png`，`Cache-Control: private, no-store`） | `NOT_FOUND` | 否 | 只读，不写审计 |
 | AQ-09 | `POST /api/v1/admin/public-questions/figures` | P-A08 | `multipart/form-data`：`file`（JPEG/PNG，≤ `UPLOAD_MAX_MB`）→ 201 `FigureRef` | `FIGURE_INVALID` | 否 | 同一文件摘要返回同一 `figure_id` |
 
 - 导入的模式、整批阻断、摘要绑定与 §14.4 相同：任何一行有错整批不写入；成功提交的每道题落 `validating`、`origin=admin_import`，各自起第 1 轮校验。导入列与 `PublicQuestionContent` 一一对应，模板文件由第八阶段与 docs/10 §9 的模板放在同一目录。
+- **配图读取（AQ-15）**：公共题详情的 `figures: list[FigureRef]` 只带 `figure_id` 与元数据；P-A08 重新打开已有公共题要渲染原图校对题面时，用 `FigureRef.read_path`（即 `/api/v1/admin/public-questions/figures/{figure_id}`）取图。权限 `admin`；只能读 `system/` 前缀下已登记且被某个公共题版本引用、或上传后尚未过期的孤立配图（上传者本人）；不存在或不属于公共配图一律 `404 NOT_FOUND`，不区分原因。鉴权后用内部 `X-Accel-Redirect` 发送，不暴露存储键。**这是独立于 T013 `/files/{file_id}` 的管理端读取路径**：学生侧配图仍走 `/files`，两者的资产与作用域不同（跨任务事项：若合并者希望统一入口，在 T013 §4.2 的 `FileKind` 增加 `public_question_figure`，并限定 `admin`）。
 - 配图只存**系统存储前缀 `system/`**，不含学生内容：服务端重新编码以剥离 EXIF，计算摘要，返回 `figure_id`；`figure_refs`（docs/07 §12.14）固化 `figure_id` 与摘要。docs/07 没有配图资产表，上传后一周内未被任何版本引用的孤立文件由每日清理回收（宽限期第八阶段定，见跨任务事项）。
 
 ```python
@@ -2006,6 +2030,7 @@ class QuestionImportReport(BaseModel):
 
 class FigureRef(BaseModel):
     figure_id: UUID
+    read_path: str                             # /api/v1/admin/public-questions/figures/{figure_id}
     sha256: str
     media_type: Literal["image/jpeg", "image/png"]
     width: int
@@ -2021,9 +2046,11 @@ docs/12 §7、docs/09 §6：学生题库抽检判错时由同一事务**自动**
 | AQ-10 | `GET /api/v1/admin/prompt-pauses` | P-A11 | 查询 `is_paused` → `list[PromptPauseItem]`（该场景全部 Prompt 版本，条数很少，不分页） | — | 否 | — |
 | AQ-11 | `POST /api/v1/admin/prompt-versions/{prompt_version_id}/pause` | P-A11 | `PromptPauseRequest` → `PromptPauseItem` | `PROMPT_NOT_PAUSABLE` `CONFLICT_REVISION` | `prompt_pause` | `revision`（尚无暂停行时为 0）；已暂停再次提交返回当前状态，`changed=false` |
 | AQ-12 | `POST /api/v1/admin/prompt-versions/{prompt_version_id}/resume` | P-A11 | `PromptResumeRequest` → `PromptPauseItem` | `PROMPT_NOT_PAUSED` `CONFLICT_REVISION` | `prompt_resume` | `revision`；已恢复再次提交返回当前状态 |
+| AQ-14 | `POST /api/v1/admin/prompt-versions/{prompt_version_id}/requeue` | P-A11 | `PromptRequeueRequest` → `PromptPauseItem` | `PROMPT_STILL_PAUSED` `NOT_FOUND` | `prompt_requeue` | 幂等登记，见下 |
 
 - **暂停**：同一事务锁定该 Prompt 版本行与（若有）`prompt_pauses` 行，写 `is_paused=true`、`reason_code`、`paused_at` 与审计引用（docs/07 §12.9）。此后该版本新生成的题即使通过全部校验，发布写入时也转 `needs_review`（`review_reason=prompt_paused`），不可被练习、选题、打印读取；**已经 `verified` 的题不受影响**，它们只有经抽检/下架才变化。
-- **恢复**：必须给 `review_note`（“审核原因”，docs/12 §7，写入审计之外的审核记录不单设列，随审计事件引用保存）并 `acknowledge=true`（“明确恢复”）。同事务置 `is_paused=false`、`resumed_at`。`requeue=true`（默认）时，对受影响学生各发一条重验事件，使其 `needs_review / prompt_paused` 的题回到 `validating` 重新跑全部校验（不直达 `verified`）；已 `retired` 的保持终态。响应里的 `requeue_student_count` 是计划重验的学生数，进度观察用 `held_question_count`（AQ-10 / AQ-13）下降。
+- **恢复**：必须给 `review_note`（“审核原因”，docs/12 §7，随审计事件引用保存）并 `acknowledge=true`（“明确恢复”）。同事务置 `is_paused=false`、`resumed_at`，并**必定**为每个受影响学生登记一条重验事件（没有“不重验”的选项；docs/09 §6、docs/12 §7 要求恢复后滞留题重新进入 `validating`、跑完全部校验，不直达 `verified`）；已 `retired` 的保持终态。事件由组合根按学生拆分，写入 outbox，幂等键为 `(prompt_version_id, resumed_at, student)`，同一次恢复重复提交或 outbox 重投都只处理一次。
+- **重验入口（AQ-14）**：恢复后若重验事件被丢失或某生处理失败（`held_question_count` 仍大于 0），管理员可对**未暂停**的该版本再次登记重验；幂等键为 `(prompt_version_id, requeue_request_id)`，服务端对仍处于 `needs_review / prompt_paused` 的题按学生重新登记，已在 `validating` 或终态的题不受影响。该版本仍在暂停时 `409 PROMPT_STILL_PAUSED`。响应里的 `requeue_student_count` 是本次登记的学生数，进度看 `held_question_count`（AQ-10 / AQ-13）下降。
 - 换用修订模板与恢复是两条路：把场景指向另一个已发布的 Prompt 版本（只影响新任务）用 §16.5 的 `prompt-switch`；本节只管当前版本的自动发布开关。
 
 ```python
@@ -2041,6 +2068,7 @@ class PromptPauseItem(BaseModel):
     affected_student_count: int
     revision: int
     changed: bool | None = None                   # 仅 AQ-11/12 的响应
+    requeue_student_count: int | None = None      # 仅 AQ-12/14 的响应：本次登记重验的学生数
 
 class PromptPauseRequest(BaseModel):
     revision: int
@@ -2051,7 +2079,9 @@ class PromptResumeRequest(BaseModel):
     revision: int
     review_note: str                              # 1～500 字，必填
     acknowledge: Literal[True]                    # 明确恢复
-    requeue: bool = True
+
+class PromptRequeueRequest(BaseModel):
+    requeue_request_id: UUID                      # 客户端生成，重复提交同值只处理一次
 ```
 
 ### 15.7 AI 题质量聚合（P-A01、P-A11）
@@ -2102,6 +2132,7 @@ class QualitySummary(BaseModel):
 | `FIGURE_INVALID` | 422 | 配图类型、大小或解码失败 |
 | `PROMPT_NOT_PAUSABLE` | 422 | 该 Prompt 版本不属于 `generate_question` |
 | `PROMPT_NOT_PAUSED` | 409 | 该版本当前未暂停 |
+| `PROMPT_STILL_PAUSED` | 409 | 该版本仍在暂停，不能登记重验（先恢复） |
 
 导入类错误码 `IMPORT_FILE_INVALID`、`IMPORT_VALIDATION_FAILED`、`IMPORT_PREVIEW_MISMATCH` 与 §14.8 共用。
 
@@ -2118,7 +2149,7 @@ class QualitySummary(BaseModel):
 - **重输密码范围**：厂商、模型、场景、Prompt 切换、探针**不要求** `current_password`；第三方图片厂商清单的**每一个写操作**（新增、修改、启停、核实）都要求（§16.4，docs/07 §3.10）。
 - **配置版本化**：场景路由、阈值或 Prompt 有变化时新增 `ai_scene_configs` 行，旧行只关闭 `is_current`；已入队的任务继续用入队时固定的版本（docs/07 §11.3），响应里不提供“修改既有配置行”的路径，**唯一能改既有行的是启用开关**（AI-21）。
 - **没有 Prompt 内容的写入口**：A 阶段 Prompt 由代码导入、不可修改（docs/07 §11.5）；管理端只读查看与切换（AI-22～24），V1.1 开放编辑时新增端点。
-- **调用日志的受限读取**：行级日志只经“元数据行视图”（§13.1）：不含 `parsed_result`、`validation_summary`、`request_options`、请求/图片摘要、`business_id`、重试链外的业务内容。原始输出明文只经 AI-28（受控例外 ②）。
+- **调用日志的受限读取**：行级日志只经“元数据行视图”（§13.1）：不含 `parsed_result`、`validation_summary`、`request_options`、请求/图片摘要、`business_id`、重试链外的业务内容。原始输出明文只经 AI-28（受控例外 ②），且 AI-28 只服务系统调用；学生调用的原文须按学生与业务记录授权，走 T013 §12.3.2（见 §16.7）。
 
 ### 16.2 厂商与 API Key（P-A09）
 
@@ -2127,13 +2158,14 @@ class QualitySummary(BaseModel):
 | AI-01 | `GET /api/v1/admin/ai/providers` | → `AiProviderList`（条数很少，不分页） | — | 否 | 否 | — |
 | AI-02 | `GET /api/v1/admin/ai/providers/{provider_id}` | → `AiProviderItem` | `NOT_FOUND` | 否 | 否 | — |
 | AI-03 | `POST /api/v1/admin/ai/providers` | `AiProviderCreate` → 201 `AiProviderItem`（`is_enabled=false`） | `PROVIDER_CODE_EXISTS` `BASE_URL_INVALID` `VALIDATION_FAILED` | 否 | `ai_provider_create` | `code` 唯一键防重 |
-| AI-04 | `PATCH /api/v1/admin/ai/providers/{provider_id}` | `AiProviderPatch` → `AiProviderResult` | `BASE_URL_INVALID` `PROVIDER_KEY_MISSING` `ENDPOINT_NOT_CONFIRMED` `CONFLICT_REVISION` | 否 | `ai_provider_update` | `revision` |
+| AI-04 | `PATCH /api/v1/admin/ai/providers/{provider_id}` | `AiProviderPatch` → `AiProviderResult` | `BASE_URL_INVALID` `PROVIDER_KEY_MISSING` `ENDPOINT_NOT_CONFIRMED` `IMAGE_VENDOR_IDENTITY_LOCKED` `CONFLICT_REVISION` | 否 | `ai_provider_update` | `revision` |
 | AI-05 | `PUT /api/v1/admin/ai/providers/{provider_id}/api-key` | `AiProviderKeySet` → `AiProviderResult` | `VALIDATION_FAILED` `CONFLICT_REVISION` | 否 | `ai_provider_key_set` | `revision`；覆盖式，重复提交同值等价 |
 | AI-06 | `DELETE /api/v1/admin/ai/providers/{provider_id}/api-key?revision=` | → `AiProviderResult`（同事务 `is_enabled=false`） | `CONFLICT_REVISION` | 否 | `ai_provider_key_clear` | `revision`；无 Key 时幂等返回当前状态 |
 
-- 厂商编码 `code` 创建后不可改（历史调用快照引用）；`adapter_kind` 创建后不可改，换协议须新建厂商。AI-04 可改 `display_name`、`base_url`、`max_concurrency`、`is_enabled`。
+- 厂商编码 `code` 创建后不可改（历史调用快照引用）；`adapter_kind` 创建后不可改，换协议须新建厂商。AI-04 可改 `display_name`、`base_url`、`max_concurrency`、`is_enabled`。**若该厂商已关联图片厂商清单行且该行已有学生授权记录，`base_url` 的主机（scheme + host + port）不可变更**（接收方变化，见 §16.4），否则 `409 IMAGE_VENDOR_IDENTITY_LOCKED`；仅路径部分的变化按“改前缀”处理，使关联清单行停用并待重新核实。
 - **启用（`is_enabled: false → true`）前置**：已有 Key，且 `confirm_endpoint_identity=true`；否则分别返回 `409 PROVIDER_KEY_MISSING`、`422 ENDPOINT_NOT_CONFIRMED`。停用不需要确认。
-- AI-05 的 Key 由服务端立即用当前 `k_secrets` 版本加密，响应只带末四位；Key 的字符集与长度只做通用校验（非空、≤ 512、无空白），其格式不由本接口判断，以探针结果为准。
+- AI-05 的 Key 由服务端立即用当前 `k_secrets` 版本加密，响应只带末四位；Key 的字符集与长度只做通用校验（8～512 字符、无空白），其格式不由本接口判断，以探针结果为准；短于 8 的值 `422 VALIDATION_FAILED`。
+- **统一掩码规则**（AI-01～AI-06 及一切返回 `AiProviderItem` 的响应共用同一函数）：只有当 Key 长度 ≥ 16 时才返回 `api_key_last4`（末四位至多暴露 25%）；长度 8～15 时 `api_key_last4=null`，只返回 `has_api_key=true`，响应与界面都不显示任何 Key 字符。末四位由授权的配置接口临时解密后在服务内计算，不另存。
 
 ```python
 class AiProviderItem(BaseModel):
@@ -2144,7 +2176,7 @@ class AiProviderItem(BaseModel):
     adapter_kind: str                          # 已注册类型，A 阶段只有 "openai_compatible"
     endpoint_revision: int
     has_api_key: bool
-    api_key_last4: str | None                  # 仅末四位；无 Key 为 null
+    api_key_last4: str | None                  # 仅 Key 长度 ≥ 16 时给末四位；更短的 Key 或无 Key 为 null
     max_concurrency: int
     is_enabled: bool
     used_by_scenes: list[str]                  # 当前场景配置引用该厂商模型的 scene_code
@@ -2190,11 +2222,11 @@ class AiProviderResult(BaseModel):
 | AI-08 | `GET /api/v1/admin/ai/models/{model_id}` | → `AiModelItem` | `NOT_FOUND` | 否 | 否 | — |
 | AI-09 | `POST /api/v1/admin/ai/models` | `AiModelCreate` → 201 `AiModelItem`（`is_enabled=false`） | `MODEL_EXISTS` `NOT_FOUND`（厂商）`VALIDATION_FAILED` | 否 | `ai_model_create` | `(provider, model_code, model_revision)` 唯一键防重 |
 | AI-10 | `PATCH /api/v1/admin/ai/models/{model_id}` | `AiModelPatch` → `AiModelResult` | `VALIDATION_FAILED` `CONFLICT_REVISION` | 否 | `ai_model_update` | `revision` |
-| AI-11 | `POST /api/v1/admin/ai/models/{model_id}/probes` | `ProbeRequest` → 200 `ProbeResult`（**同步**，见下） | `PROVIDER_KEY_MISSING` `PROBE_KIND_UNSUPPORTED` `PROBE_IN_PROGRESS` `BASE_URL_INVALID` | 否 | `ai_probe_run` | 同一模型同一时刻只有一个探针在飞，其余 `PROBE_IN_PROGRESS` |
+| AI-11 | `POST /api/v1/admin/ai/models/{model_id}/probes` | `ProbeRequest` → 200 `ProbeResult`（**同步**，见下） | `IDEMPOTENCY_KEY_REQUIRED` `IDEMPOTENCY_KEY_REUSED` `PROVIDER_KEY_MISSING` `PROBE_KIND_UNSUPPORTED` `PROBE_IN_PROGRESS` `BASE_URL_INVALID` | 否 | `ai_probe_run` | 请求头 `Idempotency-Key` 必填（探针会产生厂商调用与费用）：同键同参重放返回**首次的 `ProbeResult`**，不再向厂商发请求；同键异参 `IDEMPOTENCY_KEY_REUSED`。另：同一模型同一时刻只有一个探针在飞，不同键的并发请求得 `PROBE_IN_PROGRESS` |
 | AI-12 | `GET /api/v1/admin/ai/models/{model_id}/probes` | → `list[ProbeResult]`（当前端点版本下每种探针最近一次，另附上一版本的最近一次） | `NOT_FOUND` | 否 | 否 | — |
 
 - `model_code`、`model_revision`、`ai_provider_id` 创建后不可改（调用快照引用）；要换修订就新建一行。AI-10 可改能力声明、`max_tokens`、`temperature`、超时、重试、价格与 `is_enabled`。价格内容（`price_schedule`）有变化时 `price_version` 必须同时变化，否则 `422 VALIDATION_FAILED`（`detail.errors[].code=price_version_unchanged`），以免历史费用快照与当前价格混淆。
-- **探针为什么同步**：docs/07 没有“探针作业”表，探针结果就是 `ai_system_calls` 的一行（`probe_kind` 必填、场景三列为空，§11.9）。单次请求受 `default_timeout_ms`（≤ 60 s）约束，故这是**唯一一个在请求内等待外部 AI 响应的管理端点**：nginx 对该路径的读超时须 ≥ 75 s（部署项，列入跨任务事项）。连接断开后探针仍落库，结果可由 AI-12 取回。
+- **探针为什么同步**：docs/07 没有“探针作业”表，探针结果就是 `ai_system_calls` 的一行（`probe_kind` 必填、场景三列为空，§11.9）。探针的有效超时固定为 `min(default_timeout_ms, 60000)` 毫秒（模型字段允许至 120 秒，但探针不超过 60 秒），故这是**唯一一个在请求内等待外部 AI 响应的管理端点**：nginx 对该路径的读超时须 ≥ 75 s（部署项，列入跨任务事项）。连接断开后探针仍落库，结果可由 AI-12 取回。
 - 探针只使用固定的合成输入（无个人信息的短文本；合成题图），不使用真实作业；**不经 `image_gate`、不要求学生授权、不要求厂商已在图片清单内**，但仍受出站安全约束（§16.1）。探针调用走与业务相同的适配器，只发一次请求，不重试、不切备用，**按实际用量计入系统用量日表**。
 - 图片探针要求模型声明 `is_image_capable=true`，文本探针要求能完成约定 JSON；`schema_passed` 才算“能力得到当前端点验证”。`ProbeResult.is_current` 仅当探针的 `endpoint_revision` 等于厂商当前值时为 `true`，场景配置只采信 `is_current` 且 `state=schema_passed` 的结果（docs/07 §11.9）。
 
@@ -2283,12 +2315,14 @@ class ProbeResult(BaseModel):
 | --- | --- | --- | --- | --- | --- | --- |
 | AI-13 | `GET /api/v1/admin/ai/image-vendors` | → `list[ImageVendorItem]`（不分页） | — | 否 | 否 | — |
 | AI-14 | `POST /api/v1/admin/ai/image-vendors` | `ImageVendorCreate` → 201 `ImageVendorItem`（`is_enabled=false`） | `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` `IMAGE_VENDOR_EXISTS` `IMAGE_VENDOR_PREFIX_INVALID` `NOT_FOUND`（关联厂商） | **是** | `image_vendor_create` | `vendor_code` 唯一键防重 |
-| AI-15 | `PATCH /api/v1/admin/ai/image-vendors/{vendor_code}` | `ImageVendorPatch` → `ImageVendorItem` | `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` `IMAGE_VENDOR_PREFIX_INVALID` `IMAGE_VENDOR_NOT_READY` `CONFLICT_REVISION` | **是** | `image_vendor_update` | `list_version` |
+| AI-15 | `PATCH /api/v1/admin/ai/image-vendors/{vendor_code}` | `ImageVendorPatch` → `ImageVendorItem` | `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` `IMAGE_VENDOR_PREFIX_INVALID` `IMAGE_VENDOR_IDENTITY_LOCKED` `IMAGE_VENDOR_NOT_READY` `CONFLICT_REVISION` | **是** | `image_vendor_update` | `list_version` |
 | AI-16 | `POST /api/v1/admin/ai/image-vendors/{vendor_code}/verification` | `ImageVendorVerify` → `ImageVendorItem` | `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` `CONFLICT_REVISION` | **是** | `image_vendor_verify` | `list_version` |
 
 - **并发令牌是 `list_version`**（不是 `revision`）：请求带当前 `list_version`，不一致返回 `409 CONFLICT_REVISION`，`detail.field="list_version"`。每次成功写入 `list_version + 1`，`image_gate` 在外发前据此复核（docs/07 §3.10、docs/09 §4 第 2 项）。重输密码失败**不**递增。
 - **启用前置**（AI-15 `is_enabled: false → true`）：①已核实（`endpoint_verified_at` 非空且晚于最近一次 `allowed_endpoint_prefix` 变更）；②已关联 `ai_provider_id`，且该厂商已启用；③该厂商下至少一个图片能力模型的图片探针当前有效（§16.3）；④`allowed_endpoint_prefix` 是该厂商 `base_url` 的前缀。任一不满足 `409 IMAGE_VENDOR_NOT_READY`，`detail.missing ⊆ {verification, provider_link, provider_enabled, image_probe, prefix_mismatch}`。
-- **改前缀即失去核实**：`allowed_endpoint_prefix` 变化时同事务清空 `endpoint_verified_at/by` 并置 `is_enabled=false`（docs/09 §2“端点变更须重新核实”）；之后只能经 AI-16 重新核实再启用。**停用立即生效**：此后指向该厂商的图片发送在 `image_gate` 第 2 项被拦为 `awaiting_auth`，排队任务不受额外通知，下次执行即被拦（docs/09 §4）。
+- **接收方身份与授权范围绑定在稳定的清单记录上**（F-PRO-02、F-REC-11）：家长授权以 `image_consents.vendor_id` 为键，授权的是“该厂商、该地域、该用途”。因此一旦该清单行有任何学生授权记录（`image_consents` 存在行，含已撤回），以下字段**不可再改**，否则 `409 IMAGE_VENDOR_IDENTITY_LOCKED`（`detail.fields`）：`vendor_code`（任何时候都不可改）、`ai_provider_id`（不可替换或解除关联）、`service_region`、`purpose_summary`、`allowed_endpoint_prefix` 的主机部分。接收方、地域、用途或主机变化，一律**新建一条清单记录（新 `vendor_code`）**，家长在 P-P18 对新记录重新授权；旧记录可停用，旧授权不会自动迁移。尚无任何授权记录的清单行可以修改这些字段，但同事务清空核实并停用（见下条）。`display_name`、同主机下的路径前缀可改。
+- **外发交接复核实际接收方**：`image_gate` 在持授权行锁的交接内，比对本次实际请求的目标主机与端点是否匹配该 `vendor_id` 当前的 `allowed_endpoint_prefix`，并核对授权行的 `vendor_id`、`list_version` 与本次发送所依据的一致（docs/09 §4 第 1、2 项）；清单行被停用、前缀不匹配或 `list_version` 已变化的任务一律拦为 `awaiting_auth`，不会因为清单行换了接收方而沿用旧授权。
+- **改前缀即失去核实**：`allowed_endpoint_prefix`、`service_region`、`ai_provider_id` 或 `purpose_summary` 变化时同事务清空 `endpoint_verified_at/by` 并置 `is_enabled=false`（docs/09 §2“端点变更须重新核实”）；之后只能经 AI-16 重新核实再启用。**停用立即生效**：此后指向该厂商的图片发送在 `image_gate` 第 2 项被拦为 `awaiting_auth`，排队任务不受额外通知，下次执行即被拦（docs/09 §4）。
 - **学生授权不受清单写入影响**：`image_consents` 以 `vendor_id` 为键，清单行的修改与启停不会改写家长的授权状态或版本；撤回仍只在家长端发生（T013）。`granted_student_count` 只是计数，供管理员评估停用影响。
 - 核实（AI-16）要求三项声明全部为 `true`（身份、地域、图片能力），服务端写 `endpoint_verified_at = now()`、`endpoint_verified_by = 当前管理员`。
 
@@ -2463,15 +2497,18 @@ class PromptVersionDetail(PromptVersionBrief):
 | 编号 | 方法与路径 | 请求 → 响应 | 错误码 | 审计 | 说明 |
 | --- | --- | --- | --- | --- | --- |
 | AI-25 | `GET /api/v1/admin/ai/usage` | 查询见下 → `UsageReport` | `VALIDATION_FAILED` | 否 | 聚合视图；日期区间 ≤ 366 天 |
-| AI-26 | `GET /api/v1/admin/ai/calls` | 查询见下 → `Page[AiCallLogItem]`，**含 `total`** | `VALIDATION_FAILED` | 否 | 元数据行视图；`total` 与 AI-25 同过滤下的 `sent_count` 之和可对账 |
+| AI-26 | `GET /api/v1/admin/ai/calls` | 查询见下 → `AiCallLogPage`（含 `total` 与 `unknown_handoff_total`） | `VALIDATION_FAILED` | 否 | 元数据行视图；`total` 与 AI-25 同过滤下的 `sent_count` 之和按下述“对账口径”可对账 |
 | AI-27 | `GET /api/v1/admin/ai/calls/{call_id}?source=student\|system` | → `AiCallDetail` | `NOT_FOUND` | 否 | `source` 必填，因两张调用表的主键各自独立 |
 
-**AI-25 查询**：`from`、`to`（日期，含端点，按 Asia/Shanghai 的 `usage_day`）、`group_by`（可多选 `day`、`model`、`scene`、`provider`、`source`，缺省 `day,model,scene`）、`model_id`、`provider_id`、`scene_code`、`source`（`student`/`system`，缺省两者合并）、`include_reconciliation`（默认 `false`）。
+**AI-25 查询**：`from`、`to`（日期，含端点，按 Asia/Shanghai 的 `usage_day`）、`group_by`（可多选 `day`、`model`、`scene`、`provider`、`source`，缺省 `day,model,scene`）、`model_id`、`provider_id`、`scene_code`、`source`（`student`/`system`，缺省两者合并）、`student_id`（仅 `source=student`；聚合表按学生分行，结果仍只是计数）、`include_reconciliation`（默认 `false`）。
 
 **AI-26 查询**：`from`、`to`（按 `sent_at` 的 Asia/Shanghai 自然日）、`source`、`scene_code`、`model_id`、`provider_id`、`state`、`route_kind`、`error_code`、`handoff_state`、`student_id`、`invocation_id`、`cursor`、`limit`。排序固定为 `sent_at DESC, call_id DESC`，游标编码 `(sent_at, source, call_id)`。
 
 - 统计口径照搬 docs/09 §7：**次数** = 已发出的尝试（`sent_count`）；**成功率** = `schema_pass_count ÷ ended_count`；**平均耗时** = `elapsed_ms_sum ÷ ended_count`；分母为 0 时为 `null`（显示“无数据”）；Token 分互斥计费档；费用 = 有价格覆盖的估算和，缺用量或缺价格**单列**（`unknown_usage_count`、`unknown_cost_count`），**不当作零成本**；重试与备用分别计。**不同币种分开汇总**，不折算。
-- **对账**：`include_reconciliation=true` 时，另按调用表实时统计同过滤条件下的 `sent_count`、`ended_count` 与 Token 和，与每日聚合表对比，结果放入 `reconciliation`；`matched=false` 通常表示聚合表仍在刷新（见 `as_of`），不是错误。
+- **对账口径**（F-AIC-05“统计数与调用日志逐条加总一致”）：
+  - “**已发出**” = `handoff_state ∈ {sent, partial}`；`handoff_state=unknown`（无法确认是否交出字节）**不计入** `sent_count`，单独计入 `unknown_handoff_count`（docs/07 §11.6、§11.8）。AI-26 的 `handoff_state` 过滤缺省为 `sent,partial`，其 `total` 因此就是“已发出”的行数，与 AI-25 `sent_count` 之和同口径；`unknown_handoff_total` 给出同过滤下 `unknown` 的行数，界面并列显示“待确认交接 N 条”。
+  - 两个端点**共用**同一组过滤：`from`、`to`（按 `sent_at` 的 Asia/Shanghai 自然日，即 `usage_day`）、`source`、`scene_code`、`model_id`（路由模型 `ai_model_id`）、`provider_id`、`student_id`；日/模型/场景/来源的归属规则与聚合表一致。AI-26 额外的 `state`、`route_kind`、`error_code`、`invocation_id` 在聚合表中没有对应维度，用了它们时响应 `reconcilable=false`，此时 `total` 不与 AI-25 对账。
+  - `include_reconciliation=true` 时，另按调用表实时统计同过滤条件下的已发出数、已结束数、`unknown` 数与 Token 和，与聚合表对比，结果放入 `reconciliation`（含 `unknown_handoff_*`）；`matched=false` 通常表示聚合表仍在刷新（见 `as_of`），不是错误。
 - **门槛拦截与队列等待**不属于调用（零字节不产生调用行，docs/07 §11.6），在 `UsageReport.gate_blocks` 由识别模块的外发记录聚合给出（按原因计数，不含学生标识），队列等待见 AI-29。
 - **日志行含 `student_id`（UUID）**，不含昵称；`business_kind` 给业务类型枚举，**不给 `business_id`/`business_revision`**；`parsed_result`、`validation_summary`、`request_options`、`request_sha256`、`image_sha256`、`image_bytes` 一律不返回，只用 `schema_ok` 表示是否通过结构校验。
 
@@ -2519,6 +2556,8 @@ class GateBlockCount(BaseModel):
 
 class UsageReconciliation(BaseModel):
     matched: bool
+    call_log_unknown_handoff_count: int
+    usage_unknown_handoff_count: int
     call_log_sent_count: int
     usage_sent_count: int
     call_log_ended_count: int
@@ -2532,6 +2571,13 @@ class UsageReport(BaseModel):
     totals: list[UsageTotals]                  # 按币种
     gate_blocks: list[GateBlockCount]
     reconciliation: UsageReconciliation | None
+
+class AiCallLogPage(BaseModel):
+    items: list[AiCallLogItem]
+    next_cursor: str | None
+    total: int                                 # 同过滤下 handoff_state ∈ {sent, partial} 的行数（缺省）
+    unknown_handoff_total: int                 # 同过滤下 handoff_state = unknown 的行数
+    reconcilable: bool                         # 未使用聚合表没有的过滤维度时为 true
 
 class AiCallLogItem(BaseModel):
     call_id: UUID
@@ -2564,6 +2610,12 @@ class AiCallLogItem(BaseModel):
     elapsed_ms: int | None
     sent_at: datetime
     raw_status: Literal["available", "expired", "none", "missing"]
+    guardian_trace: GuardianTraceRef | None     # 见下；system 行与无监护关系的管理员为 null
+
+class GuardianTraceRef(BaseModel):
+    student_id: UUID
+    record_kind: Literal["recognition_item", "mistake", "question_version", "report", "diagnosis", "answer_record"]
+    record_id: UUID
 
 class AiCallDetail(AiCallLogItem):
     provider_request_ref: str | None
@@ -2575,23 +2627,26 @@ class AiCallDetail(AiCallLogItem):
     attempts: list[AiCallLogItem]              # 同一 invocation_id 的全部尝试，按 attempt_no
 ```
 
+`guardian_trace` 仅当当前管理员同时是该学生的监护人时有值（`student` 行）：`{record_kind, record_id}`，供前端跳转到 T013 §12.3.2；其余管理员为 `null`，**不返回 `business_id`**。
+
 `raw_status`：`available` = 有密文且未到期；`expired` = `raw_expires_at` 已过（密文已或将被清除，读取时立即按过期处理，docs/07 §11.7）；`none` = 无响应（超时、传输错误等）；`missing` = 应有而缺失，属异常，管理员界面标红。
 
 ### 16.7 AI 原始输出查看（P-A12，受控例外 ②）
 
 | 编号 | 方法与路径 | 请求 → 响应 | 错误码 | 重输密码 | 审计 | 幂等/并发 |
 | --- | --- | --- | --- | --- | --- | --- |
-| AI-28 | `GET /api/v1/admin/ai/calls/{call_id}/raw-output?source=student\|system` | → `RawOutputView`；响应头 `Cache-Control: no-store` | `NOT_FOUND` | 否 | `ai_raw_output_view`（每次成功解密或判定过期都写） | — |
+| AI-28 | `GET /api/v1/admin/ai/system-calls/{call_id}/raw-output` | → `RawOutputView`；响应头 `Cache-Control: no-store` | `NOT_FOUND` | 否 | `ai_raw_output_view`（每次成功解密或判定过期都写） | — |
 
-- **这是 §13.1 受控例外②**：管理员可查看单条调用的响应原文（F-AIC-07、docs/09 §7，“管理员跨记录检索经 P-A12；查看动作写审计”）。原文可能含 AI 对学生作业的识别文字，因此：仅一次解密一条、不批量、不导出；不缓存；不写入应用日志；审计事件只记 `object_kind=ai_call`，`system` 调用记 `object_id`，`student` 调用只记带用途标签的 HMAC（`object_hash` + `ref_key_ver`，docs/07 §10.6），不含学生 UUID。
+- **只服务系统调用**（`ai_system_calls`：教材草拟、连接探针）。这些输入是公共教材内容或合成探针，没有学生数据（docs/07 §11.9）。`call_id` 不是系统调用时返回 `404 NOT_FOUND`，**不**因 ID 属于某学生调用而给出区别于不存在的响应。
+- **学生调用的原文不经管理端读取**。`ai_calls` 的原文含 AI 对学生作业的识别结果（docs/09 §5 的 `student_answer` 等），docs/07 §11.7 要求按学生、业务归属和调用三者过滤后授权解密，T013 §12.3.2 已按此实现：`GET /students/{student_id}/ai-traces/{record_kind}/{record_id}/{ai_call_id}`，权限 `guardian_of_student`，解密前核验监护关系、同生业务记录与调用归属，同学生另一业务记录的调用 ID 也返回 403。具备监护权限的管理员（首个账号即家长 + 管理员）从 AI-26/AI-27 的日志行经 `guardian_trace`（§16.6）跳转到该端点；只有管理员角色、没有监护关系的账号**看不到学生调用的原文**，但仍能做跨记录的元数据检索与统计（docs/04 §4 的 P-A12）。该边界与 §13.2 注（AI 题审核）同一解释，已获用户确认。
+- 系统调用原文的受控例外：仅一次解密一条、不批量、不导出；不缓存；不写入应用日志；审计事件记 `object_kind=ai_call`、`object_id`（系统调用无学生，可留 ID），不含任何学生信息。
 - 到期不是错误：`raw_status=expired` 时返回 200，`content=null`，界面显示“原始输出已过期”（docs/07 §11.7，F-AIC-07）；仍写一条审计，`result_code=expired`。
 - 密文只在服务内解密，响应里没有密文、`output_ciphertext`、`key_ver`。
-- 速率：同一管理员每分钟最多 30 次，超出 `429 RATE_LIMITED`（通用码，§1 若未定义由 §19 汇总者定义）。该限制防止通过此端点批量拉取学生衍生文本。
+- 速率：同一管理员每分钟最多 30 次，超出 `429 RATE_LIMITED`（通用码）。
 
 ```python
 class RawOutputView(BaseModel):
-    call_id: UUID
-    source: Literal["student", "system"]
+    call_id: UUID                              # ai_system_calls.id
     raw_status: Literal["available", "expired", "none", "missing"]
     content_type: Literal["application/json", "text/plain"] | None
     content: str | None                        # 解密后的响应原文；仅 available 时有值，≤ 256 KB，超出截断并置 truncated
@@ -2649,7 +2704,7 @@ class AiQueueOverview(BaseModel):
 | `AiSceneConfigItem`、`PromptVersionDetail` | `ai_scene_configs`、`prompt_versions` | 无学生数据；Prompt 正文只含模板与变量位 |
 | `UsageReport`、`AiQueueOverview` | 聚合视图 | 学生标识、作业内容、业务 ID |
 | `AiCallLogItem`、`AiCallDetail` | 元数据行视图 | `parsed_result`、`validation_summary`、`request_options`、请求/图片摘要与字节数、`business_id`、`business_revision`；`student_id` 以外无学生字段 |
-| `RawOutputView` | 解密后的响应原文 | 密文、密钥版本；仅 AI-28 一处返回原文，见受控例外② |
+| `RawOutputView` | 解密后的系统调用响应原文 | 密文、密钥版本、任何学生调用的原文；仅 AI-28 一处在管理端返回原文，且只限系统调用，见受控例外② |
 
 新增错误码（供合并者汇总到 §19）：
 
@@ -2664,11 +2719,11 @@ class AiQueueOverview(BaseModel):
 | `PROBE_IN_PROGRESS` | 409 | 同一模型已有探针在飞 |
 | `IMAGE_VENDOR_EXISTS` | 409 | 图片厂商 `vendor_code` 已存在 |
 | `IMAGE_VENDOR_PREFIX_INVALID` | 422 | `allowed_endpoint_prefix` 不是 `https://` 前缀或含用户信息/查询串 |
+| `IMAGE_VENDOR_IDENTITY_LOCKED` | 409 | 清单行已有学生授权，接收方身份、地域、用途或主机不可修改，须新建清单记录，`detail.fields` |
 | `IMAGE_VENDOR_NOT_READY` | 409 | 启用图片厂商的前置不满足，`detail.missing[]` |
 | `SCENE_CONFIG_INVALID` | 422 | 场景配置校验失败，`detail.errors[]` 见 §16.5 表 |
-| `RATE_LIMITED` | 429 | 通用频率限制（AI-28）；`detail.retry_after_seconds` |
 
-沿用的码：`AI_SCENE_NOT_READY`（§14.8）、`REAUTH_REQUIRED`、`REAUTH_RATE_LIMITED`（§13.6）、`CONFLICT_REVISION`、`NOT_FOUND`、`VALIDATION_FAILED`、`MAINTENANCE`。
+沿用的码：`AI_SCENE_NOT_READY`（§14.8）、`REAUTH_REQUIRED`、`REAUTH_RATE_LIMITED`、`RATE_LIMITED`、`IDEMPOTENCY_KEY_REQUIRED`、`IDEMPOTENCY_KEY_REUSED`（T013 §3 已定义）、`CONFLICT_REVISION`、`NOT_FOUND`、`VALIDATION_FAILED`、`MAINTENANCE`。
 
 ## 17. 管理端：运维（备份、还原请求、整档导出与删除、维护状态）— T014
 
@@ -2680,7 +2735,7 @@ class AiQueueOverview(BaseModel):
 - **授权与作业同事务**：整档导出/删除在密码校验通过后，**同一事务**写 `admin_grants`（`action=export|purge`，`bound_job_id` = 新作业 ID，`expires_at = issued_at + GRANT_TTL`，初始 30 分钟）、作业行与审计。授权只绑定这一个作业、这一个学生、这一个操作（docs/06 §3.2）。作业 ID 即请求 ID（`export_requests.id`、`purge_requests.id`），查询与轮询用本节自己的 `GET`，**不走 T013 的 `/api/v1/jobs/{id}`**（系统控制作业，决策 0011）。
 - **授权时限只约束“开始”**：worker 首次认领作业时校验并消费授权；`GRANT_TTL` 内未被认领，作业转 `failed`，`error_code=grant_expired`，需要重新发起（导出）或经 AO-18 重新授权（删除）。已开始的作业后续重试沿用原授权，不再受 `GRANT_TTL` 约束（docs/06 §3.8.2）。
 - **管理员无学生内容读取权**：导出包由 worker 在 `AdminStudentScope` 下生成并存文件卷；管理端 API 只返回作业元数据与下载链接，不解包、不预览内容（§13.1）。
-- **幂等**：`Idempotency-Key` 缺失返回 `400 IDEMPOTENCY_KEY_REQUIRED`（适用于 §14.6、§15.3、§17.2、§17.4 全部要求该头的端点）。备份、还原请求、删除请求靠“同类/同目标只有一个进行中请求”，重复提交返回已有记录并带 `reused=true`。
+- **幂等**：`Idempotency-Key` 缺失返回 `400 IDEMPOTENCY_KEY_REQUIRED`，同键异参 `409 IDEMPOTENCY_KEY_REUSED`（T013 §1 已定义，适用于 §14.6、§15.3、§16.3 AI-11、§17.2、§17.4 全部要求该头的端点）。回执存入 T013 跨任务事项 2 建议的 `api_request_replays`（或等效），管理端请求 `student_id` 为空，键为 `(发起管理员, 请求键摘要)`，绑定方法、实际路径与规范化请求摘要，保存首次响应状态与最少结果标识，24 小时内有效；回执与业务写入同事务（备份入队、探针调用记录、导出授权等），重放时不再触发厂商调用或作业，即使首次作业已结束。备份、还原请求、删除请求靠“同类/同目标只有一个进行中请求”，重复提交返回已有记录并带 `reused=true`。
 - **维护期不可用**：本节全部端点在维护期返回 `503 MAINTENANCE`（§13.1）；还原进度在维护期只能看 `GET /api/v1/ready`，解除维护后再看 AO-07 的最终结果。
 - **`student_id` 的取值**：作业项的 `student_id` 是学生档案 UUID（§13.1）。整档删除 `done` 之后档案已不存在，该字段为 `null`；`student_uuid` 临时字段永不返回。
 - 本节不返回昵称，**除** AO-14 删除预览（用于二次确认，F-OPS-02）。
@@ -2693,7 +2748,7 @@ class AiQueueOverview(BaseModel):
 | --- | --- | --- | --- | --- | --- |
 | AO-01 | `GET /api/v1/admin/ops/backups` | 查询 `state` `source_kind` `restorable`（bool）→ `Page[BackupItem]`（新的在前，**含 `total`**） | — | 否 | — |
 | AO-02 | `GET /api/v1/admin/ops/backups/{backup_id}` | → `BackupItem` | `NOT_FOUND` | 否 | — |
-| AO-03 | `POST /api/v1/admin/ops/backups` | 请求体 `{}` → 202 `BackupCreateResult` | `IDEMPOTENCY_KEY_REQUIRED` | `backup_start`（手动） | 请求头 `Idempotency-Key` 必填；已有 `queued/running` 的备份时返回它，`reused=true` |
+| AO-03 | `POST /api/v1/admin/ops/backups` | 请求体 `{}` → 202 `BackupCreateResult` | `IDEMPOTENCY_KEY_REQUIRED` `IDEMPOTENCY_KEY_REUSED` | `backup_start`（手动） | 请求头 `Idempotency-Key` 必填：同键同参在 24 小时内**即使备份已结束也返回首次的 `BackupCreateResult`**（`reused=true`），不再新建备份；同键异参 `IDEMPOTENCY_KEY_REUSED`。不同键且已有 `queued/running` 的备份时返回它，`reused=true` |
 | AO-04 | `GET /api/v1/admin/ops/backup-policy` | → `BackupPolicy` | — | 否 | — |
 
 - 备份由 `worker-ops` 执行：校验登记与独立镜像（失败则不备份并告警）→ 打包加密 → 写清单与外部锚点（docs/06 §3.8.3）。**API 只入队**，所以 AO-03 返回 202，进度靠 AO-02 轮询（`JOB_POLL_INTERVAL`）；校验失败时 `state=failed`、`error_code` 为分类码（如 `registry_check_failed`、`disk_full`）。
@@ -2759,7 +2814,12 @@ class BackupPolicy(BaseModel):
 - **还原的后果在界面确认时已告知**：还原把业务库与文件卷整体回到备份时刻；备份点之后的所有变更（含新增的学生、作业、导出包、备份记录）一并丢失，删除登记取并集后被删学生仍会补删（F-OPS-05）。这是 `acknowledge_overwrite` 的含义；请求体没有“选择性还原”选项。
 - **取消（AO-08）**：只允许 `approved`（宿主机尚未开始）。取消用条件更新 `WHERE state='approved'` 完成；宿主机脚本开始时也须以同样的条件更新把 `approved` 抢占为 `running` 再写维护标记（跨任务事项，docs/06 §3.8.4 第 1 步需明确），两者互斥，输的一方得到 `409 RESTORE_NOT_CANCELLABLE`。docs/07 `restore_requests.state` 没有 `cancelled`，接口把“管理员取消”存为 `state=failed, error_code=cancelled_by_admin`，对外**派生**为 `state=cancelled`（跨任务事项：建议 docs/07 增加该状态）。已取消的请求不可复用，需重新发起并重输密码。
 - **没有自动过期**：`approved` 的请求当前不设有效期（docs/07 未定义）；`RestoreRequestItem.approved_age_hours` 供界面提示“长期未执行”，同时进入 AO-19 告警。是否加有效期列入“待用户确认”。
-- **还原之后**：业务库已被备份内容替换。当前请求的投影由宿主机的独立运行记录重建（docs/07 §15.3），所以 `done` 之后仍能查到本请求；备份点之后创建的其他还原请求、备份记录、导出请求等控制记录随业务库回到备份时刻（`backup_records` 可由备份卷重建，docs/07 §15.5）。
+- **还原之后，被还原出来的旧批准没有执行资格**：业务库回到备份时刻后，其中的 `restore_requests` 行（含当时尚为 `approved`、之后已被取消或已执行的请求）只是历史。批准资格以下列**独立于业务库**的记录为准，不以库内 `state` 单独为准：
+  1. `ops-restore` 在 `pg_restore` 之后、重建当前请求投影的同一步，把还原出的**除当前请求外**的全部 `approved/running` 行置 `failed`、`error_code=superseded_by_restore`，此后它们只能被 AO-06/AO-07 查询，`cancellable=false`、`host_command=null`。
+  2. 宿主机脚本取得 `<请求ID>` 后，先在运行时控制目录检查该 ID 的独立记录 `control/restore-<id>.json`：已有 `cancelled`、`done`、`failed` 的墓碑即拒绝执行；只有“同一 ID 的 `running` 续跑”才允许重入。AO-08 取消成功后，由 `worker-ops` 追加该 ID 的 `cancelled` 墓碑；墓碑缺失不会让取消失效（业务库条件更新仍是取消的第一道关），但墓碑存在就一定拒绝执行。
+  3. 脚本在停服前，对该请求**重新校验当前库中的批准与目标备份**：`state=approved`、`backup_manifest_sha256` 与备份卷上该备份的实际清单摘要一致、备份未过期未被清除；任一不符保持开放状态并输出原因，不进入维护。
+  因此，从备份里回来的“已取消的批准”无法凭库内旧状态再次执行；需要还原就重新发起 AO-05（重输密码，重新校验备份）。
+- **还原完成后的可查询性**：当前请求的投影由宿主机的独立运行记录重建（docs/07 §15.3），所以 `done` 之后仍能查到本请求；备份点之后创建的其他还原请求、备份记录、导出请求等控制记录随业务库回到备份时刻（`backup_records` 可由备份卷重建，docs/07 §15.5）。
 
 ```python
 class RestoreRequestCreate(BaseModel):
@@ -2799,7 +2859,7 @@ class RestoreCreateResult(BaseModel):
 
 | 编号 | 方法与路径 | 请求 → 响应 | 错误码 | 重输密码 | 审计 | 作业 | 幂等/并发 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| AO-09 | `POST /api/v1/admin/students/{student_id}/exports` | `ExportCreate` → 202 `ExportCreateResult` | `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` `NOT_FOUND` `STUDENT_PURGING` `IDEMPOTENCY_KEY_REQUIRED` | **是** | `export_request_create` | **是**（`export_id`） | 请求头 `Idempotency-Key` 必填，同生同发起人同键返回首次请求；该生已有 `queued/running/publishing` 的导出时返回它，`reused=true` |
+| AO-09 | `POST /api/v1/admin/students/{student_id}/exports` | `ExportCreate` → 202 `ExportCreateResult` | `REAUTH_REQUIRED` `REAUTH_RATE_LIMITED` `NOT_FOUND` `STUDENT_PURGING` `EXPORT_IN_PROGRESS` `IDEMPOTENCY_KEY_REQUIRED` `IDEMPOTENCY_KEY_REUSED` | **是** | `export_request_create` | **是**（`export_id`） | 请求头 `Idempotency-Key` 必填，同生同发起人同键返回首次请求。该生已有 `queued/running/publishing` 的导出时：**同一发起人**返回它，`reused=true`；**其他发起人**返回 `409 EXPORT_IN_PROGRESS`（`detail.export_id`、`detail.created_by_username`），不复用、不签发新授权。判断在锁住该生 `students` 行后进行，并发提交只会有一个成功 |
 | AO-10 | `GET /api/v1/admin/ops/exports` | 查询 `student_id` `state` → `Page[ExportRequestItem]`（新的在前，**含 `total`**） | — | 否 | 否 | — | — |
 | AO-11 | `GET /api/v1/admin/ops/exports/{export_id}` | → `ExportRequestItem` | `NOT_FOUND` | 否 | 否 | — | — |
 | AO-12 | `POST /api/v1/admin/ops/exports/{export_id}/download-links` | 请求体 `{}` → 201 `ExportDownloadLink`（`Cache-Control: no-store`） | `EXPORT_NOT_READY` `EXPORT_EXPIRED` `EXPORT_OWNER_MISMATCH` `STUDENT_PURGING` `NOT_FOUND` | 否 | `export_link_issue` | — | 每次签发使该导出已有的有效链接全部作废（`revoked_at`） |
@@ -2807,7 +2867,7 @@ class RestoreCreateResult(BaseModel):
 
 - **创建（AO-09）事务**：密码通过后，同一事务写 `admin_grants(action=export, student_id, subject_hash, bound_job_id)`、`export_requests(state=queued, admin_grant_id, idempotency_key)` 与审计；之后后台 worker 认领作业并消费授权（docs/07 §15.2、§15.4）。请求体不带任何导出范围选项——**总是整档**。
 - **状态**：`queued / running / publishing / succeeded / failed / cancelled / expired`。导出工件就绪（`is_artifact_ready=true`）时 `state=succeeded`，就绪后 24 小时到期并清理（`expires_at`，F-OPS-01）。下载链接有效期取 `min(DOWNLOAD_TOKEN_TTL, expires_at - now)`，到期立即拒绝。
-- **下载链接（AO-12）是受控例外 ③**：响应里的 `download_url` 含一次性随机令牌，**仅此一次出现**，库里只存 `token_sha256`（docs/07 §10.14）；响应 `no-store`，不写日志与审计载荷。该 URL 的路径形式属 T013 `/api/v1/files/*` 的文件下载约定（§1.2），本节只规定它由 `download_tokens` 登记且 `user_id` = 当前管理员；下载时仍验证会话、令牌、角色、学生非 `purging` 与工件仍可下载（docs/07 §10.14）。
+- **下载链接（AO-12）是受控例外 ③**：响应里的 `download_url` 含一次性随机令牌，**仅此一次出现**，库里只存 `token_sha256`（docs/07 §10.14）；响应 `no-store`，不写日志与审计载荷。**URL 形式与 T013 §4.2 一致**：`/api/v1/files/{file_id}?kind=export_download#token=<令牌>`，`file_id` 是 `download_tokens.id`，令牌放在 URL **片段**里（不随 HTTP 请求发出），客户端取出后在同源请求的 `X-Download-Token` 头传送；`download_tokens.user_id` = 当前管理员。令牌在**有效期内可重复使用**（含 Range/断点续传，同一有效凭证可继续下载，T013 §4.2），“仅展示一次”指的是**明文只在签发响应出现一次**，之后服务端只存 `token_sha256`、无法再显示；撤销时机：再次签发（AO-12，旧令牌作废）、导出到期、学生进入 `purging`、导出被取消。每次下载仍验证会话、令牌、角色、学生非 `purging` 与工件仍可下载（docs/07 §10.14），下载动作由 T013 的 `/files` 记审计。
 - **只有发起人能签发链接**（`EXPORT_OWNER_MISMATCH` 403，写 `export_link_denied` 审计）；其他管理员能看列表与状态，但看不到下载入口。理由：导出包是整档学生数据，下载权与“重输密码”的人对应。
 - 学生进入 `purging` 时，其排队中的导出被取消、已签发的链接被撤销（docs/06 §3.8.2 第 3 步）；其后 AO-09、AO-12 返回 `STUDENT_PURGING`，AO-10/11 仍可查到记录直到学生清除完成。
 - **取消（AO-13）**：只允许 `queued`、`running`（运行中的作业在下次推进前读到取消标记即停止，已写的临时文件由 `LEASE × 2` 后的清理回收，docs/07 §14.4）；`publishing` 与终态不可取消（`EXPORT_NOT_CANCELLABLE`）。
@@ -2840,7 +2900,7 @@ class ExportCreateResult(BaseModel):
     reused: bool
 
 class ExportDownloadLink(BaseModel):
-    download_url: str                           # 含一次性令牌；仅此一次
+    download_url: str                           # /api/v1/files/{file_id}?kind=export_download#token=…；明文令牌仅此响应出现一次，有效期内可重复使用
     expires_at: datetime
 ```
 
@@ -2860,7 +2920,8 @@ class ExportDownloadLink(BaseModel):
 - **创建（AO-15）校验顺序**：权限 → 重输密码 → `confirm_nickname` 与 `acknowledge_backup_retention` 校验（422 `PURGE_CONFIRMATION_MISMATCH` / `VALIDATION_FAILED`；比较前对两边做 NFC 规范化并去首尾空白，区分大小写）→ 学生存在 → 查未结束请求。通过后同事务写 `purge_requests(state=pending, step=authorize, origin=admin)`、`admin_grants(action=purge)`、审计，并入队 `worker-ops`。**昵称不匹配也不产生副作用**，只回 422。
 - **已有未结束请求时**：无论 `pending/registered/purging/data_cleared` 还是 `failed`，都返回该请求（`reused=true`），不新建授权；`failed` 的请求由 AO-18 续跑。
 - **进度**：`state` 沿用 docs/07 §15.1，`step` 为 `authorize / register / block_and_drain / clear_db / clear_files / finalize / complete`。`purging` 提交后该生所有学生端点返回 `STUDENT_PURGING`（docs/06 §3.8.2 第 3 步）；`done` 之后档案不再存在，`PurgeRequestItem.student_id=null`，并带 `retention_notice`（F-OPS-05：备份中的数据将在保留期满后彻底清除）。
-- **续跑（AO-18）**：仅 `state=failed`。同样要重输密码（它是整档删除这一敏感操作的继续）。该请求的授权若**已被消费**，沿用原授权；若**从未被消费且已过期**（作业在授权时限内没有被认领），在同一事务以本次密码为依据**重签授权**，覆盖同一 `bound_job_id` 的授权行（docs/07 §15.2 的 UNIQUE `(action, bound_job_id)` 要求，需 docs/07 确认，列入跨任务事项）；然后把作业置为可认领并清空 `next_run_at`。`origin=registry` 的补删失败也走这里（`admin_id` 取本次发起人，`grant_id` 仍为空，作业只用登记作用域）。
+- **续跑（AO-18）**：仅 `origin=admin` 且 `state=failed`，在**开放状态**下可用。同样要重输密码（它是整档删除这一敏感操作的继续）。同一事务内：①校验当前会话账号 A 的密码；②条件更新 `purge_requests`（`WHERE state='failed'`）把 `admin_id` 置为 A，置为可认领并清空 `next_run_at`；③授权若**已被消费**（`consumed_at` 非空）则保持原授权不动（续跑以原授权为准，docs/06 §3.8.2）；若**从未被消费**（作业在授权时限内没有被认领），则在 `WHERE consumed_at IS NULL` 下重签同一行：`admin_id=A`、`issued_at=now()`、`expires_at=now()+GRANT_TTL`，`bound_job_id`、`student_id`、`subject_hash` 不变（docs/07 §15.2 的 UNIQUE `(action, bound_job_id)` 要求，需 docs/07 确认，列入跨任务事项）；④写审计 `purge_retry`，`object_id` 为请求 ID，`grant_id` 为该授权。②③④任一失败整体回滚，故授权签发人、请求操作者与审计里的账号始终是同一个重输密码的账号。
+- **`origin=registry` 的补删不走 AO-18**：登记驱动的补删（启动自检或还原开放前）由 `worker-ops` / `ops-restore` 在**服务开放之前**完成并续跑；它失败时 api 保持维护，**所有管理端路由返回 `503 MAINTENANCE`**，管理员无法调用任何 `/admin/*`。此时的进度只来自公开的 `GET /api/v1/ready`（T013 §3.3.1，字段均为枚举且可为 `null`）和部署者终端的宿主机脚本输出；前置网关（api 容器停服）给出同形状的 503，`detail` 字段可能全为 `null`，P-C04 此时只显示“维护中”及 `since`，不显示阶段与错误（见 §17.6）。恢复开放后，这类请求才出现在 AO-16/AO-17，历史可查，`retryable=false`。
 - **没有取消删除的端点**：删除一旦 `registered`（登记已写入独立镜像）即不可撤回；`pending` 阶段的撤销也不提供，避免与 worker 认领竞态，需要放弃只能由部署者按运维手册处理（待用户确认）。
 - 学生的导出包与 PDF 随清除一并删除；已签发的下载链接在 `purging` 开始时撤销（§17.4）。
 
@@ -2906,7 +2967,7 @@ class PurgeRequestItem(BaseModel):
     finished_at: datetime | None
     next_run_at: datetime | None
     created_at: datetime
-    retryable: bool                             # state = failed
+    retryable: bool                             # state = failed 且 origin = admin
     retention_notice: RetentionNotice | None    # 仅 done
 
 class PurgeCreateResult(BaseModel):
@@ -2927,7 +2988,7 @@ class PurgeCreateResult(BaseModel):
 | 导出整档后删除该学生，再从含导出包的备份还原 | 发起导出、等就绪、发起删除、发起还原、核对导出包与旧下载链接不可用 | AO-09、AO-11、AO-12、AO-15、AO-05、AO-11（`expired`/记录随学生清除）、AO-12（失败） |
 | 删除在登记后/清除中崩溃、数据已清文件未清、终态事务中断 | 观察进度并在 `failed` 时续跑 | AO-17、AO-18；`purging` 起学生端点 `STUDENT_PURGING`（§13.1） |
 | 删除作业运行时等待业务作业退出 | 观察删除能到 `done` | AO-17 |
-| 档案已删但 `files` 残留目录 | 不需要管理端操作（启动自检自动补删）；结果在告警里可见 | AO-19（`purge_failed` 与登记告警）、AO-16（`origin=registry`） |
+| 档案已删但 `files` 残留目录；登记驱动补删失败 | 不需要管理端操作（启动自检/还原开放前由 `worker-ops`、`ops-restore` 自动补删并续跑）。失败期间 api 保持维护，管理端路由全部 503，**进度只看 `GET /api/v1/ready` 与宿主机终端输出**；开放后结果在告警与历史里可见 | `/api/v1/ready`（维护期）；AO-19（`purge_failed` 与登记告警）、AO-16（`origin=registry`，开放后） |
 | 还原期间持续有 API 请求、worker 有在途作业；有人重启 api/worker | 发起还原后持续发请求 | AO-05；所有 `/api/v1/*` 业务请求返回 `503 MAINTENANCE`（§13.1） |
 | 备份之后仍有审计记录时还原 | 发起还原后检查审计链 | AO-05、AS-06、AS-07（§18.5） |
 | 密钥轮换（新增 `kv`）后还原；`.env` 缺 `kv` | 发起还原 | AO-05（缺 `kv` 时保持维护，经 `/ready` 观察） |
@@ -2955,6 +3016,7 @@ class OpsAlert(BaseModel):
         "registry_degraded",         # 登记/镜像状态不是 ok
         "dead_events",               # 有死信事件
         "audit_chain_unverified",    # 审计链超过 7 天未做校验
+        "audit_chain_failed",        # 最近一次审计链校验失败且尚无成功校验（critical）
     ]
     severity: Literal["info", "warning", "critical"]
     count: int | None
@@ -2988,18 +3050,18 @@ class MaintenanceStatus(BaseModel):
 
 | 错误码 | HTTP | 含义与 `detail` |
 | --- | --- | --- |
-| `IDEMPOTENCY_KEY_REQUIRED` | 400 | 缺少必填的 `Idempotency-Key` 请求头（§14、§15、§17 共用） |
 | `BACKUP_NOT_RESTORABLE` | 409 | 所选备份不可还原，`detail.reason` 同 `not_restorable_reason` |
 | `RESTORE_REQUEST_OPEN` | 409 | 已有指向其他备份的未结束还原请求，`detail.restore_id` |
-| `RESTORE_NOT_CANCELLABLE` | 409 | 请求已不是 `approved`（宿主机已开始或已结束），`detail.state` |
+| `RESTORE_NOT_CANCELLABLE` | 409 | 请求已不是 `approved`（宿主机已开始、已结束，或是还原后恢复出的历史批准），`detail.state` |
+| `EXPORT_IN_PROGRESS` | 409 | 该生已有他人发起的未结束导出，`detail.export_id`、`detail.created_by_username`；须等其结束或由发起人取消 |
 | `EXPORT_NOT_READY` | 409 | 导出尚未就绪，`detail.state` |
 | `EXPORT_EXPIRED` | 410 | 导出包已到期并清理，需重新发起 |
 | `EXPORT_OWNER_MISMATCH` | 403 | 只有发起人能签发下载链接；写审计 `export_link_denied` |
 | `EXPORT_NOT_CANCELLABLE` | 409 | 导出处于 `publishing` 或终态，`detail.state` |
 | `PURGE_CONFIRMATION_MISMATCH` | 422 | 二次确认的昵称与档案不一致（不泄露正确昵称） |
-| `PURGE_NOT_RETRYABLE` | 409 | 删除请求不是 `failed`，`detail.state` |
+| `PURGE_NOT_RETRYABLE` | 409 | 删除请求不是 `failed`，或是登记驱动的补删（`origin=registry`），`detail.state` / `detail.origin` |
 
-沿用的码：`REAUTH_REQUIRED`、`REAUTH_RATE_LIMITED`（§13.6）、`STUDENT_PURGING`、`MAINTENANCE`、`VALIDATION_FAILED`、`NOT_FOUND`。
+沿用的码：`REAUTH_REQUIRED`、`REAUTH_RATE_LIMITED`、`IDEMPOTENCY_KEY_REQUIRED`、`IDEMPOTENCY_KEY_REUSED`（T013 §3 已定义）、`STUDENT_PURGING`、`MAINTENANCE`、`VALIDATION_FAILED`、`NOT_FOUND`。
 
 ## 18. 管理端：审计日志与系统概览 — T014
 
@@ -3163,7 +3225,7 @@ class AuditActionCodeItem(BaseModel):
 
 - **AS-07 是同步、有界的**：`max_entries` ≤ 100 000（默认 20 000），从 `from_seq`（缺省为链末往前 `max_entries` 条）起逐条重算 `entry_hash` 并核对 `prev_hash`、序号连续、与外部锚点比对；全链校验是部署者的命令行运维动作（跨任务事项），不经 HTTP 长时间占用请求。docs/07 没有“校验作业”表，因此不做异步。
 - **结果不另建表**：校验结果就是一条 `audit_chain_verify` 审计（`result_code=success|failed`），AS-06 的 `last_verification` 取最近一条该事件。
-- `AuditChainVerification.result` 取 `ok / hash_mismatch / sequence_gap / anchor_mismatch / truncated / boundary_mismatch`；`first_bad_seq` 给出首个异常序号。校验失败**不修改任何数据**，只写审计并在 AO-19 的 `audit_chain_unverified` 之外另列 `critical` 告警（失败不是“未校验”）。
+- `AuditChainVerification.result` 取 `ok / hash_mismatch / sequence_gap / anchor_mismatch / truncated / boundary_mismatch`；`first_bad_seq` 给出首个异常序号。校验失败**不修改任何数据**，只写审计（`result_code=failed`）；AO-19 的告警列表对此另有 `audit_chain_failed`（`critical`）：触发条件是最近一条 `audit_chain_verify` 审计的 `result_code=failed` 且其后没有成功的校验，持续到下一次成功校验为止；它与 `audit_chain_unverified`（超过 7 天没有任何校验）是两个独立告警，失败不是“未校验”。
 
 ```python
 class AuditEpochInfo(BaseModel):
@@ -3224,14 +3286,14 @@ class AuditChainVerification(BaseModel):
 | question | `public_question_create` / `_approve` / `_edit` / `_reject` / `_retire` | `public_question` | id | AQ-03、AQ-04 |
 | question | `public_question_import` | `question_import` | — | AQ-08（仅 `commit`） |
 | question | `validation_run_start` | `public_question` | id | AQ-07 |
-| question | `prompt_pause` / `prompt_resume` | `prompt_version` | id | AQ-11、AQ-12 |
+| question | `prompt_pause` / `prompt_resume` / `prompt_requeue` | `prompt_version` | id | AQ-11、AQ-12、AQ-14 |
 | ai | `ai_provider_create` / `_update` / `_key_set` / `_key_clear` | `ai_provider` | id | AI-03～AI-06 |
 | ai | `ai_model_create` / `_update` | `ai_model` | id | AI-09、AI-10 |
 | ai | `ai_probe_run` | `ai_model` | id | AI-11 |
 | ai | `image_vendor_create` / `_update` / `_verify` | `image_vendor` | id | AI-14～AI-16 |
 | ai | `ai_scene_config_create` / `_activate` / `_enable` | `ai_scene_config` | id | AI-19～AI-21 |
 | ai | `ai_prompt_switch` | `ai_scene_config` | id | AI-22 |
-| ai | `ai_raw_output_view` | `ai_call` | system 调用写 id；学生调用写 hash | AI-28 |
+| ai | `ai_raw_output_view` | `ai_system_call` | id | AI-28 |
 | ops | `backup_start` | `backup` | id | AO-03 |
 | ops | `restore_request_create` / `restore_request_cancel` | `restore_request` | id（同时写 `restore_id`） | AO-05、AO-08 |
 | ops | `export_request_create` / `export_request_cancel` | `export_request` | id（同时写 `grant_id`） | AO-09、AO-13 |
