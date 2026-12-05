@@ -90,7 +90,7 @@
 
 ## 5. 第八阶段：后端 B（D8-201～299）— T024
 
-> T024 填写。28 张卡，估算合计 34.0 人日。`mathcheck`（D8-201～204）与掌握度纯函数（D8-217）只依赖 T022 的工程骨架，可与本号段其余工作并行。跨号段能力在对方写出卡号前写成「T0xx 的〈能力名〉」，由 T027 替换。迁移只追加、文件名带卡号，不改已有迁移；并列开工的迁移在合并时再把 `down_revision` 串成一条链。组合根 `app/main.py`、`app/worker.py` 由 T022 登记，本号段只在各模块的 `api.py`、`tasks.py`、`subscriptions.py` 声明。静态检查命令以 T022 的〈工程骨架与 CI〉落定的为准，下面各卡只写本卡测试。
+> T024 填写。28 张卡，估算合计 34.0 人日。`mathcheck`（D8-201～204）只依赖 T022 的〈工程骨架与 CI〉和〈依赖锁定与发行物审查〉（D8-204 另依赖 D8-202、D8-203），掌握度纯函数（D8-217）只依赖工程骨架，二者可与本号段其余工作并行。跨号段能力在对方写出卡号前写成「T0xx 的〈能力名〉」，由 T027 替换。迁移只追加、文件名带卡号，不改已有迁移；并列开工的迁移在合并时再把 `down_revision` 串成一条链。组合根 `app/main.py`、`app/worker.py` 由 T022 登记，本号段只在各模块的 `api.py`、`tasks.py`、`subscriptions.py` 声明。静态检查命令以 T022 的〈工程骨架与 CI〉落定的为准，下面各卡只写本卡测试。
 
 **本节预期提供的能力**：〈mathcheck 判分与重算：D8-201、D8-202、D8-203、D8-204〉〈题库与题目版本：D8-205、D8-210〉〈出题与发布校验管线：D8-206、D8-207、D8-208〉〈题目审核、抽检与 Prompt 暂停：D8-209、D8-212〉〈公共题库管理：D8-210、D8-211〉〈练习任务与组题：D8-213〉〈作答与判分：D8-215〉〈改判与重放触发：D8-216、D8-219、D8-222、D8-226〉〈练习回流错题：D8-214〉〈掌握度引擎：D8-217、D8-218〉〈掌握度重放与参数版本：D8-219、D8-222〉〈FSRS 卡片与今日复习：D8-220、D8-221、D8-222〉〈仪表盘与诊断：D8-223、D8-224〉〈周报：D8-225〉〈组卷与 PDF 渲染：D8-227、D8-228〉
 
@@ -208,7 +208,7 @@
 | 依赖 | D8-201、D8-204、D8-206、D8-207、T023 的〈AI 适配层与桩服务器〉、T022 的〈作业框架与租约〉、T022 的〈数据库基座与迁移〉 |
 | 允许修改 | `backend/app/generation/validation.py`、`tasks.py`（校验作业）、新增 Alembic 迁移（`validation_runs`）、`backend/tests/integration/generation/test_validation.py` |
 | 依据 | docs/12 §3、§3.1、§3.2、§8（合格题与版本失效、输入与两层重试、选择题与模型独立性、五上与低置信度）；docs/05 §1.3；docs/07 §12.8、§12.19 |
-| 实现要点 | 七项都要落成 `check_code`：`schema_binding`、`independent_review`、`mathcheck`、`choice_uniqueness`、`curriculum_scope`、`kp_mode_match`、`similarity_dedup`。docs/05 §1.3 只写了六项，少了知识点与模式匹配，以实现本卡的七项为准。`verified` 只能由发布事务写入，接口请求体不得带状态或发布指针。审题模型必须与实际生成模型不同，主备切换后也要重新检查。自动重生成最多 2 次，预算按题位持久化，重领和重启不重置。发布事务要再读当前版本摘要，并与 Prompt 暂停串行；暂停中的题即使其余项通过也进 `needs_review`（`prompt_paused`）。冷启动计数经 core 的服务接口递增，不 import `core.models`。 |
+| 实现要点 | 七项都要落成 `check_code`：`schema_binding`、`independent_review`、`mathcheck`、`choice_uniqueness`、`curriculum_scope`、`kp_mode_match`、`similarity_dedup`。docs/05 §1.3 只写了六项，少了知识点与模式匹配，以实现本卡的七项为准。`verified` 只能由发布事务写入，接口请求体不得带状态或发布指针。审题模型必须与实际生成模型不同，主备切换后也要重新检查。自动重生成最多 2 次，预算按题位持久化，重领和重启不重置。发布事务要再读当前版本摘要，并与 Prompt 暂停串行；暂停中的题即使其余项通过也进 `needs_review`（`prompt_paused`）。冷启动计数经 core 的服务接口递增，不 import `core.models`。本卡已满 2.0 人日；若做超时，把发布事务与 Prompt 暂停串行拆到 D8-209 或新号，不要砍七项失败去向。 |
 | 验收标准 | 七项各有通过和失败用例，失败去向与 docs/12 §3 的表一致（可重生成或 `needs_review`，不得直接给学生）。单选 0 个或 2 个正确、多选集合不符或选项不可判定，都失败。无独立审题模型不能发布。始终没有合法草稿为 `gen_failed`；可审草稿连续失败转为 `needs_review`。二次方程拒绝，已学范围内的平方简写允许。家长认可无法重算的题不能在本卡被发布。图上独有的条件不能靠模型算式通过。测试只用桩模型。 |
 | 验证命令 | `pytest backend/tests/integration/generation/test_validation.py` |
 | 建议工具 | Claude |
@@ -281,9 +281,9 @@
 | 模块 | `practice` |
 | 估算 | 1.0 人日 |
 | 依赖 | D8-206、D8-207、T023 的〈错题本〉、T023 的〈家长设置〉、T022 的〈作业框架与租约〉 |
-| 允许修改 | `backend/app/practice/api.py`（§7.2）、`service.py`（任务与题位）、`tasks.py`（每日巩固与过期）、新增 Alembic 迁移（`practice_tasks`、`practice_slots`）、`backend/tests/integration/practice/test_tasks.py` |
+| 允许修改 | `backend/app/practice/api.py`（§7.2）、`contracts.py`、`service.py`（任务与题位）、`tasks.py`（每日巩固与过期）、新增 Alembic 迁移（`practice_tasks`、`practice_slots`）、`backend/tests/integration/practice/test_tasks.py` |
 | 依据 | docs/07 §7.0～§7.3、§7.8；docs/08 §7.2；docs/05 §1.6、§2.4 步骤 1～2、§3 |
-| 实现要点 | `POST` 只接受 `special`、`similar`、`parent_assigned`。今日复习和每日巩固不是这个接口创建的：巩固由 04:00 前的定时任务按家长设置组题，今日复习由 D8-221 领取。组题只读 `verified` 最终版或家长已确认的原错题。题位一旦写入 `question_version_id` 就不再改。零题取消并给出家长待办，部分题量以 `partially_ready` 再转入 `ready` 并提示实际题数。04:00 把跨日未开始的 `ready` 标 `expired`。学生开始后才能拿到题面；监护人可读选题依据和参考解析，生成中的题位只回进度。 |
+| 实现要点 | `POST` 只接受 `special`、`similar`、`parent_assigned`。今日复习和每日巩固不是这个接口创建的：巩固由 04:00 前的定时任务按家长设置组题，今日复习由 D8-221 领取。组题只读 `verified` 最终版或家长已确认的原错题。题位一旦写入 `question_version_id` 就不再改。零题取消时发布 `practice.TaskCancelled` 并给出家长待办，部分题量以 `partially_ready` 再转入 `ready` 并提示实际题数。04:00 把跨日未开始的 `ready` 标 `expired`。学生开始后才能拿到题面；监护人可读选题依据和参考解析，生成中的题位只回进度。 |
 | 验收标准 | docs/08 §7.2.1～§7.2.4 的状态码、幂等和错误码按契约测试。举一反三默认 2 道、超过 5 道拒绝。题库全中时返回 201 且无模型调用；需要生成时返回 202。同一 Idempotency-Key 不产生第二份任务。学生不能读到未 `verified` 的题面。每日巩固同一学生同一天只有一份。 |
 | 验证命令 | `pytest backend/tests/integration/practice/test_tasks.py` |
 | 建议工具 | Codex |
@@ -295,11 +295,11 @@
 | --- | --- |
 | 模块 | `practice` |
 | 估算 | 1.0 人日 |
-| 依赖 | T023 的〈错题本〉、T022 的〈数据库基座与迁移〉 |
-| 允许修改 | `backend/app/practice/backflow.py`、`backend/tests/integration/practice/test_backflow.py` |
-| 依据 | docs/07 §7.9；docs/05 §2.5 步骤 3；docs/11 §2.1、§7.2 |
-| 实现要点 | 回流错题的关联在 `mistakes` 一侧，以 `source_answer_record_id` 为幂等键，`practice` 不保存错题 ID，也不给这条关联加跨模块外键。同一小问始终至多一条。判错改对时，`active` 和 `mastered` 都改为 `revoked`（docs/05 §1.2 尚未写 `mastered → revoked`，本卡按 docs/07 §7.9）。改回错时恢复同一条，不新建第二条。回流的首条错误事件 `is_mastery_source=false`，不另写掌握度证据。`source_mistake_id` 非空的原错题题位答错不再回流第二条，只作为原卡片的 Again。指向其他错题的题位答错仍回流新错题。题目下架撤销回流，且不因题目恢复而自动恢复。 |
-| 验收标准 | 错 → 对 → 错 之后回流记录仍是一条，最终状态与最后一次判分一致。原错题题位答错不新增错题。非原错题的复习题位答错会新增一条，并保留原卡片的复习输入。下架后该小问的回流错题为 `revoked`。重复调用创建接口不增加行数。 |
+| 依赖 | D8-209、T023 的〈错题本〉、T023 的〈AI 调用日志与追溯〉、T022 的〈数据库基座与迁移〉、T022 的〈outbox 与事件分发〉 |
+| 允许修改 | `backend/app/practice/backflow.py`、`contracts.py`、`subscriptions.py`、`backend/tests/integration/practice/test_backflow.py` |
+| 依据 | docs/07 §7.9、§8.4；docs/05 §2.5 步骤 3；docs/11 §2.1、§7.2 |
+| 实现要点 | 回流错题的关联在 `mistakes` 一侧，以 `source_answer_record_id` 为幂等键，`practice` 不保存错题 ID，也不给这条关联加跨模块外键。同一小问始终至多一条。判错改对时，`active` 和 `mastered` 都改为 `revoked`（docs/05 §1.2 尚未写 `mastered → revoked`，本卡按 docs/07 §7.9）。改回错时恢复同一条，不新建第二条。回流的首条错误事件 `is_mastery_source=false`，不另写掌握度证据。`source_mistake_id` 非空的原错题题位答错不再回流第二条，只作为原卡片的 Again。指向其他错题的题位答错仍回流新错题。订阅 `generation.QuestionRetired` 与 `ai.CallMetadataMissing` 后，在同一事务撤销回流（下架不因题目恢复而自动恢复）并发布 `practice.AnswerValidityChanged`，契约在 `practice/contracts.py`。 |
+| 验收标准 | 错 → 对 → 错 之后回流记录仍是一条，最终状态与最后一次判分一致。原错题题位答错不新增错题。非原错题的复习题位答错会新增一条，并保留原卡片的复习输入。下架后该小问的回流错题为 `revoked`，且发出一条 `AnswerValidityChanged`，载荷能让证据 `source_valid=false`。调用元数据丢失同样发该事件，原因是判分来源失效。重复调用创建接口不增加行数，重复投递下架事件不发第二件有效性事件。 |
 | 验证命令 | `pytest backend/tests/integration/practice/test_backflow.py` |
 | 建议工具 | Codex |
 | 并行组 | practice-backflow |
@@ -311,10 +311,10 @@
 | 模块 | `practice` |
 | 估算 | 1.5 人日 |
 | 依赖 | D8-201、D8-213、D8-214、T022 的〈storage〉、T022 的〈作业框架与租约〉 |
-| 允许修改 | `backend/app/practice/api.py`（§7.3、§7.4.1）、`grading.py`、新增 Alembic 迁移（`answer_records`、`grading_records`、`hint_usages`、`answer_photos`）、`backend/tests/integration/practice/test_grading.py` |
-| 依据 | docs/07 §7.4～§7.8；docs/08 §7.3、§7.4.1；docs/05 §1.6、§1.7、§2.4 步骤 3～6、8；docs/12 §5 |
-| 实现要点 | 判分追加新行，不改旧的 `grading_records`；用过第 3 级提示时结果是 `answer_viewed`，即使填写是对的或看完后留空。先写提示记录再返回内容，第 3 级必须已确认。过程照只接受计算题和应用题，去掉 EXIF 后本地保存，A 阶段不调用视觉模型和 `image_gate`。客户端时间夹在开始时间与服务端收到时间之间，同一任务只接受一次交卷。未作答不产生证据、不回流；答错调用 D8-214。学生在结果页只能看到已结算且有效小问的答案和解析，用时只存储、不参与对错。 |
-| 验收标准 | docs/08 §7.3.1～§7.3.5、§7.4.1 按契约测试。同一题位并发交卷只产生一组判分。EQ01 的 `0.5` 与 `1/2` 在交卷路径上判对。看答案后判对的填写仍是 `answer_viewed`。过程照测试断言桩模型收到 0 个请求。超期未交的进行中任务变为 `abandoned`，已答小问仍结算，未答为未作答。判分器故障进入 `awaiting_manual`，不写成答错。 |
+| 允许修改 | `backend/app/practice/api.py`（§7.3、§7.4.1）、`contracts.py`、`grading.py`、新增 Alembic 迁移（`answer_records`、`grading_records`、`hint_usages`、`answer_photos`）、`backend/tests/integration/practice/test_grading.py` |
+| 依据 | docs/07 §7.0、§7.4～§7.8、§8.4；docs/08 §7.3、§7.4.1；docs/05 §1.6、§1.7、§2.4 步骤 3～6、8；docs/12 §5 |
+| 实现要点 | 判分追加新行，不改旧的 `grading_records`；用过第 3 级提示时结果是 `answer_viewed`，即使填写是对的或看完后留空。先写提示记录再返回内容，第 3 级必须已确认。过程照只接受计算题和应用题，去掉 EXIF 后本地保存，A 阶段不调用视觉模型和 `image_gate`。客户端时间夹在开始时间与服务端收到时间之间，同一任务只接受一次交卷。已判分（含看答案）与交卷在同一事务发布 `practice.AnswerGraded`、`practice.TaskSubmitted`，契约在 `practice/contracts.py`，载荷带 docs/07 §8.5 的快照；未作答不发 `AnswerGraded`、不回流，答错调用 D8-214。学生在结果页只能看到已结算且有效小问的答案和解析，用时只存储、不参与对错。 |
+| 验收标准 | docs/08 §7.3.1～§7.3.5、§7.4.1 按契约测试。同一题位并发交卷只产生一组判分。EQ01 的 `0.5` 与 `1/2` 在交卷路径上判对。看答案的 `AnswerGraded` 载荷含快照且结果为 `answer_viewed`；未作答不发该事件；交卷同时有一条 `TaskSubmitted`。过程照测试断言桩模型收到 0 个请求。超期未交的进行中任务变为 `abandoned`，已答小问仍结算，未答为未作答。判分器故障进入 `awaiting_manual`，不写成答错。 |
 | 验证命令 | `pytest backend/tests/integration/practice/test_grading.py` |
 | 建议工具 | Claude |
 | 并行组 | practice-grade |
@@ -326,10 +326,10 @@
 | 模块 | `practice` |
 | 估算 | 1.0 人日 |
 | 依赖 | D8-214、D8-215、T022 的〈审计日志〉、T022 的〈outbox 与事件分发〉 |
-| 允许修改 | `backend/app/practice/api.py`（§7.4.2）、`service.py`（改判）、`backend/tests/integration/practice/test_regrade.py` |
-| 依据 | docs/08 §7.4.2；docs/05 §2.5 步骤 1～2；docs/07 §7.5 |
-| 实现要点 | 改判只追加人工判分行、增加作答修订、写审计，并调用 D8-214 处理回流。本卡不写掌握度分数、状态或 FSRS 到期日，只在同一事务发出 `practice.AnswerCorrected`。相同判定的重复提交直接返回当前结果。请求体不能携带新的掌握度或卡片字段。步骤诊断确认是 V1.1（docs/08 §7.4.3），本卡路由返回 `FEATURE_UNAVAILABLE`，不调用模型。 |
-| 验收标准 | docs/08 §7.4.2 仅监护人可调用。错改对、对改错各触发一次回流协作，且 `student_kp_mastery` 在本请求的事务里不变。同一 Idempotency-Key 与同值更正不增加判分行、不重复发事件。学生调用返回 403。V1.1 的步骤诊断确认端点不存在可用实现。 |
+| 允许修改 | `backend/app/practice/api.py`（§7.4.2）、`contracts.py`、`service.py`（改判）、`backend/tests/integration/practice/test_regrade.py` |
+| 依据 | docs/08 §7.4.2；docs/05 §2.5 步骤 1～2；docs/07 §7.5、§8.4 |
+| 实现要点 | 改判只追加人工判分行、增加作答修订、写审计，并调用 D8-214 处理回流。本卡不写掌握度分数、状态或 FSRS 到期日，只在同一事务发出 `practice.AnswerCorrected`，载荷带 docs/07 §8.5 的快照。相同判定的重复提交直接返回当前结果。请求体不能携带新的掌握度或卡片字段。步骤诊断确认是 V1.1（docs/08 §7.4.3），本卡路由返回 `FEATURE_UNAVAILABLE`，不调用模型。 |
+| 验收标准 | docs/08 §7.4.2 仅监护人可调用。错改对、对改错各触发一次回流协作，且 `student_kp_mastery` 在本请求的事务里不变。`AnswerCorrected` 载荷含快照字段。同一 Idempotency-Key 与同值更正不增加判分行、不重复发事件。学生调用返回 403。V1.1 的步骤诊断确认端点不存在可用实现。 |
 | 验证命令 | `pytest backend/tests/integration/practice/test_regrade.py` |
 | 建议工具 | Codex |
 | 并行组 | practice-regrade |
@@ -343,8 +343,8 @@
 | 依赖 | T022 的〈工程骨架与 CI〉 |
 | 允许修改 | `backend/app/mastery/engine.py`、`backend/tests/regression/mastery/test_engine.py` |
 | 依据 | docs/11 §1～§6、§11.1、§12.0～§12.2 |
-| 实现要点 | 分数只由证据序列、参数版本和知识点难度决定，函数不读当前时间（可信度的 `as_of` 是显式参数）、不读耗时、不调用 AI。答错取 `min(P, 带学习转移的后验)`，概率夹在 0.01 与 0.99。状态用 `score = floor(100×P+0.5)` 的整数判断，不用原始 P。同日判重按小问作答组，不按知识点；答错不受当日去重。看答案清掉连续独立正确，但不增加 `n_valid`。`composite` 与 docs/11 §10 的公式不进入本函数。参数常量以 `mastery-20261204-1` 为键，改数值必须新版本，本卡不改这组数。 |
-| 验收标准 | docs/11 §12.1 的 R1～R20、R22～R26、R36、R37 中属于纯函数的期望全部达到：`P` 对照 §12.2，绝对误差不超过 1e-9；`score` 与 `assessed_status` 相等。R10 修改 `duration_sec` 后分数、状态、可信度不变。R16 的显示状态由进度参数叠加，函数本身不因进度重算 P。R20 的两套参数给出两套分数，不覆盖彼此。单次作答不能得到 `proficient`（R1）。 |
+| 实现要点 | 分数只由证据序列、参数版本和知识点难度决定，函数不读当前时间（可信度的 `as_of` 是显式参数）、不读耗时、不调用 AI。答错取 `min(P, 带学习转移的后验)`，概率夹在 0.01 与 0.99。状态用 `score = floor(100×P+0.5)` 的整数判断，不用原始 P。同日判重按小问作答组，不按知识点；答错不受当日去重。看答案清掉连续独立正确，但不增加 `n_valid`。`composite` 与 docs/11 §10 的公式不进入本函数。参数常量以 `mastery-20261204-1` 为键，改数值必须新版本，本卡不改这组数。本卡已满 2.0 人日；若回归写超时，协同编号只留 P 给调用方，不把落库拆进本卡。 |
+| 验收标准 | 主责 docs/11 §12.1 的 R1～R7、R10～R14、R17～R19、R23～R25：`P` 对照 §12.2，绝对误差不超过 1e-9，`score` 与 `assessed_status` 相等。协同只断言 §5.1 对照表中的 P、不落库：R8、R9、R16、R20、R22、R26、R36、R37。R10 修改 `duration_sec` 后分数、状态、可信度不变。不负责 R15、R21、R27～R35、R38～R40。单次作答不能得到 `proficient`（R1）。 |
 | 验证命令 | `pytest backend/tests/regression/mastery/test_engine.py` |
 | 建议工具 | Claude |
 | 并行组 | pure-mastery |
@@ -355,11 +355,11 @@
 | --- | --- |
 | 模块 | `mastery` |
 | 估算 | 1.0 人日 |
-| 依赖 | D8-217、T022 的〈数据库基座与迁移〉、T022 的〈权限声明与 ScopedRepository〉、T023 的〈教材目录与知识点查询〉、T022 的〈outbox 与事件分发〉 |
+| 依赖 | D8-214、D8-215、D8-217、T022 的〈数据库基座与迁移〉、T022 的〈权限声明与 ScopedRepository〉、T023 的〈教材目录与知识点查询〉、T022 的〈outbox 与事件分发〉 |
 | 允许修改 | `backend/app/mastery/models.py`、`repository.py`、`api.py`（§8.4.1～§8.4.4）、`subscriptions.py`（证据创建）、新增 Alembic 迁移（`mastery_evidence`、`student_kp_mastery`、`mastery_snapshots`）、`backend/tests/integration/mastery/test_evidence.py` |
 | 依据 | docs/07 §8.4～§8.7、§8.10；docs/08 §8.1、§8.4.1～§8.4.4；docs/11 §2 |
-| 实现要点 | `mastery` 不 import `ai`、`practice`、`mistakes`；证据只从事件载荷里的快照创建，不回表补字段。错题证据只订阅 `MistakeConfirmed`、`MistakeCorrected`、`MistakeEvidenceWithdrawn`。练习证据 ID 是 `(answer_record_id, kp_code)`，错题证据 ID 用错误事件 ID；`is_mastery_source=false` 的回流事件不建证据。数值列用 `double precision`，失效证据保留行，原始输出过期不改 `trace_ok`。教学进度变化不写库，读取时把未到进度显示成 `unlearned`。学生端把 `not_mastered`/`weak` 显示成「需要加油」，不要把内部状态名直接给学生。 |
-| 验收标准 | docs/08 §8.4.1～§8.4.4 按学生隔离。未作答不产生证据行。看答案产生 `w=0` 的证据。确认记录还在但调用元数据被删时，该证据 `trace_ok=false`（R9 的集成侧）。原始输出标记过期后分数不变。另一学生的证据接口返回 404 或空，不返回行。 |
+| 实现要点 | `mastery` 不 import `ai`、`practice`、`mistakes`；证据只从事件载荷里的快照创建，不回表补字段。错题证据只订阅 `MistakeConfirmed`、`MistakeCorrected`、`MistakeEvidenceWithdrawn`；练习证据订阅 `AnswerGraded`（按题目版本每个知识点建一行，看答案 `w=0`）和 `AnswerValidityChanged`（`source_valid=false` 并保留行）。练习证据 ID 是 `(answer_record_id, kp_code)`，错题证据 ID 用错误事件 ID；`is_mastery_source=false` 的回流事件不建证据。数值列用 `double precision`，失效证据保留行，原始输出过期不改 `trace_ok`。教学进度变化不写库，读取时把未到进度显示成 `unlearned`。学生端把 `not_mastered`/`weak` 显示成「需要加油」，不要把内部状态名直接给学生。D8-215、D8-214 未合并时用契约替身投递，合并后再接真实事件。 |
+| 验收标准 | docs/08 §8.4.1～§8.4.4 按学生隔离。主责 R9、R16、R37。未作答不产生证据行。契约替身投递看答案的 `AnswerGraded` 后产生 `w=0` 的证据；投递 `AnswerValidityChanged` 后证据失效但不删行。确认记录还在但调用元数据被删时 `trace_ok=false`。原始输出标记过期后分数不变。另一学生的证据接口返回 404 或空，不返回行。 |
 | 验证命令 | `pytest backend/tests/integration/mastery/test_evidence.py` |
 | 建议工具 | Codex |
 | 并行组 | mastery-store |
@@ -373,8 +373,8 @@
 | 依赖 | D8-218、T022 的〈作业框架与租约〉、T022 的〈outbox 与事件分发〉、T023 的〈教材目录与知识点查询〉 |
 | 允许修改 | `backend/app/mastery/replay.py`、`api.py`（§8.4.5）、`tasks.py`、新增 Alembic 迁移（`mastery_param_versions`、`mastery_param_rollouts`、`mastery_corrections`）、`backend/tests/integration/mastery/test_replay.py` |
 | 依据 | docs/07 §8.2、§8.3、§8.8、§8.9；docs/08 §8.4.5；docs/11 §8、§11 |
-| 实现要点 | 人工更正只改证据和 `mastery_corrections`，分数只由重放或增量写出。增量仅当新证据晚于该知识点最后一条、且晚于作答组里已有的全部作答；否则整组知识点重放。摘要包含 `same_day_dup` 和 `w`，避免同组其他作答变了却被跳过。从头重放，读证据不读原始输出。参数切换保留旧快照，曲线标注不靠相邻快照的知识点版本差异。提交必须走 D8-222 的租约栅栏；本卡单测注入假租约，真正的并发拒绝在 D8-222。 |
-| 验收标准 | R8：同一更正重复提交时摘要不变、结果不变；错 → 对 → 错 的最终分数等于直接输入最终证据。R15：乱序补录与按时间重放相同。R22：逐条增量与一次重放的状态和快照逐位相同。R36：改绑知识点或补录更早同日作答后，同组知识点全部重放。更正接口不接受调用方传入的分数。切换测试参数版本后两套快照都在，旧序列仍可按版本读到。 |
+| 实现要点 | 人工更正只改证据和 `mastery_corrections`，分数只由重放或增量写出；本卡订阅 `AnswerCorrected`。增量仅当新证据晚于该知识点最后一条、且晚于作答组里已有的全部作答；否则整组知识点重放。摘要包含 `same_day_dup` 和 `w`，避免同组其他作答变了却被跳过。从头重放，读证据不读原始输出。参数切换保留旧快照，曲线标注不靠相邻快照的知识点版本差异。提交必须走 D8-222 的租约栅栏；本卡单测注入假租约，真正的并发拒绝在 D8-222。 |
+| 验收标准 | 主责 R8、R15、R20、R22、R26、R36。R8：同一更正重复提交时摘要不变；错 → 对 → 错 的最终分数等于直接输入最终证据。R15：乱序补录与按时间重放相同。R22：逐条增量与一次重放的状态和快照逐位相同。R36：改绑或补录更早同日作答后，同组知识点全部重放。docs/08 没有「改小问知识点」的端点，R36 ② 直接调用 `mastery.service`，家长入口不在本号段。更正接口不接受调用方传入的分数。切换测试参数版本后两套快照都在。 |
 | 验证命令 | `pytest backend/tests/integration/mastery/test_replay.py` |
 | 建议工具 | Claude |
 | 并行组 | mastery-replay |
@@ -388,7 +388,7 @@
 | 依赖 | D8-214、D8-215、D8-217、T023 的〈错题本〉、T022 的〈作业框架与租约〉、T022 的〈依赖锁定与发行物审查〉 |
 | 允许修改 | `backend/app/review/derive.py`、`models.py`、`tasks.py`、新增 Alembic 迁移（`review_cards`、`review_logs`）、`backend/tests/regression/review/test_fsrs.py` |
 | 依据 | docs/07 §9.2、§9.3、§9.7、§9.8；docs/11 §7 |
-| 实现要点 | 一张有效错题一张卡片，知识点不建卡。评级、连续次数和到期日每次从当前有效作答推导，不沿用旧日志；日志在同一事务里整段替换。绑定看题位上的 `target_mistake_id`，不看题目由哪道错题生成；建卡事件和建卡当天的作答都不是复习。同一天多个小问取最差结果，当天只取第一次。Easy 用连续独立正确不少于 3，不用耗时；看答案不把 `mastered` 打回 `active`，答错才回去。`py-fsrs` 关闭抖动、学习步长为空、间隔上限 120 天。`active`/`mastered` 经 `mistakes.service` 同事务写入，`revoked` 与 `discarded` 不由本函数决定。重复拍入是否额外记 Again 待 T026 第 7 项，本卡不另做这条路径。 |
+| 实现要点 | 一张有效错题一张卡片，知识点不建卡。评级、连续次数和到期日在收到 `AnswerGraded`、`AnswerCorrected` 或 `AnswerValidityChanged` 后，从当前有效作答重推，不沿用旧日志；日志在同一事务里整段替换。绑定看题位上的 `target_mistake_id`，不看题目由哪道错题生成；建卡事件和建卡当天的作答都不是复习。同一天多个小问取最差结果，当天只取第一次。Easy 用连续独立正确不少于 3，不用耗时；看答案不把 `mastered` 打回 `active`，答错才回去。`py-fsrs` 关闭抖动、学习步长为空、间隔上限 120 天。`active`/`mastered` 经 `mistakes.service` 同事务写入，`revoked` 与 `discarded` 不由本函数决定。重复拍入是否额外记 Again 待 T026 第 7 项，本卡不另做这条路径。 |
 | 验收标准 | R21、R28～R31、R33～R35、R39 的评级序列、错题状态和连续次数符合 docs/11 §12.1。同一输入推导两次，到期日相同；同一前态下 Easy 的间隔不短于 Good。锁定 `fsrs` 版本后把这些用例的到期日写进测试快照，版本不变时逐位一致。R39：题被复用到错题 B 的题位时，错题 A 的卡片不变。建卡事件无效时卡片停止排期并保留记录。 |
 | 验证命令 | `pytest backend/tests/regression/review/test_fsrs.py` |
 | 建议工具 | Claude |
@@ -403,7 +403,7 @@
 | 依赖 | D8-213、D8-218、D8-220、T022 的〈作业框架与租约〉 |
 | 允许修改 | `backend/app/review/api.py`、`daily.py`、`tasks.py`（04:00 清单）、新增 Alembic 迁移（`daily_review_lists`、`daily_review_items`）、`backend/tests/integration/review/test_daily.py` |
 | 依据 | docs/07 §9.4～§9.6；docs/08 §9.1～§9.2；docs/11 §9；docs/05 §3 |
-| 实现要点 | 清单每天 04:00 前生成一份，不是实时查询。知识点入选不看可信度门槛，薄弱点排行才看。生成后新变薄弱或新到期的项不追加，次日再判断。读取和开始时只对尚未开始的项做失效；已经开始的项只按完成规则结算。失效不计入完成，也不进任务完成率分母。`GET .../today` 会把失效项写库，响应禁止缓存，并按 docs/08 §9.2.1 做同源校验。未来日期不在本卡，V1.1 的学习计划端点返回 `FEATURE_UNAVAILABLE`。完成信号来自复习日志或关联任务进入判分，不要在清单模块里重算 BKT。 |
+| 实现要点 | 清单每天 04:00 前生成一份，不是实时查询。知识点入选不看可信度门槛，薄弱点排行才看。生成后新变薄弱或新到期的项不追加，次日再判断。读取和开始时只对尚未开始的项做失效；已经开始的项只按完成规则结算。失效不计入完成，也不进任务完成率分母。`GET .../today` 会把失效项写库，响应禁止缓存，并按 docs/08 §9.2.1 做同源校验。未来日期不在本卡，V1.1 的学习计划端点返回 `FEATURE_UNAVAILABLE`。完成信号来自复习日志、任务进入判分，或 `practice.TaskCancelled`；不要在清单里重算 BKT。 |
 | 验收标准 | docs/08 §9.2.1、§9.2.2 按契约测试。R32：完成后仍是 `weak` 的知识点当天不再出现，次日若仍薄弱则重新入选。R40：清单生成后错题被撤销，再次读取时该项为已失效，完成率和分母都不计它。已开始项在交卷前不会因分数变化被标失效。非同源的今日清单请求被拒绝。 |
 | 验证命令 | `pytest backend/tests/integration/review/test_daily.py` |
 | 建议工具 | Codex |
@@ -475,10 +475,10 @@
 | --- | --- |
 | 模块 | `practice`、`mastery`、`review`、`report` |
 | 估算 | 1.0 人日 |
-| 依赖 | D8-214、D8-216、D8-219、D8-220、D8-222、D8-225 |
+| 依赖 | D8-214、D8-215、D8-216、D8-218、D8-219、D8-220、D8-222、D8-225 |
 | 允许修改 | `backend/tests/integration/chain/test_regrade_replay.py` |
 | 依据 | docs/05 §2.5；docs/11 §8.1 |
-| 实现要点 | 本卡不新增业务入口，只把已有服务串成一条可重复的链路。断言写在最终证据、卡片和报告标记上，不接受测试里手改分数。并发的新练习提交必须和重放串行，两种到达顺序的掌握度与一次重放相同。 |
+| 实现要点 | 本卡不新增业务入口，只把已有服务串成一条可重复的链路。断言写在最终证据、卡片和报告标记上，不接受测试里手改分数。并发的新练习提交必须和重放串行，两种到达顺序的掌握度与一次重放相同。前置卡未合并时用事件契约替身先跑通，合并后再换真实实现。 |
 | 验收标准 | 同一小问错 → 对 → 错：回流错题始终一条且最终为 `active`；受影响知识点的分数等于最终证据的重放；绑定卡片的评级和到期日与直接输入最终结果的推导相同；该时段已发布周报正文不变且标上数据已更新。题目下架后相关证据退出计算并触发同一链路。重复投递同一改判事件，行数和分数不变。链路期间桩模型可以收到周报重试，但不得收到改判本身触发的出题或识图请求。 |
 | 验证命令 | `pytest backend/tests/integration/chain/test_regrade_replay.py` |
 | 建议工具 | Claude |
@@ -565,7 +565,7 @@
 | docs/06 §7 门槛 | 卡号 | 未覆盖原因 |
 | --- | --- | --- |
 | 单元测试中的等价答案 | D8-201，交卷路径再测于 D8-215 | 无 |
-| 单元测试中的掌握度回归 | D8-217、D8-219、D8-220、D8-221 | 无 |
+| 单元测试中的掌握度回归 | D8-217、D8-218、D8-219、D8-220、D8-221、D8-222 | 编号归属见下方对照表 |
 | 集成测试用桩模型、不用真实 API Key | D8-207、D8-208、D8-225 | 无 |
 | 越权与身份验证 | 凡新增路由的卡 | 用例由 T022 的〈越权测试生成器〉按路由表生成，本号段不手写豁免 |
 | 作业可靠性（并发、过期接管、旧尝试、`publishing` 恢复） | D8-208、D8-215、D8-222、D8-228 | 无 |
@@ -573,7 +573,21 @@
 | 删除与还原演练 | 无 | 演练步骤属于 T022 的〈整档删除与删除登记〉〈备份与还原〉。本号段学生表必须能被一次整档删除清掉，表名见上表 |
 | 供应链 | 无 | SymPy 与 `fsrs` 的锁定和许可证审查属于 T022 的〈依赖锁定与发行物审查〉 |
 
-号段内依赖：D8-204 依赖 D8-202 与 D8-203；D8-206 依赖 D8-205；D8-207 依赖 D8-205 与 D8-206；D8-208 依赖 D8-201、D8-204、D8-206、D8-207；D8-209 依赖 D8-208；D8-211 依赖 D8-208 与 D8-210；D8-212 依赖 D8-208 与 D8-209；D8-213 依赖 D8-206 与 D8-207；D8-215 依赖 D8-201、D8-213、D8-214；D8-216 依赖 D8-214 与 D8-215；D8-218 依赖 D8-217；D8-219 依赖 D8-218；D8-220 依赖 D8-214、D8-215、D8-217；D8-221 依赖 D8-213、D8-218、D8-220；D8-222 依赖 D8-219 与 D8-220；D8-223 依赖 D8-218；D8-224 依赖 D8-209、D8-213、D8-218、D8-221、D8-223；D8-225 依赖 D8-223 与 D8-224；D8-226 依赖 D8-214、D8-216、D8-219、D8-220、D8-222、D8-225；D8-227 依赖 D8-205 与 D8-211；D8-228 依赖 D8-227。D8-210 只依赖 D8-204 与 T022、T023，不依赖 D8-211。上面没有从后卡指回前卡的边。
+号段内依赖：D8-204 依赖 D8-202 与 D8-203；D8-206 依赖 D8-205；D8-207 依赖 D8-205 与 D8-206；D8-208 依赖 D8-201、D8-204、D8-206、D8-207；D8-209 依赖 D8-208；D8-211 依赖 D8-208 与 D8-210；D8-212 依赖 D8-208 与 D8-209；D8-213 依赖 D8-206 与 D8-207；D8-214 依赖 D8-209；D8-215 依赖 D8-201、D8-213、D8-214；D8-216 依赖 D8-214 与 D8-215；D8-218 依赖 D8-214、D8-215、D8-217；D8-219 依赖 D8-218；D8-220 依赖 D8-214、D8-215、D8-217；D8-221 依赖 D8-213、D8-218、D8-220；D8-222 依赖 D8-219 与 D8-220；D8-223 依赖 D8-218；D8-224 依赖 D8-209、D8-213、D8-218、D8-221、D8-223；D8-225 依赖 D8-223 与 D8-224；D8-226 依赖 D8-214、D8-215、D8-216、D8-218、D8-219、D8-220、D8-222、D8-225；D8-227 依赖 D8-205 与 D8-211；D8-228 依赖 D8-227。D8-210 只依赖 D8-204 与 T022、T023，不依赖 D8-211。上面没有从后卡指回前卡的边。
+
+docs/11 §12 回归用例的主责以本表为准。协同卡只做备注里的那一件事，不重复实现主责卡的断言。
+
+| 用例 | 主责 | 协同 |
+| --- | --- | --- |
+| R1～R5、R11～R13、R17～R19、R23～R25 | D8-217 | 无 |
+| R6、R10、R14 | D8-217 | R6、R14 的重放相等由 D8-219 复核；R10 的到期日由 D8-220 断言不变 |
+| R7 | D8-217 | D8-214 只断言小问 2 回流 |
+| R8、R15、R20、R22、R26、R36 | D8-219 | D8-217 只提供这些编号的 P。R36 ② 无家长端点，直接调服务 |
+| R9、R16、R37 | D8-218 | D8-217 只提供 P。R16 的显示状态不重算分数 |
+| R21、R28～R31、R33、R34、R39 | D8-220 | 无 |
+| R35 | D8-220 | D8-214 断言没有第二条回流错题 |
+| R27、R38 | D8-222 | R27 协同 D8-219，R38 协同 D8-220 |
+| R32、R40 | D8-221 | 无 |
 
 ## 6. 第八阶段：前端（D8-301～399）— T025
 
