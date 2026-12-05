@@ -6,6 +6,7 @@
 
 ### 变更
 
+- 2026-12-05 规划第七阶段（MVP 开发任务拆分）：新增方案 `docs/ai/plans/第七阶段-MVP开发任务拆分.md`；docs/14 升 v0.2（阶段划界、开发卡编号/粒度/模板/通用完成标准、§3～§11 骨架）；新增决策 0015（第八阶段桩模型全链路、第九阶段接真模型）、0016（开发卡写在 docs/14 按批转 T 任务）、0017（docs/06 §8 许可证四项确认，docs/06 §8 标为已确认）并追加 ADR-024～026；拆分 T022～T027（均 TODO，待用户确认）。
 - 2026-12-05 T021 第六阶段收口（分支 task/T021，待审核）：`docs/13` 升为 v0.4 并写完 §11（原型索引、docs/04 的 63 个页面对照、§4 状态覆盖、跨任务事项处理结果）；`docs/08` 补 `stem_preview`/`can_confirm`、展示名、`unit_choices`、结果页 `question`、`GET …/print-jobs`、`is_parent_confirmed` 筛选、`Completion.link`、`ValidationCheck` 重算值，API Key 写入与清除要求重输密码（AI-06 改为 `POST …/api-key/clear`）；原型修了 `²`、单位先选后输、系统键盘回写、吸顶重叠，去掉 P-P04 入库后撤销与学生结果页正确率；`components.css` 收进 `<dialog>`、`.admin-split`、`.admin-cols-3`、`.a4-sheet`、`.segmented--block`；`DECISIONS.md` 追加 ADR-019～023，新增决策 0014，更新索引与 `prototypes/index.html`、`README.md`。
 - 2026-12-05 合并 T018、T019、T020 到 main（T017 此前已合并），第六阶段 T016～T020 全部完成；T021 收口设为 READY，删除已合并的任务分支与工作树。
 - 2026-12-05 规划第六阶段（UI/UX 与核心页面原型）：新增方案 `docs/ai/plans/第六阶段-UI与核心页面原型.md`、决策 0012（文字线框 + 纯 HTML 静态原型）、docs/13 §5～§11 章节骨架、`prototypes/` 索引骨架，拆分 T016～T021（均 TODO，待用户确认）。

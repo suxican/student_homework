@@ -26,3 +26,9 @@
 | T019 | 第六阶段：家长端学情、改判与打印 | DONE（已合并 053772a） | T016 | Claude | Antigravity | Claude |
 | T020 | 第六阶段：管理端与公共页面 | DONE（已合并 892f739） | T016 | Codex | Codex | Claude |
 | T021 | 第六阶段收口：原型索引、接口覆盖与跨任务事项 | DONE | T016～T020 | Claude | | 用户 |
+| T022 | 第七阶段：开发卡——工程基础、横切与运维（docs/14 §3，D8-001～099） | TODO | 无 | Claude | | Codex |
+| T023 | 第七阶段：开发卡——后端 A（profile、curriculum、ai、recognition、mistakes；docs/14 §4） | TODO | 无 | Codex | | Claude |
+| T024 | 第七阶段：开发卡——后端 B（mathcheck、generation、practice、mastery、review、report、printing；docs/14 §5） | TODO | 无 | Claude | | Codex |
+| T025 | 第七阶段：开发卡——前端（web、admin、共享包；docs/14 §6） | TODO | 无 | Codex / Antigravity | | Claude |
+| T026 | 第七阶段：设计补漏（docs/04、05、07、08、12 遗留项） | TODO | 无 | Codex | | Claude |
+| T027 | 第七阶段收口：D9/D10 开发卡、依赖图、里程碑、覆盖对照、第一批任务 | TODO | T022～T026 | Claude | | 用户 |
