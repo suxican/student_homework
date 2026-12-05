@@ -31,4 +31,4 @@
 | T024 | 第七阶段：开发卡——后端 B（mathcheck、generation、practice、mastery、review、report、printing；docs/14 §5） | DONE | 无 | Claude | Cursor | Claude |
 | T025 | 第七阶段：开发卡——前端（web、admin、共享包；docs/14 §6） | DONE | 无 | Codex / Antigravity | Antigravity | Claude |
 | T026 | 第七阶段：设计补漏（docs/04、05、07、08、12 遗留项） | DONE | 无 | Codex | | Claude |
-| T027 | 第七阶段收口：D9/D10 开发卡、依赖图、里程碑、覆盖对照、第一批任务 | REVIEW | T022～T026 | Claude | | 用户 |
+| T027 | 第七阶段收口：D9/D10 开发卡、依赖图、里程碑、覆盖对照、第一批任务 | DONE | T022～T026 | Claude | | 用户 |
