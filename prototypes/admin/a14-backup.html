@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-A14 备份与还原</title>
+<meta name="proto-states" content="default=最近备份;loading=加载中;empty=空;error=请求失败;offline=离线;forbidden=无权限;backup-queued=备份排队中;backup-running=备份进行中;backup-succeeded=备份完成;backup-failed=备份失败;backup-expired=备份已到期待清理;backup-removed=备份已清除;target-invalid=目标备份不可还原;restore-approved=待宿主机执行;restore-running=宿主机已接管;restore-maintenance=还原维护中;restore-done=还原完成;restore-failed=还原失败;restore-cancelled=还原已取消;restore-conflict=还原请求冲突;reauth-error=重输密码错误;reauth-limited=重验已限速">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+<style>
+  dialog.modal-mask, dialog.drawer-mask {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+  }
+  dialog.drawer-mask { padding: 0; }
+  dialog.modal-mask:not([open]), dialog.drawer-mask:not([open]), dialog::backdrop { display: none; }
+  .modal-mask > .modal { max-height: 100%; overflow: auto; }
+</style>
+</head>
+<body data-page="P-A14" data-page-title="备份与还原" data-doc="docs/13 §10.3" data-device="desktop" data-audience="admin">
+<div class="admin-layout" data-state="default loading empty error offline backup-queued backup-running backup-succeeded backup-failed backup-expired backup-removed target-invalid restore-approved restore-running restore-maintenance restore-done restore-failed restore-cancelled restore-conflict reauth-error reauth-limited">
+<nav class="admin-sidebar" aria-label="管理端菜单">
+  <div class="admin-sidebar__item"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-settings"></use></svg><strong>系统管理</strong></div>
+  <div class="admin-sidebar__group">概览</div>
+  <div class="admin-sidebar__group">教材与知识点</div>
+  <div class="admin-sidebar__group">题库管理</div>
+  <a class="admin-sidebar__item" href="a-question-review.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-todo"></use></svg>题目审核与抽检</a>
+  <div class="admin-sidebar__group">AI 模型与调用</div>
+  <a class="admin-sidebar__item" href="a09-providers.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-settings"></use></svg>厂商、模型与清单</a>
+  <div class="admin-sidebar__group">用户与学生</div>
+  <div class="admin-sidebar__group">数据与安全</div>
+  <a class="admin-sidebar__item is-active" aria-current="page" href="a14-backup.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>备份与还原</a>
+</nav>
+<main class="admin-main">
+  <nav class="breadcrumb" aria-label="面包屑">
+  <span>管理端</span><span aria-hidden="true">/</span><span>数据与安全</span><span aria-hidden="true">/</span><span aria-current="page">备份与还原</span>
+</nav>
+  <div class="stack stack--lg">
+    <h1 class="t-title">备份与还原</h1>
+<section data-state="default">
+<div class="stack stack--lg"><section class="stack" aria-labelledby="backup-policy-title">
+  <div class="row row--between">
+    <h2 class="t-subtitle" id="backup-policy-title">备份策略</h2>
+    <a class="btn btn--primary" href="?state=backup-queued">立即备份</a>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3)">
+    <div class="card stack stack--sm">
+  <p class="stat__label">下一次自动备份</p><p class="t-subtitle">12 月 6 日 03:00</p><p class="stat__hint">每日 03:00 · 北京时间</p>
+</div>
+    <div class="card stack stack--sm">
+  <p class="stat__label">备份保留</p><p class="t-subtitle">30 天</p><p class="stat__hint">当前可还原 3 份</p>
+</div>
+    <div class="card stack stack--sm">
+  <p class="stat__label">独立删除登记</p><p class="t-subtitle">核验通过</p><p class="stat__hint">独立镜像已确认</p>
+</div>
+  </div>
+</section>
+<section class="stack" aria-labelledby="backup-history">
+  <h2 class="t-subtitle" id="backup-history">备份记录</h2>
+  <div class="table-wrap">
+  <table class="table" aria-label="备份记录">
+    <thead><tr><th scope="col">类型</th><th scope="col">备份时间（北京时间）</th><th scope="col">大小</th><th scope="col">状态</th><th scope="col">删除登记副本</th><th scope="col">到期时间</th><th scope="col">操作</th></tr></thead>
+    <tbody>
+      <tr class="is-selected"><td>自动</td><td>2026-12-05 03:00</td><td>184 MB</td><td><span class="tag tag--success">已完成</span></td><td>已归档</td><td>2027-01-04 03:00</td><td><button class="btn btn--secondary" type="button" data-dialog="approve-restore">申请还原</button></td></tr>
+      <tr><td>手动</td><td>2026-12-04 16:20</td><td>176 MB</td><td><span class="tag tag--success">已完成</span></td><td>已归档</td><td>2027-01-03 16:20</td><td>—</td></tr>
+      <tr><td>迁移前</td><td>2026-12-04 11:40</td><td>166 MB</td><td><span class="tag tag--success">已完成</span></td><td>已归档</td><td>2027-01-03 11:40</td><td>—</td></tr>
+    </tbody>
+  </table>
+</div>
+</section></div>
+</section>
+<section data-state="loading" hidden>
+<div class="card stack" role="status" aria-label="正在加载备份策略和记录">
+  <span class="skeleton skeleton--title" aria-hidden="true"></span>
+  <span class="skeleton skeleton--text skeleton--w80" aria-hidden="true"></span>
+  <div class="grid-2" aria-hidden="true">
+    <div class="skeleton skeleton--block"></div>
+    <div class="skeleton skeleton--block"></div>
+  </div>
+</div>
+</section>
+<section data-state="empty" hidden>
+<div class="empty">
+  <div class="empty__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-filter"></use></svg></div>
+  <h2 class="empty__title">还没有备份</h2>
+  <p class="empty__desc">可以先手动备份数据库和文件。</p>
+  <div class="empty__action"><a class="btn btn--primary" href="?state=backup-queued">立即备份</a></div>
+</div>
+</section>
+<section data-state="error" hidden>
+<div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+  <h2 class="error-block__title">备份记录读取失败</h2>
+  <p class="error-block__desc">请重试。若刚发起备份或还原请求，请先检查已有记录。</p>
+  <div class="error-block__action"><a class="btn btn--primary" href="?state=default">重试</a></div>
+</div>
+</section>
+<section data-state="offline" hidden>
+<div class="offline-bar" style="position: static" role="status"><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>网络离线，备份和还原操作暂不可用。</span></div>
+<div class="row" style="margin-top: var(--sp-3)"><button class="btn btn--primary" type="button" disabled>立即备份</button><button class="btn btn--secondary" type="button" disabled>申请还原</button><a class="btn btn--text" href="?state=default">重试</a></div>
+</section>
+<section data-state="backup-queued" hidden>
+<div class="stack"><div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">手动备份已入队</p><p>可以先离开页面。开始后会更新为备份中。</p></div>
+</div><div><a class="btn btn--secondary" href="?state=backup-running">查看备份进度</a></div></div>
+</section>
+<section data-state="backup-running" hidden>
+<div class="stack"><div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">手动备份进行中</p><p>正在检查删除登记并打包数据库与文件。你可以先离开。</p></div>
+</div><div><a class="btn btn--secondary" href="?state=backup-succeeded">刷新备份结果</a></div></div>
+</section>
+<section data-state="backup-succeeded" hidden>
+<div class="stack"><div class="alert alert--success">
+  <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+  <div class="alert__body"><p class="alert__title">手动备份已完成</p><p>示例备份保存了数据库、文件与删除登记副本，将保留 30 天。</p></div>
+</div><div><a class="btn btn--secondary" href="?state=default">返回备份列表</a></div></div>
+</section>
+<section data-state="backup-failed" hidden>
+<div class="stack"><div class="alert alert--error">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">手动备份失败</p><p>删除登记校验未通过。请处理运维告警后再发起。</p></div>
+</div><div><a class="btn btn--secondary" href="?state=default">返回备份列表</a></div></div>
+</section>
+<section data-state="backup-expired" hidden>
+<div class="stack"><div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">备份保留期已满</p><p>旧备份等待清理，不能发起还原。</p></div>
+</div><div><button class="btn btn--secondary" type="button" disabled>申请还原</button></div></div>
+</section>
+<section data-state="backup-removed" hidden>
+<div class="stack"><div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <div class="alert__body"><p class="alert__title">备份已物理清除</p><p>清理时间 2026-12-05 04:10。此条记录仍可查询。</p></div>
+</div><div><button class="btn btn--secondary" type="button" disabled>申请还原</button></div></div>
+</section>
+<section data-state="target-invalid" hidden>
+<div class="stack"><div class="alert alert--error">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">所选备份已无法还原</p><p>目标备份在提交前已过期。请重新加载列表并选择可用备份。</p></div>
+</div><div><a class="btn btn--secondary" href="?state=default">重新选择备份</a></div></div>
+</section>
+<section data-state="restore-conflict" hidden>
+<div class="stack"><div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">已有指向其他备份的还原请求</p><p>先查看现有请求。只有宿主机尚未接管的请求可以取消。</p></div>
+</div><div><a class="btn btn--secondary" href="?state=restore-approved">查看现有请求</a></div></div>
+</section>
+<section data-state="restore-approved" hidden>
+<article class="card stack stack--lg">
+  <header class="row row--between"><h2 class="t-subtitle">待宿主机执行</h2><span class="tag tag--pending">已批准</span></header>
+  <div class="grid-2">
+    <div class="stack stack--sm"><p class="t-caption">请求 ID</p><p><code>00000000-0000-4000-8000-000000000014</code></p></div>
+    <div class="stack stack--sm"><p class="t-caption">目标备份（北京时间）</p><p>2026-12-05 03:00 · 自动备份</p></div>
+  </div>
+  <div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <div class="alert__body"><p class="alert__title">请由部署者在宿主机执行</p><p>脚本会再次校验目标备份清单。在脚本接管前，可以取消此请求。</p></div>
+</div>
+  <pre class="code-block">deploy/scripts/restore 00000000-0000-4000-8000-000000000014</pre>
+  <div class="row"><button class="btn btn--secondary" type="button" data-dialog="cancel-restore">取消请求</button><a class="btn btn--primary" href="?state=restore-running">刷新请求状态</a></div>
+</article>
+</section>
+<section data-state="restore-running" hidden>
+<article class="card stack">
+  <header class="row row--between"><h2 class="t-subtitle">宿主机已接管请求</h2><span class="tag tag--info">执行中</span></header>
+  <p class="t-caption">请求 ID <code>00000000-0000-4000-8000-000000000014</code></p>
+  <p>维护生效后，可在系统维护页重新检查服务状态。</p><div><a class="btn btn--primary" href="c04-maintenance.html?state=restore-admin">查看维护页</a></div>
+</article>
+</section>
+<section data-state="restore-done" hidden>
+<article class="card stack">
+  <header class="row row--between"><h2 class="t-subtitle">还原已完成</h2><span class="tag tag--success">已完成</span></header>
+  <p class="t-caption">请求 ID <code>00000000-0000-4000-8000-000000000014</code></p>
+  <p>已核对删除登记并补删，系统已恢复开放。</p><div><a class="btn btn--primary" href="?state=default">返回备份记录</a></div>
+</article>
+</section>
+<section data-state="restore-failed" hidden>
+<article class="card stack">
+  <header class="row row--between"><h2 class="t-subtitle">还原未完成</h2><span class="tag tag--danger">失败</span></header>
+  <p class="t-caption">请求 ID <code>00000000-0000-4000-8000-000000000014</code></p>
+  <p>宿主机校验未通过。请结合运维告警和宿主机记录核对失败原因。</p><div><a class="btn btn--secondary" href="?state=default">刷新运维状态</a></div>
+</article>
+</section>
+<section data-state="restore-cancelled" hidden>
+<article class="card stack">
+  <header class="row row--between"><h2 class="t-subtitle">已取消待执行请求</h2><span class="tag tag--fact">已取消</span></header>
+  <p class="t-caption">请求 ID <code>00000000-0000-4000-8000-000000000014</code></p>
+  <p>如需还原，请重新选择备份并验证身份。</p><div><a class="btn btn--secondary" href="?state=default">返回备份记录</a></div>
+</article>
+</section>
+<section data-state="restore-maintenance" hidden>
+<div class="stack">
+  <div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">系统正在维护</p><p>还原期间业务接口暂停。恢复开放后可查阅本次还原结果。</p></div>
+</div>
+  <div><a class="btn btn--primary" href="c04-maintenance.html?state=restore-admin">查看维护页</a></div>
+</div>
+</section>
+<section data-state="reauth-error" hidden>
+<div class="modal-mask modal-mask--inline">
+  <div class="modal">
+    <h2 class="modal__title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>还原将用 2026-12-05 03:00 的备份覆盖业务数据库与文件卷。该时间之后的变更会丢失，已登记删除的数据仍会补删。</p>
+      <div class="field is-error">
+  <label class="field__label" for="reauth-error-password">当前登录密码</label>
+  <input class="input" id="reauth-error-password" type="password" autocomplete="off" placeholder="请输入演示密码" required aria-invalid="true" aria-describedby="reauth-error-password-hint">
+  <span class="field__error" id="reauth-error-password-hint">密码不正确，还可尝试 4 次</span>
+</div>
+    </div>
+    <div class="modal__actions"><a class="btn btn--secondary" href="?state=default">取消</a><button class="btn btn--primary" type="button" data-dialog="approve-restore">再次输入密码</button></div>
+  </div>
+</div>
+</section>
+<section data-state="reauth-limited" hidden>
+<div class="modal-mask modal-mask--inline">
+  <div class="modal">
+    <h2 class="modal__title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>还原将用 2026-12-05 03:00 的备份覆盖业务数据库与文件卷。该时间之后的变更会丢失，已登记删除的数据仍会补删。</p>
+      <div class="field is-error">
+  <label class="field__label" for="reauth-limited-password">当前登录密码</label>
+  <input class="input" id="reauth-limited-password" type="password" autocomplete="off" placeholder="请输入演示密码" disabled aria-invalid="true" aria-describedby="reauth-limited-password-hint">
+  <span class="field__error" id="reauth-limited-password-hint">尝试次数过多，120 秒后再试</span>
+</div>
+    </div>
+    <div class="modal__actions"><a class="btn btn--secondary" href="?state=default">取消</a><button class="btn btn--primary" type="button" disabled>提交还原请求</button></div>
+  </div>
+</div>
+</section>
+  </div>
+</main>
+</div>
+<main class="page" data-state="forbidden" hidden>
+  <div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+  <h2 class="error-block__title">你没有权限查看此页面</h2>
+  <p class="error-block__desc">此页面仅管理员可访问。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="../index.html">返回原型索引</a></div>
+</div>
+</main>
+<dialog class="modal-mask" id="approve-restore" aria-labelledby="approve-restore-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="restore-approved">
+    <h2 class="modal__title" id="approve-restore-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>还原将用 2026-12-05 03:00 的备份覆盖业务数据库与文件卷。该时间之后的变更会丢失，已登记删除的数据仍会补删。</p>
+      <label class="check"><input type="checkbox" required> 我了解还原会覆盖现有数据</label>
+      <div class="field">
+        <label class="field__label" for="restore-password">当前登录密码</label>
+        <input class="input" id="restore-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">提交还原请求</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="cancel-restore" aria-labelledby="cancel-restore-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="restore-cancelled">
+    <h2 class="modal__title" id="cancel-restore-title">取消还原请求？</h2>
+    <div class="modal__body">
+      <p>此请求尚未由宿主机接管。成功取消后，如需还原须重新发起请求。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>返回</button>
+      <button class="btn btn--primary" type="submit">取消此请求</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-dialog]");
+    if (trigger) document.getElementById(trigger.dataset.dialog).showModal();
+  });
+
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    const form = dialog.querySelector("form");
+    if (!form) return;
+
+    dialog.addEventListener("close", () => form.reset());
+    form.addEventListener("submit", (event) => {
+      if (event.submitter?.value === "cancel" || !form.dataset.nextState) return;
+
+      event.preventDefault();
+      const nextState = form.dataset.nextState;
+      dialog.close();
+      location.search = new URLSearchParams({ state: nextState }).toString();
+    });
+  });
+</script>
+</body>
+</html>

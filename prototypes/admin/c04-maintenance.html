@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-C04 系统维护</title>
+<meta name="proto-states" content="default=还原中 · 学生／家长;registry=登记异常 · 学生／家长;restore-admin=还原中 · 管理员;registry-admin=登记校验失败 · 管理员;registry-unreadable-admin=登记不可读 · 管理员;loading=加载中;empty=网关无详情;error=请求失败;offline=离线;forbidden=无运维详情权限;ready=已恢复 · 学生／家长;ready-admin=已恢复 · 管理员">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-C04" data-page-title="系统维护" data-doc="docs/13 §10.4" data-device="desktop" data-audience="parent">
+<div class="app">
+<main class="page stack" aria-label="系统维护状态" style="width: 100%; max-width: 42rem; margin-inline: auto; padding-top: var(--sp-8)">
+<section data-state="default registry forbidden">
+<article class="card stack stack--lg">
+  <div class="row row--between"><h1 class="t-title">系统维护中</h1><span class="tag tag--pending">暂不可用</span></div>
+  <div class="stack stack--sm">
+    <p>系统正在维护，请稍后再试。</p>
+    <p class="t-caption">维护开始于 <time datetime="2026-12-05T10:42:00+08:00">12 月 5 日 10:42</time>（北京时间）</p>
+  </div>
+  <div><a class="btn btn--primary" href="?state=default">重新检查</a></div>
+</article>
+</section>
+<section data-state="restore-admin" hidden>
+<article class="card stack stack--lg">
+  <div class="row row--between"><h1 class="t-title">维护模式</h1><span class="tag tag--pending">暂不可用</span></div>
+
+  <div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">正在还原备份</p><p>当前正在核对删除登记，开放前仍须完成补删与校验。</p></div>
+</div>
+  <div class="table-wrap">
+    <table class="table" aria-label="维护进度">
+      <tbody>
+        <tr><th scope="row">维护原因</th><td>备份还原</td></tr>
+        <tr><th scope="row">当前阶段</th><td>核对删除登记</td></tr>
+        <tr><th scope="row">开始时间</th><td><time datetime="2026-12-05T10:42:00+08:00">12 月 5 日 10:42</time>（北京时间）</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="t-caption">开放后可在备份与还原页核对最终结果。</p>
+  <div><a class="btn btn--primary" href="?state=restore-admin">重新检查</a></div>
+</article>
+</section>
+<section data-state="registry-admin registry-unreadable-admin" hidden>
+<article class="card stack stack--lg">
+  <div class="row row--between"><h1 class="t-title">维护模式</h1><span class="tag tag--pending">暂不可用</span></div>
+
+  <div class="alert alert--error">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">高危告警 · <span data-state="registry-admin" hidden>删除登记校验失败</span><span data-state="registry-unreadable-admin" hidden>删除登记不可读</span></p><p>服务保持维护。请联系部署者核对独立登记及镜像，完成校验与补删后再开放。</p></div>
+</div>
+  <p class="t-caption">维护开始于 <time datetime="2026-12-05T10:42:00+08:00">12 月 5 日 10:42</time>（北京时间）</p>
+  <div>
+    <span data-state="registry-admin" hidden><a class="btn btn--primary" href="?state=registry-admin">重新检查</a></span>
+    <span data-state="registry-unreadable-admin" hidden><a class="btn btn--primary" href="?state=registry-unreadable-admin">重新检查</a></span>
+  </div>
+</article>
+</section>
+<section data-state="loading" hidden>
+<div class="card stack" role="status" aria-label="正在检查系统状态">
+  <span class="skeleton skeleton--title" aria-hidden="true"></span>
+  <span class="skeleton skeleton--text skeleton--w80" aria-hidden="true"></span>
+  <div aria-hidden="true">
+    <div class="skeleton skeleton--block"></div>
+  </div>
+</div>
+</section>
+<section data-state="empty" hidden>
+<article class="card stack stack--lg">
+  <div class="row row--between"><h1 class="t-title">系统维护中</h1><span class="tag tag--pending">暂不可用</span></div>
+  <p>系统正在维护，请稍后再试。</p><div><a class="btn btn--primary" href="?state=empty">重新检查</a></div>
+</article>
+</section>
+<section data-state="error" hidden>
+<div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+  <h2 class="error-block__title">暂时无法检查系统状态</h2>
+  <p class="error-block__desc">请稍后重试。</p>
+  <div class="error-block__action"><a class="btn btn--primary" href="?state=loading">重试</a></div>
+</div>
+</section>
+<section data-state="offline" hidden>
+<div class="stack"><div class="offline-bar" style="position: static" role="status"><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>网络离线，暂时无法检查维护状态。</span></div><div><a class="btn btn--primary" href="?state=loading">重新连接</a></div></div>
+</section>
+<section data-state="ready" hidden>
+<article class="card stack stack--lg">
+  <div class="row row--between"><h1 class="t-title">维护已结束</h1><span class="tag tag--success">可用</span></div>
+  <p>系统已恢复使用。</p><div><a class="btn btn--primary" href="../index.html">返回首页</a></div>
+</article>
+</section>
+<section data-state="ready-admin" hidden>
+<article class="card stack stack--lg">
+  <div class="row row--between"><h1 class="t-title">维护已结束</h1><span class="tag tag--success">可用</span></div>
+  <p>系统已恢复开放，可查看还原结果。</p><div><a class="btn btn--primary" href="a14-backup.html?state=restore-done">查看还原结果</a></div>
+</article>
+</section>
+</main>
+</div>
+</body>
+</html>

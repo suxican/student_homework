@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-A09 厂商、模型与图片厂商清单</title>
+<meta name="proto-states" content="default=厂商;models=模型与连接测试;image-vendors=图片厂商清单;loading=加载中;empty=空;error=请求失败;offline=离线;forbidden=无权限;endpoint-changed=端点已变更;key-cleared=Key 已清除;revision-conflict=版本冲突;probe-running=连接测试中;probe-passed=连接测试通过;probe-failed=连接测试失败;probe-stale=探针结果已失效;probe-interrupted=连接测试中断;vendor-not-ready=图片厂商未就绪;vendor-locked=接收方身份已锁定;reauth-error=重输密码错误;reauth-limited=重验已限速">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+<style>
+  dialog.modal-mask, dialog.drawer-mask {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+  }
+  dialog.drawer-mask { padding: 0; }
+  dialog.modal-mask:not([open]), dialog.drawer-mask:not([open]), dialog::backdrop { display: none; }
+  .modal-mask > .modal { max-height: 100%; overflow: auto; }
+</style>
+</head>
+<body data-page="P-A09" data-page-title="厂商、模型与图片厂商清单" data-doc="docs/13 §10.1" data-device="desktop" data-audience="admin">
+<div class="admin-layout" data-state="default models image-vendors loading empty error offline endpoint-changed key-cleared revision-conflict probe-running probe-passed probe-failed probe-stale probe-interrupted vendor-not-ready vendor-locked reauth-error reauth-limited">
+<nav class="admin-sidebar" aria-label="管理端菜单">
+  <div class="admin-sidebar__item"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-settings"></use></svg><strong>系统管理</strong></div>
+  <div class="admin-sidebar__group">概览</div>
+  <div class="admin-sidebar__group">教材与知识点</div>
+  <div class="admin-sidebar__group">题库管理</div>
+  <a class="admin-sidebar__item" href="a-question-review.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-todo"></use></svg>题目审核与抽检</a>
+  <div class="admin-sidebar__group">AI 模型与调用</div>
+  <a class="admin-sidebar__item is-active" aria-current="page" href="a09-providers.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-settings"></use></svg>厂商、模型与清单</a>
+  <div class="admin-sidebar__group">用户与学生</div>
+  <div class="admin-sidebar__group">数据与安全</div>
+  <a class="admin-sidebar__item" href="a14-backup.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>备份与还原</a>
+</nav>
+<main class="admin-main">
+  <nav class="breadcrumb" aria-label="面包屑">
+  <span>管理端</span><span aria-hidden="true">/</span><span>AI 模型与调用</span><span aria-hidden="true">/</span><span aria-current="page">厂商、模型与图片厂商清单</span>
+</nav>
+  <div class="stack stack--lg">
+    <h1 class="t-title">厂商、模型与图片厂商清单</h1>
+<section data-state="default endpoint-changed key-cleared revision-conflict">
+<div class="stack">
+  <nav class="tabs" aria-label="页面分区">
+  <a class="tabs__item is-active" aria-current="page" href="?state=default" style="text-decoration: none">厂商</a>
+  <a class="tabs__item" href="?state=models" style="text-decoration: none">模型与连接测试</a>
+  <a class="tabs__item" href="?state=image-vendors" style="text-decoration: none">第三方图片厂商清单</a>
+</nav>
+  <section data-state="endpoint-changed" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">端点已变更，示例文本厂商已停用</p><p>旧探针结果已失效。核实接收方身份、服务地域和能力后再启用。</p></div>
+</div>
+</section>
+  <section data-state="revision-conflict" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+  <div class="alert__body"><p class="alert__title">配置已被更新</p><p>重新加载并对照最新配置，再提交你的改动。</p></div>
+</div>
+</section>
+  <section data-state="key-cleared" hidden><div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><div class="alert__body"><p class="alert__title">Key 已清除，示例文本厂商已停用</p><p>请重新设置 Key 后再启用。</p></div></div></section>
+  <div class="row row--between">
+    <h2 class="t-subtitle">厂商配置</h2>
+    <button class="btn btn--primary" type="button" data-dialog="add-provider">新增厂商</button>
+  </div>
+  <div class="table-wrap">
+  <table class="table" aria-label="厂商配置">
+    <thead><tr><th scope="col">厂商</th><th scope="col">Base URL</th><th scope="col">API Key</th><th scope="col">状态</th><th scope="col">并发上限</th></tr></thead>
+    <tbody>
+      <tr class="is-selected"><td><strong>示例文本厂商</strong><br><span class="t-hint">demo_text</span></td><td><code>https://text.example.invalid/v1</code></td><td><span data-state="default endpoint-changed revision-conflict">•••• 7M2Q</span><span data-state="key-cleared" hidden>未配置</span></td><td><span class="tag tag--success" data-state="default revision-conflict">已启用</span><span class="tag tag--fact" data-state="endpoint-changed key-cleared" hidden>已停用</span></td><td>2</td></tr>
+      <tr><td>示例视觉厂商</td><td><code>https://vision.example.invalid/v1</code></td><td>已配置</td><td><span class="tag tag--success">已启用</span></td><td>1</td></tr>
+      <tr><td>示例备用厂商</td><td><code>https://reserve.example.invalid/v1</code></td><td>未配置</td><td><span class="tag tag--fact">已停用</span></td><td>1</td></tr>
+    </tbody>
+  </table>
+</div>
+  <section class="card stack" aria-labelledby="provider-detail">
+    <h2 class="t-subtitle" id="provider-detail">示例文本厂商</h2>
+    <p class="t-caption">适配器 <code>openai_compatible</code> · 端点版本 3 · 场景：题目生成</p>
+    <div class="row">
+      <button class="btn btn--secondary" type="button" data-dialog="edit-provider">编辑配置</button><button class="btn btn--secondary" type="button" data-dialog="replace-key" data-state="default revision-conflict endpoint-changed">更换 API Key</button><button class="btn btn--secondary" type="button" data-dialog="replace-key" data-state="key-cleared" hidden>设置 API Key</button><button class="btn btn--danger-ghost" type="button" data-dialog="clear-key" data-state="default revision-conflict endpoint-changed">清除 API Key</button>
+      <a class="btn btn--text" href="?state=models">查看该厂商模型</a>
+    </div>
+  </section>
+</div>
+</section>
+<section data-state="models probe-running probe-passed probe-failed probe-stale probe-interrupted" hidden>
+<div class="stack">
+  <nav class="tabs" aria-label="页面分区">
+  <a class="tabs__item" href="?state=default" style="text-decoration: none">厂商</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=models" style="text-decoration: none">模型与连接测试</a>
+  <a class="tabs__item" href="?state=image-vendors" style="text-decoration: none">第三方图片厂商清单</a>
+</nav>
+  <div class="row row--between">
+    <h2 class="t-subtitle">模型与连接测试</h2>
+    <button class="btn btn--primary" type="button" data-dialog="add-model">登记模型</button>
+  </div>
+  <div class="table-wrap">
+  <table class="table" aria-label="模型与能力">
+    <thead><tr><th scope="col">模型</th><th scope="col">能力</th><th scope="col">超时</th><th scope="col">重试</th><th scope="col">状态</th></tr></thead>
+    <tbody>
+      <tr class="is-selected"><td><strong>demo-text-v2</strong><br><span class="t-hint">示例文本厂商 · 修订 2</span></td><td>文本、结构化输出</td><td>30 000 ms</td><td>1</td><td><span class="tag tag--success">已启用</span></td></tr>
+      <tr><td>demo-vision-v1<br><span class="t-hint">示例视觉厂商 · 修订 1</span></td><td>文本、图片、结构化输出</td><td>45 000 ms</td><td>0</td><td><span class="tag tag--success">已启用</span></td></tr>
+    </tbody>
+  </table>
+</div>
+  <section class="card stack" aria-labelledby="probe-title">
+    <h2 class="t-subtitle" id="probe-title">连接测试</h2>
+    <section data-state="models" hidden>
+<div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <div class="alert__body"><p class="alert__title">最近测试</p><p>文本测试通过 · 348 ms · 端点版本 3。图片测试使用合成题图，调用可能产生费用。</p></div>
+</div>
+</section>
+    <section data-state="probe-running" hidden>
+<div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">连接测试中</p><p>请等待返回结果。连接断开后可查看最近结果；单次探针最多等待 60 秒。</p></div>
+</div>
+</section>
+    <section data-state="probe-passed" hidden>
+<div class="alert alert--success">
+  <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+  <div class="alert__body"><p class="alert__title">连接测试通过</p><p>合成文本通过结构校验（348 ms）。合成图片通过结构校验（812 ms）。</p></div>
+</div>
+</section>
+    <section data-state="probe-failed" hidden>
+<div class="alert alert--error">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">连接测试失败</p><p>图片探针超时。请检查地址和模型配置后再测。</p></div>
+</div>
+</section>
+    <section data-state="probe-stale" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">旧探针结果已失效</p><p>最近通过的结果属于旧端点版本，须对当前端点重新测试。</p></div>
+</div>
+</section>
+    <section data-state="probe-interrupted" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">连接测试中断</p><p>调用交付和用量未知。若需再测，请发起一次新测试。</p></div>
+</div>
+</section>
+    <div class="row" data-state="models probe-passed probe-failed probe-stale probe-interrupted" hidden>
+      <a class="btn btn--secondary" href="?state=probe-running">测试文本连接</a><a class="btn btn--secondary" href="?state=probe-running">测试图片连接</a>
+      <button class="btn btn--text" type="button" data-dialog="edit-model">编辑模型</button>
+    </div>
+    <div class="row" data-state="probe-running" hidden><button class="btn btn--secondary" type="button" disabled>测试进行中</button><a class="btn btn--text" href="?state=probe-passed">查看最近结果</a></div>
+  </section>
+</div>
+</section>
+<section data-state="image-vendors vendor-not-ready vendor-locked" hidden>
+<div class="stack">
+  <nav class="tabs" aria-label="页面分区">
+  <a class="tabs__item" href="?state=default" style="text-decoration: none">厂商</a>
+  <a class="tabs__item" href="?state=models" style="text-decoration: none">模型与连接测试</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=image-vendors" style="text-decoration: none">第三方图片厂商清单</a>
+</nav>
+  <section data-state="vendor-not-ready" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">图片厂商暂不可启用</p><p>请核实接收方身份、地域和图片能力。厂商须已启用、图片探针须在当前端点通过，且地址须匹配允许前缀。</p></div>
+</div>
+</section>
+  <section data-state="vendor-locked" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+  <div class="alert__body"><p class="alert__title">这个接收方已有授权记录</p><p>更换接收方、地域、用途或主机请新增清单记录，家长需要对新接收方单独授权。</p></div>
+</div>
+</section>
+  <div class="row row--between">
+    <h2 class="t-subtitle">第三方图片厂商清单</h2>
+    <button class="btn btn--primary" type="button" data-dialog="add-vendor">新增图片厂商</button>
+  </div>
+  <div class="table-wrap">
+  <table class="table" aria-label="第三方图片厂商清单">
+    <thead><tr><th scope="col">接收方与关联厂商</th><th scope="col">地域与用途</th><th scope="col">允许端点前缀</th><th scope="col">状态 / 核实时间</th><th scope="col">已有授权</th></tr></thead>
+    <tbody>
+      <tr class="is-selected"><td><strong>示例视觉服务</strong><br><span class="t-hint">demo_vision · 示例视觉厂商</span></td><td>中国大陆<br>核对低置信度的题目区域</td><td><code>https://vision.example.invalid/v1</code></td><td><span class="tag tag--success">已启用</span><br><span class="t-hint">12-04 18:10 核实</span></td><td>2</td></tr>
+      <tr><td>示例备用视觉服务<br><span class="t-hint">demo_reserve · 示例备用厂商</span></td><td>中国大陆<br>识别题目区域</td><td><code>https://reserve.example.invalid/v1</code></td><td><span class="tag tag--pending">待核实</span></td><td>0</td></tr>
+    </tbody>
+  </table>
+</div>
+  <section class="card stack" aria-labelledby="vendor-selected">
+    <h2 class="t-subtitle" id="vendor-selected">示例视觉服务</h2>
+    <div class="row"><button class="btn btn--secondary" type="button" data-dialog="edit-vendor">编辑清单</button><button class="btn btn--danger-ghost" type="button" data-dialog="disable-vendor">停用图片厂商</button></div>
+  </section>
+  <section class="card stack" aria-labelledby="vendor-pending">
+    <h2 class="t-subtitle" id="vendor-pending">示例备用视觉服务</h2>
+    <div class="row"><button class="btn btn--secondary" type="button" data-dialog="verify-vendor">记录核实</button><button class="btn btn--secondary" type="button" data-dialog="enable-vendor">启用图片厂商</button></div>
+  </section>
+</div>
+</section>
+<section data-state="loading" hidden>
+<div class="card stack" role="status" aria-label="正在加载厂商和模型">
+  <span class="skeleton skeleton--title" aria-hidden="true"></span>
+  <span class="skeleton skeleton--text skeleton--w80" aria-hidden="true"></span>
+  <div aria-hidden="true">
+    <div class="skeleton skeleton--block"></div>
+  </div>
+</div>
+</section>
+<section data-state="empty" hidden>
+<div class="empty">
+  <div class="empty__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-filter"></use></svg></div>
+  <h2 class="empty__title">还没有厂商</h2>
+  <p class="empty__desc">登记厂商后即可配置模型和测试连接。</p>
+  <div class="empty__action"><button class="btn btn--primary" type="button" data-dialog="add-provider">新增厂商</button></div>
+</div>
+</section>
+<section data-state="error" hidden>
+<div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+  <h2 class="error-block__title">厂商配置加载失败</h2>
+  <p class="error-block__desc">请重新加载配置。</p>
+  <div class="error-block__action"><a class="btn btn--primary" href="?state=default">重试</a></div>
+</div>
+</section>
+<section data-state="offline" hidden>
+<div class="offline-bar" style="position: static" role="status"><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>网络离线，恢复网络后可继续编辑。</span></div>
+<div class="row" style="margin-top: var(--sp-3)"><button class="btn btn--primary" type="button" disabled>保存配置</button><a class="btn btn--text" href="?state=default">重试</a></div>
+</section>
+<section data-state="reauth-error" hidden>
+<div class="modal-mask modal-mask--inline">
+  <div class="modal" aria-labelledby="reauth-error-title">
+    <h2 class="modal__title" id="reauth-error-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>停用后该厂商不再接收新的题目图片。</p>
+      <div class="field is-error">
+  <label class="field__label" for="reauth-error-password">当前登录密码</label>
+  <input class="input" id="reauth-error-password" type="password" autocomplete="off" placeholder="请输入演示密码" required aria-invalid="true" aria-describedby="reauth-error-password-hint">
+  <span class="field__error" id="reauth-error-password-hint">密码不正确，还可尝试 4 次</span>
+</div>
+    </div>
+    <div class="modal__actions">
+      <a class="btn btn--secondary" href="?state=image-vendors">取消</a><a class="btn btn--primary" href="?state=image-vendors">重试</a>
+    </div>
+  </div>
+</div>
+</section>
+<section data-state="reauth-limited" hidden>
+<div class="modal-mask modal-mask--inline">
+  <div class="modal" aria-labelledby="reauth-limited-title">
+    <h2 class="modal__title" id="reauth-limited-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>停用后该厂商不再接收新的题目图片。</p>
+      <div class="field is-error">
+  <label class="field__label" for="reauth-limited-password">当前登录密码</label>
+  <input class="input" id="reauth-limited-password" type="password" autocomplete="off" placeholder="请输入演示密码" disabled aria-invalid="true" aria-describedby="reauth-limited-password-hint">
+  <span class="field__error" id="reauth-limited-password-hint">尝试次数过多，120 秒后再试</span>
+</div>
+    </div>
+    <div class="modal__actions">
+      <a class="btn btn--secondary" href="?state=image-vendors">取消</a><button class="btn btn--danger" type="button" disabled>确认停用</button>
+    </div>
+  </div>
+</div>
+</section>
+  </div>
+</main>
+</div>
+<main class="page" data-state="forbidden" hidden>
+  <div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+  <h2 class="error-block__title">你没有权限查看此页面</h2>
+  <p class="error-block__desc">此页面仅管理员可访问。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="../index.html">返回原型索引</a></div>
+</div>
+</main>
+<dialog class="modal-mask" id="add-provider" aria-labelledby="add-provider-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="default">
+    <h2 class="modal__title" id="add-provider-title">新增厂商</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="add-provider-code">厂商编码</label>
+        <input class="input" id="add-provider-code" required placeholder="例如 demo_text">
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-provider-name">厂商名称</label>
+        <input class="input" id="add-provider-name" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-provider-url">Base URL</label>
+        <input class="input" id="add-provider-url" type="url" placeholder="https://text.example.invalid/v1" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-provider-concurrency">最大并发</label>
+        <input class="input" id="add-provider-concurrency" type="number" min="1" value="2" required>
+      </div>
+      <p class="t-hint">适配器 openai_compatible。保存后可设置 API Key。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="edit-provider" aria-labelledby="edit-provider-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="endpoint-changed">
+    <h2 class="modal__title" id="edit-provider-title">编辑厂商配置</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="edit-provider-name">厂商名称</label>
+        <input class="input" id="edit-provider-name" value="示例文本厂商" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-provider-url">Base URL</label>
+        <input class="input" id="edit-provider-url" type="url" value="https://text.example.invalid/v1" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-provider-concurrency">最大并发</label>
+        <input class="input" id="edit-provider-concurrency" type="number" min="1" value="2" required>
+      </div>
+      <p class="t-hint">变更 Base URL 会停用厂商并使旧连接测试失效。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="replace-key" aria-labelledby="replace-key-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="default">
+    <h2 class="modal__title" id="replace-key-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>保存后只显示示例文本厂商的 Key 配置状态或末四位。</p>
+      <div class="field">
+        <label class="field__label" for="new-key">新的 API Key</label>
+        <input class="input" id="new-key" type="password" minlength="8" maxlength="512" autocomplete="off" required placeholder="输入示例值">
+      </div>
+      <div class="field">
+        <label class="field__label" for="replace-key-password">当前登录密码</label>
+        <input class="input" id="replace-key-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">更换 Key</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="clear-key" aria-labelledby="clear-key-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="key-cleared">
+    <h2 class="modal__title" id="clear-key-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>清除 Key 后，示例文本厂商会停用，受影响场景将提示未就绪。</p>
+      <div class="field">
+        <label class="field__label" for="clear-key-password">当前登录密码</label>
+        <input class="input" id="clear-key-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--danger" type="submit">清除 Key</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="add-model" aria-labelledby="add-model-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="models">
+    <h2 class="modal__title" id="add-model-title">登记模型</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="add-model-code">模型名</label>
+        <input class="input" id="add-model-code" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-model-timeout">超时（毫秒）</label>
+        <input class="input" id="add-model-timeout" type="number" min="1000" max="120000" value="30000" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-model-retries">默认重试次数</label>
+        <input class="input" id="add-model-retries" type="number" min="0" max="3" value="1" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="edit-model" aria-labelledby="edit-model-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="models">
+    <h2 class="modal__title" id="edit-model-title">编辑模型</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="edit-model-code">模型名</label>
+        <input class="input" id="edit-model-code" value="demo-text-v2" readonly>
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-model-timeout">超时（毫秒）</label>
+        <input class="input" id="edit-model-timeout" type="number" min="1000" max="120000" value="30000" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-model-retries">默认重试次数</label>
+        <input class="input" id="edit-model-retries" type="number" min="0" max="3" value="1" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="add-vendor" aria-labelledby="add-vendor-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="image-vendors">
+    <h2 class="modal__title" id="add-vendor-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 新增图片厂商</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="add-vendor-code">清单编码</label>
+        <input class="input" id="add-vendor-code" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-vendor-name">公开名称</label>
+        <input class="input" id="add-vendor-name" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-vendor-region">服务地域</label>
+        <input class="input" id="add-vendor-region" value="cn-mainland" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-vendor-purpose">图片用途</label>
+        <input class="input" id="add-vendor-purpose" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-vendor-prefix">允许端点前缀</label>
+        <input class="input" id="add-vendor-prefix" type="url" placeholder="https://vision.example.invalid/v1" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="add-vendor-password">当前登录密码</label>
+        <input class="input" id="add-vendor-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="edit-vendor" aria-labelledby="edit-vendor-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="image-vendors">
+    <h2 class="modal__title" id="edit-vendor-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 编辑图片厂商</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="edit-vendor-name">公开名称</label>
+        <input class="input" id="edit-vendor-name" value="示例视觉服务" required>
+      </div>
+      <p class="t-hint">接收方、地域和用途按现有授权锁定。</p>
+      <div class="field">
+        <label class="field__label" for="edit-vendor-prefix">允许端点前缀</label>
+        <input class="input" id="edit-vendor-prefix" type="url" value="https://vision.example.invalid/v1" required>
+      </div>
+      <div class="field">
+        <label class="field__label" for="edit-vendor-password">当前登录密码</label>
+        <input class="input" id="edit-vendor-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">保存</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="enable-vendor" aria-labelledby="enable-vendor-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="vendor-not-ready">
+    <h2 class="modal__title" id="enable-vendor-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>启用示例备用视觉服务，需要先完成核实与当前端点的图片测试。</p>
+      <div class="field">
+        <label class="field__label" for="enable-vendor-password">当前登录密码</label>
+        <input class="input" id="enable-vendor-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">启用</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="disable-vendor" aria-labelledby="disable-vendor-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="image-vendors">
+    <h2 class="modal__title" id="disable-vendor-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 请输入登录密码</h2>
+    <div class="modal__body">
+      <p>停用示例视觉服务后，新的图片外发会被拦截。</p>
+      <div class="field">
+        <label class="field__label" for="disable-vendor-password">当前登录密码</label>
+        <input class="input" id="disable-vendor-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--danger" type="submit">停用</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="verify-vendor" aria-labelledby="verify-vendor-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="image-vendors">
+    <h2 class="modal__title" id="verify-vendor-title"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"></use></svg> 核实图片厂商</h2>
+    <div class="modal__body">
+      <p>核实示例备用视觉服务的接收方。</p>
+      <label class="check"><input type="checkbox" required> 已核实接收方身份</label>
+      <label class="check"><input type="checkbox" required> 已核实服务地域</label>
+      <label class="check"><input type="checkbox" required> 已核实图片处理能力</label>
+      <div class="field">
+        <label class="field__label" for="verify-vendor-password">当前登录密码</label>
+        <input class="input" id="verify-vendor-password" type="password" autocomplete="off" placeholder="请输入演示密码" required>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">确认核实</button>
+    </div>
+  </form>
+</dialog>
+<script>
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-dialog]");
+    if (trigger) document.getElementById(trigger.dataset.dialog).showModal();
+  });
+
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    const form = dialog.querySelector("form");
+    if (!form) return;
+
+    dialog.addEventListener("close", () => form.reset());
+    form.addEventListener("submit", (event) => {
+      if (event.submitter?.value === "cancel" || !form.dataset.nextState) return;
+
+      event.preventDefault();
+      const nextState = form.dataset.nextState;
+      dialog.close();
+      location.search = new URLSearchParams({ state: nextState }).toString();
+    });
+  });
+</script>
+</body>
+</html>
