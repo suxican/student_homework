@@ -3,31 +3,34 @@
 > 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-04
-- **更新者**：Claude（Opus 5.5，第五阶段规划）
-- **当前分支**：`main`（未推送远程）。另有 `task/T009` 分支与 worktree `D:\codespace\student_homework-T009`（规划时误触 `ai-kit task new --help` 创建，已快进到本次规划提交，可直接给 T009 执行者使用）。
+- **更新者**：Claude（Opus 5.5，第五阶段规划；用户确认后设 T009～T011 为 READY）
+- **当前分支**：`main`（未推送远程）。已建好 worktree：`D:\codespace\student_homework-T009`、`-T010`、`-T011`（分支 `task/T009`～`T011`，均含 READY 状态提交）。
 
 ## 任务状态
 
 | ID | 标题 | 状态 | 依赖 |
 |---|---|---|---|
 | T001～T008 | 第二～四阶段 | DONE（第四阶段用户 2026-12-04 验收） | — |
-| T009 | 第四阶段遗留对齐：docs/06 v0.5（P0-1、P1-1、错题证据进 mastery、卡片锁）、docs/05 §2.9/§2.3、docs/09 image_gate | TODO | 无 |
-| T010 | docs/07-A：profile、curriculum、recognition、mistakes | TODO | 无 |
-| T011 | docs/07-B：practice、mastery、review | TODO | 无 |
+| T009 | 第四阶段遗留对齐：docs/06 v0.5（P0-1、P1-1、错题证据进 mastery、卡片锁）、docs/05 §2.9/§2.3、docs/09 image_gate | READY | 无 |
+| T010 | docs/07-A：profile、curriculum、recognition、mistakes | READY | 无 |
+| T011 | docs/07-B：practice、mastery、review | READY | 无 |
 | T012 | docs/07-C：core、ai、generation、report、printing、ops | TODO | T009 |
 | T013 | docs/08-A：公共、学生端、家长端 API | TODO | T010～T012 |
 | T014 | docs/08-B：管理端 API | TODO | T010～T012 |
 
 ## 下一步
 
-1. **请用户确认第五阶段方案**（`docs/ai/plans/第五阶段-数据库与API设计.md`）和 T009～T014；确认后把 T009、T010、T011 设为 READY（在各自任务分支里改并提交，见规划剧本）。
-2. 执行顺序：T009、T010、T011 并行 → T009 合并后开始 T012 → docs/07 三部分合并后 T013、T014 并行。
-3. 执行者开始前：在主目录 `ai-kit task new T0xx` 建 worktree（T009 已建好），只改任务记录“允许修改的范围”中的章节。
-4. 合并者职责：更新 docs/07 §2/§16、docs/08 §2/§19 的汇总，处理各任务“跨任务事项”，追加 DECISIONS.md 与 0001 索引（0006～0011），更新 PROGRESS/HANDOFF/TASKS。
+1. **分派执行 T009、T010、T011（已 READY，可并行）**。给执行者的提示词：
+   - 「读 AGENTS.md，按执行剧本做任务 T009（目录 D:\codespace\student_homework-T009，分支 task/T009）」
+   - 「读 AGENTS.md，按执行剧本做任务 T010（目录 D:\codespace\student_homework-T010，分支 task/T010）」
+   - 「读 AGENTS.md，按执行剧本做任务 T011（目录 D:\codespace\student_homework-T011，分支 task/T011）」
+   建议：T009 给 Claude 或 Codex，T010 给 Codex，T011 给 Claude；审核换另一个工具。
+2. T009 合并后，把 T012 设为 READY（`ai-kit task new T012` 建 worktree 后在其中改状态并提交）。
+3. docs/07 三部分（T010～T012）合并后，T013、T014 设 READY 并行执行。
+4. 合并者职责：更新 docs/07 §2/§16、docs/08 §2/§19 汇总，处理各任务“跨任务事项”，追加 DECISIONS.md 与 0001 索引（0006～0011），更新 PROGRESS/HANDOFF/TASKS。
 
 ## 需要用户决定
 
-- 第五阶段方案与任务拆分（本次）。
 - Embedding 选型（影响 `vector(D_EMB)` 维度；T012 用参数占位，不阻塞）。
 - 学生是否可以确认自己上传的错题（T003 遗留；T010/T013 按默认口径设计成开关）。
 - docs/06 §8 四项许可证问题（不阻塞本阶段）。
@@ -35,7 +38,7 @@
 ## 验证
 
 - 本次只写规划文档：新增方案、T009～T014 任务记录，docs/07、docs/08 改为分节骨架并写入 §1 总则。未运行应用或测试；已跑 `git diff --check`。
-- docs/07 §1 与 docs/08 §1 新增的约定（枚举用 text+CHECK、游标分页、`Idempotency-Key`、`revision` 乐观并发等）属规划决定，随方案一起请用户确认。
+- docs/07 §1 与 docs/08 §1 新增的约定（枚举用 text+CHECK、游标分页、`Idempotency-Key`、`revision` 乐观并发等）属规划决定，已随方案由用户确认（2026-12-04）。
 - `docs/.obsidian/` 是本地未跟踪目录，不要提交。
 
 ## 先读这些
