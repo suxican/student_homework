@@ -3,42 +3,43 @@
 > 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-04
-- **更新者**：Claude（Opus 5.5，T007 终审与合并）
-- **当前分支**：`main`。用户确认后已合入 `task/T006`、`task/T008`、`task/T005`、`task/T007`，未推送远程。
+- **更新者**：Claude（Opus 5.5，第五阶段规划）
+- **当前分支**：`main`（未推送远程）。另有 `task/T009` 分支与 worktree `D:\codespace\student_homework-T009`（规划时误触 `ai-kit task new --help` 创建，已快进到本次规划提交，可直接给 T009 执行者使用）。
 
 ## 任务状态
 
-| ID | 标题 | 状态 | 位置 |
+| ID | 标题 | 状态 | 依赖 |
 |---|---|---|---|
-| T001～T004 | 第二、三阶段及知识点对照 | DONE | main |
-| T005 | 第四阶段：docs/06 技术选型与架构 | DONE（按用户决定以 v0.4 为基线合并，留 1 项 P0、1 项 P1 已知缺口） | main |
-| T006 | 第四阶段：docs/09 AI 模型接入 | DONE | main |
-| T007 | 第四阶段：docs/11 掌握度算法 | DONE（Codex 审核两轮，经用户授权由 Claude 终审；留 2 条 P2 给 docs/07） | main |
-| T008 | 第四阶段：docs/12 AI 出题与校验 | DONE | main |
+| T001～T008 | 第二～四阶段 | DONE（第四阶段用户 2026-12-04 验收） | — |
+| T009 | 第四阶段遗留对齐：docs/06 v0.5（P0-1、P1-1、错题证据进 mastery、卡片锁）、docs/05 §2.9/§2.3、docs/09 image_gate | TODO | 无 |
+| T010 | docs/07-A：profile、curriculum、recognition、mistakes | TODO | 无 |
+| T011 | docs/07-B：practice、mastery、review | TODO | 无 |
+| T012 | docs/07-C：core、ai、generation、report、printing、ops | TODO | T009 |
+| T013 | docs/08-A：公共、学生端、家长端 API | TODO | T010～T012 |
+| T014 | docs/08-B：管理端 API | TODO | T010～T012 |
 
 ## 下一步
 
-1. **第四阶段四个任务已全部合入，请用户确认阶段验收**（方案 `docs/ai/plans/第四阶段-技术选型与架构设计.md` 第 5 节）；确认后进入第五阶段 docs/07、docs/08。
-2. docs/06 与 docs/11 两处待对齐（详见 PROGRESS“待办”）：拍照错题证据如何进入 `mastery`（`mastery` 目前不能依赖 `mistakes`）；错题卡片锁与“持锁后读取 + 修订号比对”需与 docs/06 的租约/栅栏写入统一。可与 T005 已知缺口一并修订 docs/06。
-3. 处理 T005 的已知缺口（见 `docs/ai/tasks/T005.md` “用户决定”）：P0-1 登记回退检测（docs/06 §3.8.1）、P1-1 删除续跑授权；最迟在第八阶段实现前修订。
-4. 对齐其他文档：docs/07 增练习题位 `target_mistake_id` 与题目版本、证据快照字段与 `attr_sources`（docs/11 §2.2、§7.2）；docs/05 §2.9 删除顺序与还原交接；docs/07 增 `purge_requests`、`admin_grants`、`restore_requests`、作业工件 `publishing`/`artifact_ready`；docs/09 的 `image_gate` 持锁外发交接；docs/16 宿主机还原脚本。
-5. 可选：修订 docs/09 的 4 条 P2、1 条 P3 和 docs/12 的 2 条 P2、3 条 P3。
+1. **请用户确认第五阶段方案**（`docs/ai/plans/第五阶段-数据库与API设计.md`）和 T009～T014；确认后把 T009、T010、T011 设为 READY（在各自任务分支里改并提交，见规划剧本）。
+2. 执行顺序：T009、T010、T011 并行 → T009 合并后开始 T012 → docs/07 三部分合并后 T013、T014 并行。
+3. 执行者开始前：在主目录 `ai-kit task new T0xx` 建 worktree（T009 已建好），只改任务记录“允许修改的范围”中的章节。
+4. 合并者职责：更新 docs/07 §2/§16、docs/08 §2/§19 的汇总，处理各任务“跨任务事项”，追加 DECISIONS.md 与 0001 索引（0006～0011），更新 PROGRESS/HANDOFF/TASKS。
 
 ## 需要用户决定
 
-- docs/06 §8 四项：psycopg（LGPL-3.0）、HEIC 前端转码不用 pillow-heif、PDF 用 Chromium、opencv wheel 捆绑 FFmpeg（LGPL-2.1）。
-- Embedding 选型（建议先测百炼 `text-embedding-v4`，对照本地 `bge-small-zh-v1.5`）。
-- 学生是否可以确认自己上传的错题（T003 遗留）。
+- 第五阶段方案与任务拆分（本次）。
+- Embedding 选型（影响 `vector(D_EMB)` 维度；T012 用参数占位，不阻塞）。
+- 学生是否可以确认自己上传的错题（T003 遗留；T010/T013 按默认口径设计成开关）。
+- docs/06 §8 四项许可证问题（不阻塞本阶段）。
 
 ## 验证
 
-- T005 为设计文档，尚未运行应用、还原、实际外发或许可证扫描。
-- 审核环境无法访问 DeepSeek 文档站，docs/09 中 DeepSeek 两个引用未能重新核对；第九阶段接入前须以官方模型列表确认。
+- 本次只写规划文档：新增方案、T009～T014 任务记录，docs/07、docs/08 改为分节骨架并写入 §1 总则。未运行应用或测试；已跑 `git diff --check`。
+- docs/07 §1 与 docs/08 §1 新增的约定（枚举用 text+CHECK、游标分页、`Idempotency-Key`、`revision` 乐观并发等）属规划决定，随方案一起请用户确认。
 - `docs/.obsidian/` 是本地未跟踪目录，不要提交。
-- 经用户授权（2026-12-04），已删除全部已合并的本地任务分支（`task/T005`～`T008`；`task/T003`、`T004` 此前已不存在）和对应 worktree，删除前确认均无未合并提交、未提交修改或被忽略文件。本地只剩 `main`；之后的新任务用 `ai-kit task new` 重新建分支。
-- docs/11 的 FSRS 具体到期日未在本仓库算出（未安装 py-fsrs），第八阶段锁定版本后写入测试。
 
 ## 先读这些
 
-- `PROGRESS.md`、`DECISIONS.md`（ADR-001～014）
-- `docs/06-技术选型与架构设计.md` v0.4、`docs/09`、`docs/11` v0.1、`docs/12`、`docs/ai/tasks/T005.md`、`docs/ai/tasks/T007.md`
+- `docs/ai/plans/第五阶段-数据库与API设计.md`、自己任务的 `docs/ai/tasks/T0xx.md`
+- `docs/07-数据库设计.md` §1、`docs/08-API接口设计.md` §1
+- `docs/06` v0.4、`docs/11` v0.1、`docs/05` v0.3、`DECISIONS.md`
