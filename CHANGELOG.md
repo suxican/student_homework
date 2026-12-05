@@ -73,3 +73,6 @@
 - 2026-12-04 docs/07 合并后收口：补 §1 外键约定与系统教材草拟的 AI 追溯例外、§2 表归属总表（101 张）、§16 学生/控制/系统表清单与测试清单、§17 迁移策略；T010 `ai_call_id` 改指 `ai_system_calls`，T011 `answer_records`、`practice_slots` 补 `UNIQUE (id, student_id)`；错题证据只走 `MistakeConfirmed / MistakeCorrected / MistakeEvidenceWithdrawn`，`MistakeActivated / ErrorRecorded / StateChanged` 降为 `review` 通知；补 T012 审核 P2-1/P2-2；DECISIONS.md 追加 ADR-015～018；T013、T014 设为 READY。
 - 2026-12-04 T014 完成 docs/08 §13～§18 管理端 API（分支 task/T014，待审核）：覆盖 P-A01～A18 共 115 个端点，重输密码协议、管理读视图边界、API Key 只写不读、还原请求与整档导出/删除、审计只读；新增决定 0011。
 - 2026-12-04 T014 独立审核退回修改（CHANGES_REQUESTED），记录 4 项 P0、9 项 P1 和 3 项 P2。优先修订学生 AI 原文权限、图片厂商授权绑定、API Key 掩码及还原批准的有效性。
+- 2026-12-04 T013 完成 docs/08 §3～§12 的公共、学生端与家长端 API 契约，覆盖权限、拍照确认、小问作答与重放、复习、报告、组卷下载及单记录 AI 追溯（决策 0010）。
+- 2026-12-04 T013 审核通过（DONE）：无 P0/P1，记录 3 项 P2、3 项 P3；97 个端点、45 个页面、18 行权限对照与 56 个错误码均已独立核对；待用户决定是否合并，合并时需汇总 §2、§19 并处理 docs/07 补表事项（见任务记录）。
+- 2026-12-04 T013 已合并到 main（cba927c）；TASKS、PROGRESS、HANDOFF 同步更新。

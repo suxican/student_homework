@@ -17,5 +17,5 @@
 | T010 | 第五阶段 docs/07-A：账号档案、教材知识点、识别、错题 | DONE | 无 | Codex / Claude | Antigravity / Claude（接手完成） | Claude（两轮复审 + 用户授权终审） |
 | T011 | 第五阶段 docs/07-B：练习与作答、掌握度、复习 | DONE | 无 | Claude | Claude | Antigravity（初审，退回修改）/ Claude（复审） |
 | T012 | 第五阶段 docs/07-C：横切、AI、题库出题、报告、打印、运维 | DONE | T009 | Codex / Claude | Codex | Claude（审核通过，已合并到 main，合并提交 245bade） |
-| T013 | 第五阶段 docs/08-A：公共、学生端、家长端 API | READY | T010、T011、T012 | Codex / Claude | | |
+| T013 | 第五阶段 docs/08-A：公共、学生端、家长端 API | DONE（已合并 cba927c） | T010、T011、T012 | Codex / Claude | | |
 | T014 | 第五阶段 docs/08-B：管理端 API | READY | T010、T011、T012 | Codex / Claude | | |
