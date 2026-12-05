@@ -4,7 +4,7 @@
 
 - **更新时间**：2026-12-04
 - **更新者**：Claude（Opus 5.5，审核者）
-- **当前分支**：`main`。用户确认后已合入 `task/T006`，未推送远程。
+- **当前分支**：`task/T008`（工作树 `../student_homework-T008`）。实现（6d12d5a）和审核记录都在该分支，还没有合并到 main。main 已合入 `task/T006`，未推送远程。
 
 ## 任务状态
 
@@ -14,13 +14,14 @@
 | T005 | 第四阶段：docs/06 技术选型与架构 | 以 task/T005 分支上的任务记录为准 | task/T005 |
 | T006 | 第四阶段：docs/09 AI 模型接入 | DONE（Codex 执行，Claude 审核，已合入 main） | main |
 | T007 | 第四阶段：docs/11 掌握度算法 | 以 task/T007 分支上的任务记录为准 | task/T007 |
-| T008 | 第四阶段：docs/12 AI 出题与校验 | 以 task/T008 分支上的任务记录为准 | task/T008 |
+| T008 | 第四阶段：docs/12 AI 出题与校验 | DONE（Codex 执行，Claude 审核，无 P0/P1；待用户确认合并） | task/T008 |
 
 ## 下一步
 
-1. 审核 T005、T007、T008（按审核剧本，各在自己的 worktree 中进行）。每项合并时同步更新 DECISIONS.md、0001 索引、TASKS.md、PROGRESS.md，并与 docs/09 核对：场景名、`image_gate` 回调方向（recognition 提供、ai 调用）、`prompt_paused`、审题模型与出题模型不同。
-2. 合并其他分支时如果 HANDOFF、TASKS、PROGRESS 冲突，以 main 最新内容为基础，再补上本分支的变化。
-3. 可选：修订 docs/09 的 4 条 P2、1 条 P3（见 `docs/ai/tasks/T006.md` 审核记录）。
+1. 用户确认后把 `task/T008` 合入 main。合并前在该分支同步 DECISIONS.md（新增 ADR 对应 0005）、0001 索引、TASKS.md（T008 → DONE）、PROGRESS.md，并把 0005 的状态改为已接受。审核意见（2 条 P2、3 条 P3）见 `docs/ai/tasks/T008.md` 的审核记录，可在合并前或之后修订。
+2. 审核 T005、T007（按审核剧本，各在自己的 worktree 中进行）。每项合并时同步更新 DECISIONS.md、0001 索引、TASKS.md、PROGRESS.md，并与 docs/09 核对：场景名、`image_gate` 回调方向（recognition 提供、ai 调用）、`prompt_paused`、审题模型与出题模型不同。
+3. 合并其他分支时如果 HANDOFF、TASKS、PROGRESS 冲突，以 main 最新内容为基础，再补上本分支的变化。
+4. 可选：修订 docs/09 的 4 条 P2、1 条 P3（见 `docs/ai/tasks/T006.md` 审核记录）。
 
 ## 需要用户决定
 
