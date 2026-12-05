@@ -19,3 +19,4 @@
 | T012 | 第五阶段 docs/07-C：横切、AI、题库出题、报告、打印、运维 | DONE | T009 | Codex / Claude | Codex | Claude（审核通过，已合并到 main，合并提交 245bade） |
 | T013 | 第五阶段 docs/08-A：公共、学生端、家长端 API | DONE（已合并 cba927c） | T010、T011、T012 | Codex / Claude | | |
 | T014 | 第五阶段 docs/08-B：管理端 API | DONE（已合并 25b45c9；用户 2026-12-05 指示第 3 轮修订后不再复审） | T010、T011、T012 | Codex / Claude | Claude | Codex（三轮，用户定版） |
+| T015 | 第五阶段收口：docs/08 §2/§19 汇总与 docs/06、07、09 对接 | REVIEW（未独立复审，待用户验收第五阶段） | T013、T014 | Claude | Claude | |

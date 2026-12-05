@@ -1,7 +1,7 @@
 # 08 API 接口设计
 
-> 状态：骨架（第五阶段分节编写中）
-> 分工见 `docs/ai/plans/第五阶段-数据库与API设计.md`：§1、§2 由规划者维护；§3～§12 归 T013，§13～§18 归 T014。**只改自己负责的章节。**
+> 状态：v0.1（第五阶段收口：§2、§19 已汇总，§3～§12 来自 T013，§13～§18 来自 T014）
+> 分工见 `docs/ai/plans/第五阶段-数据库与API设计.md`。实现阶段改动接口时，先改对应章节，再同步 §2、§19。
 
 ## 1. 总则（所有章节共同遵守）
 
@@ -11,6 +11,7 @@
 - OpenAPI 由 FastAPI 生成，前端类型由 `openapi-typescript` 生成，不手写。
 - 认证：会话 Cookie（`HttpOnly`、`Secure`、`SameSite=Lax`）；写操作要求自定义请求头并校验 `Origin`（CSRF）。
 - 每个路由必须声明权限，取值只有：`public`、`student_self`、`guardian_of_student`、`parent`、`admin`。
+- `guardian_of_student` 按**账号与该生的监护绑定**判定，不排斥其他角色：同时具有 `admin` 与 `parent` 角色、且是该生监护人的账号，可使用全部 `guardian_of_student` 端点（含 P-P05 的 AI 题审核与抽检、§12.3.2 的原文追溯）；纯 `admin` 账号没有学生读作用域（§13.1）。
 - 学生维度资源路径带 `students/{student_id}`；服务端由 `StudentScope` 校验归属，越权 403 并写审计；学生处于 `purging` 返回 `STUDENT_PURGING`。
 - 错误响应 `{code, message, detail?}`，`code` 为稳定字符串（已定：`AUTH_FORBIDDEN`、`REAUTH_REQUIRED`、`IMAGE_GATE_BLOCKED_PII`、`MAINTENANCE`、`STUDENT_PURGING`）。
 - 长耗时操作返回作业 ID，前端轮询 `GET /api/v1/jobs/{id}`（间隔 `JOB_POLL_INTERVAL`）；V1 不用 WebSocket/SSE。
@@ -32,7 +33,75 @@
 
 ## 2. 端点总表与页面对照
 
-合并时在此给出 docs/04 63 个页面 → 端点的对照表（含“纯前端”标注）。
+docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和维护页）。表由 §3.1（公共、学生、家长，T013）与 §13.2（管理端，T014）汇总而成；**细则以来源节为准**，本节只做索引，编号变更时同步。P-C04 维护页不属管理端，其数据来自公开的 `GET /api/v1/ready`（§3.3.1）。
+
+管理端共 117 个端点（AU 16、AC 31、AQ 15、AI 29、AO 19、AS 7），前缀 `/api/v1/admin/`，编号与路径的完整清单见 §13～§18 各节表格。
+
+| 页面 | 用途 | 接口小节 | 来源 |
+| --- | --- | --- | --- |
+| P-C01 | 登录 | §3.3.2、§3.3.6 | §3.1 |
+| P-C02 | 初始化和首次建档 | §3.3.5～§3.3.6、§5.2.1、§12.2 | §3.1 |
+| P-C03 | 异常提示 | 纯前端。按当前请求的 HTTP 状态和 `code` 显示，离线由客户端检测 | §3.1 |
+| P-C04 | 系统维护 | §3.3.1 | §3.1 |
+| P-S01 | 学生首页 | §5.2.2、§6.3.1～§6.3.2、§7.2.1、§9.2.1 | §3.1 |
+| P-S02 | 错题列表 | §6.5.1 | §3.1 |
+| P-S03 | 错题详情 | §4.2、§6.5.2～§6.5.8、§7.2.2、§12.3 | §3.1 |
+| P-S04 | 拍照、手录和写作资料 | §6.2、§6.3.3、§6.5.4 | §3.1 |
+| P-S05 | 学习入口 | 纯前端导航，进入子页后加载 | §3.1 |
+| P-S06 | 知识点目录与搜索 | §8.2.1～§8.2.2 | §3.1 |
+| P-S07 | 知识点详情 | §8.2.3、§6.5.1、§7.2.2 | §3.1 |
+| P-S08 | 自选练习 | §8.2.1～§8.2.2、§7.2.2 | §3.1 |
+| P-S09 | 我的与个人进步 | §3.3.3～§3.3.4、§3.3.6、§5.2.2、§5.2.7 | §3.1 |
+| P-S10 | 学生版周报 | §10.3.1～§10.3.2 | §3.1 |
+| P-S11 | 作答 | §4.1、§4.2、§7.2.3～§7.3.5 | §3.1 |
+| P-S12 | 练习结果 | §4.2、§7.4.1～§7.4.3 | §3.1 |
+| P-S13 | 练习历史 | §7.2.1、§7.4.1 | §3.1 |
+| P-S14 | 今日复习 | §9.2.1～§9.2.2、§7.2.4、§7.3 | §3.1 |
+| P-S15 | 每日学习任务（V1.1） | §9.3.1～§9.3.2 | §3.1 |
+| P-P01 | 家长首页 | §5.2.2、§10.2.1～§10.2.2 | §3.1 |
+| P-P02 | 待办 | §10.2.1 | §3.1 |
+| P-P03 | 识别确认队列 | §6.3 | §3.1 |
+| P-P04 | 单题确认 | §4.2、§6.4、§12.3 | §3.1 |
+| P-P05 | AI 题审核与抽检 | §7.5、§12.3 | §3.1 |
+| P-P06 | 知识点审核 | §8.3 | §3.1 |
+| P-P07 | 学情仪表盘 | §10.2.2、§6.5.1、§7.2.1、§8.4.1、§9.2.1 | §3.1 |
+| P-P08 | 掌握度列表 | §8.4.1 | §3.1 |
+| P-P09 | 掌握度详情 | §8.4.2～§8.4.5 | §3.1 |
+| P-P10 | 诊断 | §10.2.3、§6.5.2、§7.4.1、§12.3 | §3.1 |
+| P-P11 | 布置练习 | §7.2.2～§7.2.3、§8.2.1～§8.2.2 | §3.1 |
+| P-P12 | 组卷 | §11.2.1～§11.2.4 | §3.1 |
+| P-P13 | 预览与下载 | §11.2.3～§11.2.6、§4.1～§4.2 | §3.1 |
+| P-P14 | 周报列表 | §10.3.1、§10.3.3 | §3.1 |
+| P-P15 | 周报详情 | §10.3.2、§12.3、§7.2.2、§11.2.1～§11.2.2 | §3.1 |
+| P-P16 | 我的、系统管理入口 | §3.3.3～§3.3.4、§3.3.6 | §3.1 |
+| P-P17 | 孩子档案与学期 | §5.2.1～§5.2.6 | §3.1 |
+| P-P18 | 隐私与按厂商授权 | §12.2 | §3.1 |
+| P-P19 | 家长设置 | §12.1 | §3.1 |
+| P-P20 | 练习历史、过程照、改判 | §7.2.1、§7.4、§4.1～§4.2、§12.3 | §3.1 |
+| P-P21 | 知识点图谱（V1.1） | §8.5.1 | §3.1 |
+| P-P22 | 掌握度热力图（V1.1） | §8.5.2、§8.4.2 | §3.1 |
+| P-P23 | 学习画像（V1.1） | §10.4.1 | §3.1 |
+| P-P24 | 多周期与学科报告（V1.1） | §10.3、§10.4.2 | §3.1 |
+| P-P25 | 个性化学习计划（V1.1） | §9.3.1、§7.2.2 | §3.1 |
+| P-P26 | 学习目标（V1.1） | §5.3、§10.2.2 | §3.1 |
+| P-A01 | 概览 | AS-01（§18.2）；告警取 AO-19（§17.7），待抽检取 AQ-13（§15.7） | §13.2 |
+| P-A02 | 教材版本与册 | AC-01～AC-06（§14.2） | §13.2 |
+| P-A03 | 目录与批量导入 | AC-07～AC-16（§14.3、§14.4） | §13.2 |
+| P-A04 | 知识点列表与版本 | AC-16（导入，与 P-A03 共用）、AC-17～AC-25（§14.4、§14.5） | §13.2 |
+| P-A05 | AI 草拟知识点 | AC-26～AC-28（§14.6） | §13.2 |
+| P-A06 | 知识点审核 | AC-29～AC-31（§14.7） | §13.2 |
+| P-A07 | 题目列表 | AQ-01、AQ-02、AQ-04、AQ-15（§15.2、§15.3、§15.5）。AI 来源的学生题目不在管理端逐条列出，见下注 | §13.2 |
+| P-A08 | 题目编辑与导入 | AQ-03～AQ-09、AQ-15（§15.3～§15.5） | §13.2 |
+| P-A09 | 厂商、模型与图片厂商清单 | AI-01～AI-16（§16.2～§16.4） | §13.2 |
+| P-A10 | 场景路由与阈值 | AI-17～AI-21（§16.5） | §13.2 |
+| P-A11 | Prompt 版本管理 | AI-22～AI-24（§16.5）、AQ-10～AQ-14（§15.6、§15.7） | §13.2 |
+| P-A12 | 调用统计、日志与队列 | AI-25～AI-29（§16.6～§16.8）、AS-02（§18.3） | §13.2 |
+| P-A13 | 账号与角色管理 | AU-01～AU-10、AU-13（§13.3、§13.4） | §13.2 |
+| P-A14 | 备份与还原 | AO-01～AO-08（§17.2、§17.3）、AO-19（§17.7） | §13.2 |
+| P-A15 | 操作审计日志 | AS-03～AS-07（§18.4、§18.5） | §13.2 |
+| P-A16 | 同意书版本管理 | AU-11、AU-12（§13.4）、AU-14～AU-16（§13.5） | §13.2 |
+| P-A17 | 数据导出与整档删除 | AU-09、AU-10（选择学生，§13.4）、AO-09～AO-13（§17.4）、AO-14～AO-18（§17.5） | §13.2 |
+| P-A18 | 预算告警、缓存与批量作业（V1.1） | **本版不设端点**：F-AIC-06、F-AIC-08 的厂商批量接口属 1.1；A 阶段只有异步队列，其监控在 P-A12。V1.1 时在 `/api/v1/admin/ai/` 下新增，并复用 §13.1 的约定 | §13.2 |
 
 ## 3. 认证、初始化与当前用户（`auth`、`setup`、`me`）— T013
 
@@ -1011,7 +1080,7 @@
 
 - 权限 `guardian_of_student` · 页面 `P-P18`
 - 请求 `{is_granted: bool, version: int | None, list_version: int, consent_version_id: UUID, current_password: SecretStr | None}`。`version` 是调用者读取的授权版本，首次为 `null`。`list_version` 与生效同意书版本用于防止按旧说明开启授权。撤回按当前已有授权记录执行，不因厂商停用而失效。
-- 响应 `200 ImageConsentView`。先校验密码，再按同生厂商授权行加锁、推进 `version`、写历史和审计。撤回事务追加 `profile.ImageConsentRevoked`，在提交时即生效。已整笔交接的尝试仍有追溯记录，待交接和新重试按当前授权重新核验。授权后的重试须走 §6.3.4。
+- 响应 `200 ImageConsentView`。先校验密码，再**先取 `image_vendor_allowlist` 该清单行锁（`FOR SHARE`，与管理端 AI-15/AI-04 的 `FOR UPDATE` 互斥）并在锁内复核 `list_version`、`is_enabled` 与接收方字段**（首次授权须如此，旧版本回 `CONFLICT_REVISION`；撤回不受清单状态影响），再按同生厂商授权行加锁、推进 `version`、写历史和审计。锁序固定为清单行→授权行（docs/09 §4）。撤回事务追加 `profile.ImageConsentRevoked`，在提交时即生效。已整笔交接的尝试仍有追溯记录，待交接和新重试按当前授权重新核验。授权后的重试须走 §6.3.4。
 - 错误 `REAUTH_REQUIRED`、`IMAGE_VENDOR_DISABLED`、`CONSENT_REQUIRED`、`CONSENT_VERSION_STALE`、`CONFLICT_REVISION`。每次开启或撤回使用 §3.2 的密码和限速协议。
 - 重输密码 是（开启、撤回均逐次校验） · 审计 是 · 作业 否 · 幂等 按 `version`、现行值和同一撤回动作处理，同一已生效状态的重传不重复记流水。
 
@@ -1198,7 +1267,7 @@
 **幂等、并发、分页**
 
 - 会产生作业或外发的 `POST` 的幂等方式写在各端点行的“幂等/并发”列：整档导出必带 `Idempotency-Key`（`export_requests` 有该列，docs/07 §15.4）；整档删除、备份、还原请求靠“同一目标/同类只能有一个进行中请求”自然幂等，重复提交返回已有记录（`reused: true`），不新建。
-- 带 `revision` 的资源（`users`、`students`、`knowledge_points`、`kp_drafts`、`public_questions`、`ai_providers`、`ai_models`、`ai_scene_configs`、`prompt_pauses`）更新必带 `revision`，不一致 `409 CONFLICT_REVISION`。图片厂商清单行用 `list_version` 作并发令牌。教材目录四张表（`textbook_editions`、`terms`、`units`、`lessons`）没有 `revision`，按“后写覆盖 + 审计”处理（见跨任务事项）。
+- 带 `revision` 的资源（`users`、`students`、`knowledge_points`、`kp_drafts`、`public_questions`、`ai_providers`、`ai_models`、`ai_scene_configs`、`prompt_pauses`）更新必带 `revision`，不一致 `409 CONFLICT_REVISION`。图片厂商清单行用 `list_version` 作并发令牌。教材目录四张表（`textbook_editions`、`terms`、`units`、`lessons`）没有 `revision`，按“后写覆盖 + 审计”处理（）。
 - 分页统一 `?cursor=&limit=`（§1.2）。**返回 `total` 的列表**在各节端点表里逐个标注；未标注的不返回 `total`。
 - 时间 ISO 8601 带时区；“日”类参数按 Asia/Shanghai（§1.2）。
 
@@ -1450,7 +1519,7 @@ class ConsentVersionCreate(BaseModel):
 
 - 知识点状态沿用 docs/05 §1.4 与 docs/07 §4.2：`draft → pending → published / rejected`。**API 里没有任何“直接发布”的端点**：发布只发生在审核决定（§14.7）里；导入只能落到 `draft`/`pending`（导入文件里写 `published` 整行报错，批量导入不能绕过审核）。
 - 版本不可变（docs/07 §4.9 触发器）：所谓“编辑”一律是新建 `version_no + 1` 的版本。已有 `published` 版本的知识点被编辑时，新版本直接是 `pending`，旧版本继续生效；新版被驳回旧版零中断（docs/07 §4.2 第 3 条）。没有已发布版本的知识点（新建、驳回后），编辑得到 `draft`，提交后 `pending`。
-- 知识点前置/关联关系随版本提交（`relations` 字段，对应 `relations_snapshot`），**在该版本被发布的同一事务里**整体替换 `knowledge_point_relations` 中该知识点的出边；提交与发布时都做无环校验（拓扑排序）。该替换时机 docs/07 §4.11 未写明，见跨任务事项。
+- 知识点前置/关联关系随版本提交（`relations` 字段，对应 `relations_snapshot`），**在该版本被发布的同一事务里**整体替换 `knowledge_point_relations` 中该知识点的出边；提交与发布时都做无环校验（拓扑排序）。该替换时机 docs/07 §4.11 未写明。
 - 发布成功后写 `curriculum.KnowledgePointVersionPublished`，由组合根按受影响学生拆成每生一条 outbox 事件（docs/07 §10.8、§10.15），接口响应不等待事件投递。
 - 教材目录（版本、册、单元、课时）的 `code` 创建后不可改（docs/10 §1）；格式由服务端按 docs/10 §1 校验：教材版本 `{SUBJ}-{出版社缩写}{审核年}`，册 `{版本}-{年级}{A/B}`，单元 `{册}-U{两位}`、综合与实践 `{册}-S{两位}`，课时 `{单元}-L{两位}`，知识点 `{单元}-K{两位}`、跨册前置 `{SUBJ}-PRE-{主题}-{序号}`。
 - 所有写操作写审计（§18.6），不要求重输密码。
@@ -1708,7 +1777,7 @@ class VersionDiff(BaseModel):
 | AC-28 | `GET /api/v1/admin/curriculum/kp-draft-requests` | `?cursor=&limit=` → `Page[KpDraftRequestItem]`（最近的在前） | — | 否 | — | — |
 
 - 作业状态 `queued / running / succeeded / failed / cancelled`；前端按 `JOB_POLL_INTERVAL` 轮询 AC-27。**该作业用管理端自己的轮询端点，不走 T013 的 `/api/v1/jobs/{id}`**（系统作业没有学生作用域），见决策 0011。
-- **docs/07 缺这张作业表**：§10.13 的作业表清单没有“教材草拟请求”，而 docs/06 §3.4 要求每个后台作业都有持久化作业记录，因此本接口假定存在系统作业表 `kp_draft_requests`（列：§10.13 共用列去掉 `student_id`、`unit_id`、`lesson_id`、`requested_count`、`ai_scene_config_id`、`prompt_version_id`、`idempotency_key`、`result_draft_ids`），已写进跨任务事项，**待合并者在 docs/07 补表**。
+- **作业表**：教材草拟请求落在系统作业表 `kp_draft_requests`（docs/07 §10.16；docs/06 §3.4 要求每个后台作业都有持久化记录），列：`unit_id`、`lesson_id`、`requested_count`、`ai_scene_config_id`、`prompt_version_id`、`idempotency_key`、`result_draft_ids`，不含 `student_id`。
 - **前置条件**：`draft_knowledge_point` 场景必须有 `is_current` 且 `is_enabled` 的配置，主模型与 Prompt 可用，否则 `409 AI_SCENE_NOT_READY`（`detail.scene_code`）。草拟用的输入只有教材公共内容（单元名、课时名、已发布知识点编码），**不含学生信息**；AI 输出里的“教材原文”按 docs/10 §3 版权边界由 Prompt 与审核人把关，接口不做内容判断。
 - 结果：`succeeded` 后 `draft_ids` 指向新建的 `pending` 草拟；它们出现在审核队列（§14.7）里，**未审核通过前不参与任何自动匹配与诊断**（BR-07）。同一 `proposed_code` 已有待审草拟时不重复创建（`uq_kp_drafts_pending_code`），该项在 `skipped` 里列出。
 
@@ -1745,10 +1814,10 @@ class KpDraftRequestItem(BaseModel):
 - `item_kind ∈ ai_draft / version`。`item_id` 在 `ai_draft` 时是 `kp_drafts.id`，在 `version` 时是 `knowledge_point_versions.id`。`revision` 在 `ai_draft` 时是 `kp_drafts.revision`，在 `version` 时是该知识点主表的 `revision`（每次新建版本、审核、发布都使其递增）。
 - **决定的前置条件（固定审核对象）**：AC-31 在事务内先锁住目标（`ai_draft` 锁 `kp_drafts` 行；`version` 先锁 `knowledge_points` 行再锁版本行），然后同时检查：①目标 `review_status` 仍是 `pending`，否则 `409 KP_REVIEW_ALREADY_DECIDED`；②请求的 `revision` 与当前一致，否则 `409 CONFLICT_REVISION`；③`version` 目标必须仍是该知识点**唯一**的 `pending` 版本（由上面的“同一新建版本函数”保证至多一个）。管理端与家长端 P-P06 共用这一函数与同一组条件，谁先提交谁生效，另一方得到 `KP_REVIEW_ALREADY_DECIDED`。
 - **缺名称的草拟仍可审核**（R2-5）：`KpReviewItem.name` 可空，`ai_draft` 取 `draft_payload.name`，为空时返回 `null`，列表与详情靠稳定的 `kp_code`（`proposed_code`）定位；`missing_fields` 必含 `name`，审核人只能走 `modify_approve` 补全名称后通过。`version` 目标的名称恒非空。
-- **AI 草拟的内容契约**（docs/07 §4.12 `draft_payload`；docs/09 §5 的 `KnowledgePointDraft` 只列出 `name、subject、lesson_ref、description、prerequisite_codes、source_refs`，缺 `objectives`、`common_errors` 等发布必填项，两者须对齐，见跨任务事项）：AC-30 对 `ai_draft` 返回 `draft: KpDraftContent`，其中**每个字段可为 `null`**，并给出 `missing_fields`（发布必填而草拟没给的字段）与逐字段置信度 `field_confidences`；`missing_fields` 非空时，`approve` 一律 `422 KP_CONTENT_INCOMPLETE`（`detail.missing_fields`），审核人必须走 `modify_approve` 并在 `revised_content` 里补全到可发布内容（再经 §14.5 同一完整性校验）。`version` 目标的内容本来就完整，`missing_fields=[]`。
+- **AI 草拟的内容契约**（docs/07 §4.12 `draft_payload`；docs/09 §5 的 `KnowledgePointDraft` 已与之对齐（含 `objectives`、`common_errors` 等发布必填项））：AC-30 对 `ai_draft` 返回 `draft: KpDraftContent`，其中**每个字段可为 `null`**，并给出 `missing_fields`（发布必填而草拟没给的字段）与逐字段置信度 `field_confidences`；`missing_fields` 非空时，`approve` 一律 `422 KP_CONTENT_INCOMPLETE`（`detail.missing_fields`），审核人必须走 `modify_approve` 并在 `revised_content` 里补全到可发布内容（再经 §14.5 同一完整性校验）。`version` 目标的内容本来就完整，`missing_fields=[]`。
 - **决定**：
   - `approve`：原样通过。`ai_draft` 在同事务内创建（或复用）主表行、写 `published` 版本（`source='ai'`，保留 `ai_call_id`、`confidence`，`origin_channel='ai_draft'`）并**同事务**更新 `latest_version_id`、`current_published_version_id`、主表状态与 `revision`；`version` 直接把该版本置 `published` 并同样更新两条指针（`latest_version_id` 指向它，`current_published_version_id` 指向它）、主表状态与 `revision`。同事务按版本替换关系出边（§14.1）。
-  - `modify_approve`：必须给 `revised_content`（完整 `KnowledgePointContent`）。**不覆写**原草拟或原版本，新建 `based_on` 它的版本，`source='human'`、`published`；`kp_drafts.revised_payload` 保存修订内容、`draft_payload` 保持 AI 原值（docs/07 §4.2 第 4 条、§4.12）。`version` 目标的原待审版本**在同一事务里结算**为 `rejected`（版本不可变，只改 `review_status` 与 `reviewed_*`），`review_note` 记 `modified_approved_as_v<n>`，使它离开待审队列且保留原内容；docs/07 的版本状态没有“被取代”一项，用 `rejected` + 标记承载（跨任务事项：建议增加 `superseded`）。同事务把**新建的发布版**写入 `latest_version_id` 与 `current_published_version_id`（使 `latest_version_id` 不再指向刚结算为 `rejected` 的旧待审版，P-A04 不会把它当最新版或编辑基准，docs/07 §4.2、§4.8）、更新主表状态、递增 `knowledge_points.revision`、替换关系出边（§14.1）。
+  - `modify_approve`：必须给 `revised_content`（完整 `KnowledgePointContent`）。**不覆写**原草拟或原版本，新建 `based_on` 它的版本，`source='human'`、`published`；`kp_drafts.revised_payload` 保存修订内容、`draft_payload` 保持 AI 原值（docs/07 §4.2 第 4 条、§4.12）。`version` 目标的原待审版本**在同一事务里结算**为 `rejected`（版本不可变，只改 `review_status` 与 `reviewed_*`），`review_note` 记 `modified_approved_as_v<n>`，使它离开待审队列且保留原内容；docs/07 的版本状态没有“被取代”一项，用 `rejected` + 标记承载（T015 收口记录（docs/ai/tasks/T015.md）：建议增加 `superseded`）。同事务把**新建的发布版**写入 `latest_version_id` 与 `current_published_version_id`（使 `latest_version_id` 不再指向刚结算为 `rejected` 的旧待审版，P-A04 不会把它当最新版或编辑基准，docs/07 §4.2、§4.8）、更新主表状态、递增 `knowledge_points.revision`、替换关系出边（§14.1）。
   - `reject`：`note` 必填；`ai_draft` 置 `rejected`，`version` 置该版本 `rejected`。已有已发布版本的知识点不受影响。
 - **`ai_draft` 复用已有知识点时**（`proposed_code` 对应的主表行已存在）：同样先锁该 `knowledge_points` 行，并执行与 `version` 目标相同的版本前置条件（该知识点没有其他 `pending` 版本、`revision` 一致），再按上面的指针规则写入新发布版；不满足时 `409 KP_REVIEW_ALREADY_DECIDED` / `CONFLICT_REVISION`，草拟保持 `pending`。
 - 发布前再做一次 `KP_CONTENT_INCOMPLETE` 与 `KP_RELATION_INVALID` 校验（内容可能是导入的），失败不改状态。发布后异步发布事件（§14.1）；响应里 `events_scheduled=true` 只表示已写入 outbox。
@@ -2010,8 +2079,8 @@ class ValidationRunItem(BaseModel):
 | AQ-09 | `POST /api/v1/admin/public-questions/figures` | P-A08 | `multipart/form-data`：`file`（JPEG/PNG，≤ `UPLOAD_MAX_MB`）→ 201 `FigureRef` | `FIGURE_INVALID` | 否 | 同一文件摘要返回同一 `figure_id` |
 
 - 导入的模式、整批阻断、摘要绑定与 §14.4 相同：任何一行有错整批不写入；成功提交的每道题落 `validating`、`origin=admin_import`，各自起第 1 轮校验。导入列与 `PublicQuestionContent` 一一对应，模板文件由第八阶段与 docs/10 §9 的模板放在同一目录。
-- **配图读取（AQ-15）**：公共题详情的 `figures: list[FigureRef]` 只带 `figure_id` 与元数据；P-A08 重新打开已有公共题要渲染原图校对题面时，用 `FigureRef.read_path`（即 `/api/v1/admin/public-questions/figures/{figure_id}`）取图。权限 `admin`；只能读 `system/` 前缀下已登记且被某个公共题版本引用、或上传后尚未过期的孤立配图（上传者本人）；不存在或不属于公共配图一律 `404 NOT_FOUND`，不区分原因。鉴权后用内部 `X-Accel-Redirect` 发送，不暴露存储键。**这是独立于 T013 `/files/{file_id}` 的管理端读取路径**：学生侧配图仍走 `/files`，两者的资产与作用域不同（跨任务事项：若合并者希望统一入口，在 T013 §4.2 的 `FileKind` 增加 `public_question_figure`，并限定 `admin`）。
-- 配图只存**系统存储前缀 `system/`**，不含学生内容：服务端重新编码以剥离 EXIF，计算摘要，返回 `figure_id`；`figure_refs`（docs/07 §12.14）固化 `figure_id` 与摘要。docs/07 没有配图资产表，上传后一周内未被任何版本引用的孤立文件由每日清理回收（宽限期第八阶段定，见跨任务事项）。
+- **配图读取（AQ-15）**：公共题详情的 `figures: list[FigureRef]` 只带 `figure_id` 与元数据；P-A08 重新打开已有公共题要渲染原图校对题面时，用 `FigureRef.read_path`（即 `/api/v1/admin/public-questions/figures/{figure_id}`）取图。权限 `admin`；只能读 `system/` 前缀下已登记且被某个公共题版本引用、或上传后尚未过期的孤立配图（上传者本人）；不存在或不属于公共配图一律 `404 NOT_FOUND`，不区分原因。鉴权后用内部 `X-Accel-Redirect` 发送，不暴露存储键。**这是独立于 T013 `/files/{file_id}` 的管理端读取路径**：学生侧配图仍走 `/files`，两者的资产与作用域不同（T015 收口记录（docs/ai/tasks/T015.md）：若合并者希望统一入口，在 T013 §4.2 的 `FileKind` 增加 `public_question_figure`，并限定 `admin`）。
+- 配图只存**系统存储前缀 `system/`**，不含学生内容：服务端重新编码以剥离 EXIF，计算摘要，返回 `figure_id`；`figure_refs`（docs/07 §12.14）固化 `figure_id` 与摘要。元数据存 docs/07 §12.20 `public_question_figures`；上传后 7 天内未被任何版本引用的孤立文件由每日清理回收。
 
 ```python
 class QuestionImportRow(BaseModel):
@@ -2228,7 +2297,7 @@ class AiProviderResult(BaseModel):
 | AI-12 | `GET /api/v1/admin/ai/models/{model_id}/probes` | → `list[ProbeResult]`（当前端点版本下每种探针最近一次，另附上一版本的最近一次） | `NOT_FOUND` | 否 | 否 | — |
 
 - `model_code`、`model_revision`、`ai_provider_id` 创建后不可改（调用快照引用）；要换修订就新建一行。AI-10 可改能力声明、`max_tokens`、`temperature`、超时、重试、价格与 `is_enabled`。价格内容（`price_schedule`）有变化时 `price_version` 必须同时变化，否则 `422 VALIDATION_FAILED`（`detail.errors[].code=price_version_unchanged`），以免历史费用快照与当前价格混淆。
-- **探针为什么同步**：docs/07 没有“探针作业”表，探针结果就是 `ai_system_calls` 的一行（`probe_kind` 必填、场景三列为空，§11.9）。探针的有效超时固定为 `min(default_timeout_ms, 60000)` 毫秒（模型字段允许至 120 秒，但探针不超过 60 秒），故这是**唯一一个在请求内等待外部 AI 响应的管理端点**：nginx 对该路径的读超时须 ≥ 75 s（部署项，列入跨任务事项）。连接断开后探针仍落库，结果可由 AI-12 取回。
+- **探针为什么同步**：docs/07 没有“探针作业”表，探针结果就是 `ai_system_calls` 的一行（`probe_kind` 必填、场景三列为空，§11.9）。探针的有效超时固定为 `min(default_timeout_ms, 60000)` 毫秒（模型字段允许至 120 秒，但探针不超过 60 秒），故这是**唯一一个在请求内等待外部 AI 响应的管理端点**：nginx 对该路径的读超时须 ≥ 75 s（部署项，已在 docs/07 §15.2 落实）。连接断开后探针仍落库，结果可由 AI-12 取回。
 - **发送前持久占位**（R2-7）：处理顺序固定为 ①通过权限、校验 `probe_kind` 与同模型互斥；②**同一事务内**先写 `api_request_replays` 回执（唯一键 `(管理员, 键摘要)`，`student_id` 为空）与一行 `ai_system_calls(state=in_flight, probe_kind, endpoint_revision)`，**固定 `call_id`**，回执只保存该 `call_id`，提交；③提交之后才向厂商发请求；④结束时按 `call_id` 条件更新该行为终态（`schema_passed/schema_failed/timeout/transport_error/provider_error`）。此后同键重放一律按该 `call_id` 读取并返回当前 `ProbeResult`：`in_flight`（请求仍在飞，返回当前进度，不再发请求）、终态，或 `interrupted`。**应用在第③步之后、第④步之前退出**（厂商可能已收到请求）时，该行由启动自检/超时清理按 docs/07 §11.6 的口径改为 `interrupted`（交付与用量未知，不重试、不当作成功）；重放得到 `interrupted`，用户若要重试须换一个新的 `Idempotency-Key`（视为新的探针，另计费用）。第②步之后、第③步之前失败则回执与 `in_flight` 行同事务回滚或同样落为 `interrupted`，不产生未对账的外发。
 - 探针只使用固定的合成输入（无个人信息的短文本；合成题图），不使用真实作业；**不经 `image_gate`、不要求学生授权、不要求厂商已在图片清单内**，但仍受出站安全约束（§16.1）。探针调用走与业务相同的适配器，只发一次请求，不重试、不切备用，**按实际用量计入系统用量日表**。
 - 图片探针要求模型声明 `is_image_capable=true`，文本探针要求能完成约定 JSON；`schema_passed` 才算“能力得到当前端点验证”。`ProbeResult.is_current` 仅当探针的 `endpoint_revision` 等于厂商当前值时为 `true`，场景配置只采信 `is_current` 且 `state=schema_passed` 的结果（docs/07 §11.9）。
@@ -2324,7 +2393,7 @@ class ProbeResult(BaseModel):
 - **并发令牌是 `list_version`**（不是 `revision`）：请求带当前 `list_version`，不一致返回 `409 CONFLICT_REVISION`，`detail.field="list_version"`。每次成功写入 `list_version + 1`，`image_gate` 在外发前据此复核（docs/07 §3.10、docs/09 §4 第 2 项）。重输密码失败**不**递增。
 - **启用前置**（AI-15 `is_enabled: false → true`）：①已核实（`endpoint_verified_at` 非空且晚于最近一次 `allowed_endpoint_prefix` 变更）；②已关联 `ai_provider_id`，且该厂商已启用；③该厂商下至少一个图片能力模型的图片探针当前有效（§16.3）；④`allowed_endpoint_prefix` 是该厂商 `base_url` 的前缀。任一不满足 `409 IMAGE_VENDOR_NOT_READY`，`detail.missing ⊆ {verification, provider_link, provider_enabled, image_probe, prefix_mismatch}`。
 - **接收方身份与授权范围绑定在稳定的清单记录上**（F-PRO-02、F-REC-11）：家长授权以 `image_consents.vendor_id` 为键，授权的是“该厂商、该地域、该用途”。因此一旦该清单行有任何学生授权记录（`image_consents` 存在行，含已撤回），以下字段**不可再改**，否则 `409 IMAGE_VENDOR_IDENTITY_LOCKED`（`detail.fields`）：`vendor_code`（任何时候都不可改）、`ai_provider_id`（不可替换或解除关联）、`service_region`、`purpose_summary`、`allowed_endpoint_prefix` 的主机部分。接收方、地域、用途或主机变化，一律**新建一条清单记录（新 `vendor_code`）**，家长在 P-P18 对新记录重新授权；旧记录可停用，旧授权不会自动迁移。尚无任何授权记录的清单行可以修改这些字段，但同事务清空核实并停用（见下条）。`display_name`、同主机下的路径前缀可改。
-- **首次授权与接收方变更串行**（R2-1）：“清单行是否已有授权记录”与“家长首次授权”必须在**同一个清单行锁**下判断并提交。AI-15、AI-04（含改 `base_url`）判断接收方字段能否变更时，先对 `image_vendor_allowlist` 该行 `SELECT … FOR UPDATE`，再检查 `image_consents` 是否存在行并据此写入；T013 §12.2.4 家长首次授权须在同一事务内先取同一清单行的 `FOR UPDATE`（或 `FOR SHARE` 且与本行写入互斥的等价门闩），在锁内复核该行 `list_version`、`is_enabled` 与接收方字段后才插入授权行。两者竞争时只有一个先提交：授权先提交，则接收方变更见到授权行并 `409 IMAGE_VENDOR_IDENTITY_LOCKED`；变更先提交，则授权在锁内发现 `list_version` 已变化，按 T013 的既有口径要求家长重新确认。与最终交接的先后边界：清单停用与接收方变更一经提交，此后任何 `image_gate` 交接（持授权行锁、复核 `list_version`）都按新状态拦截；已越过 `image_gate` 的在途请求不被撤回，只对“提交之前就已进入交接”的请求有效。该约束需 T013 同步，登记于任务记录“跨任务事项”。
+- **首次授权与接收方变更串行**（R2-1）：“清单行是否已有授权记录”与“家长首次授权”必须在**同一个清单行锁**下判断并提交。AI-15、AI-04（含改 `base_url`）判断接收方字段能否变更时，先对 `image_vendor_allowlist` 该行 `SELECT … FOR UPDATE`，再检查 `image_consents` 是否存在行并据此写入；T013 §12.2.4 家长首次授权须在同一事务内先取同一清单行的 `FOR UPDATE`（或 `FOR SHARE` 且与本行写入互斥的等价门闩），在锁内复核该行 `list_version`、`is_enabled` 与接收方字段后才插入授权行。两者竞争时只有一个先提交：授权先提交，则接收方变更见到授权行并 `409 IMAGE_VENDOR_IDENTITY_LOCKED`；变更先提交，则授权在锁内发现 `list_version` 已变化，按 T013 的既有口径要求家长重新确认。与最终交接的先后边界：清单停用与接收方变更一经提交，此后任何 `image_gate` 交接（持授权行锁、复核 `list_version`）都按新状态拦截；已越过 `image_gate` 的在途请求不被撤回，只对“提交之前就已进入交接”的请求有效。该约束需 T013 同步，登记于任务记录“T015 收口记录（docs/ai/tasks/T015.md）”。
 - **清单停用与实际写出串行**（R3-1）：`image_gate` 的取锁顺序固定为 **先 `image_vendor_allowlist` 该行（`FOR SHARE`），再该生授权行（`FOR UPDATE`）**，且清单行共享锁一直保持到本次请求的请求头与请求体**交接给传输层完成**（写出动作返回）为止，而不是只覆盖复核。AI-15、AI-04、首次授权的清单行写入使用 `FOR UPDATE`，与该共享锁互斥。结果只有两种：①停用/改接收方先提交 → `image_gate` 在锁内看到 `is_enabled=false`（或 `list_version` 变化）→ 本次外发**字节数为零**，拦为 `awaiting_auth`；②交接先取得共享锁 → 停用等待该次写出完成（受传输层写超时约束，不含等待响应）后才提交，**已完成的交接保留原 `image_dispatches` 记录**，其后的所有交接按新状态拦截。响应的等待发生在锁外（docs/09 §2 `image_gate` 行），不延长清单锁。
 - **外发交接复核实际接收方**：`image_gate` 在上述两把锁内，比对本次实际请求的目标主机与端点是否匹配该 `vendor_id` 当前的 `allowed_endpoint_prefix`，并核对授权行的 `vendor_id`、`list_version` 与本次发送所依据的一致（docs/09 §4 第 1、2 项）；清单行被停用、前缀不匹配或 `list_version` 已变化的任务一律拦为 `awaiting_auth`，不会因为清单行换了接收方而沿用旧授权。
 - **改前缀即失去核实**：`allowed_endpoint_prefix`、`service_region`、`ai_provider_id` 或 `purpose_summary` 变化时同事务清空 `endpoint_verified_at/by` 并置 `is_enabled=false`（docs/09 §2“端点变更须重新核实”）；之后只能经 AI-16 重新核实再启用。**停用立即生效**：此后指向该厂商的图片发送在 `image_gate` 第 2 项被拦为 `awaiting_auth`，排队任务不受额外通知，下次执行即被拦（docs/09 §4）。
@@ -2740,7 +2809,7 @@ class AiQueueOverview(BaseModel):
 - **授权与作业同事务**：整档导出/删除在密码校验通过后，**同一事务**写 `admin_grants`（`action=export|purge`，`bound_job_id` = 新作业 ID，`expires_at = issued_at + GRANT_TTL`，初始 30 分钟）、作业行与审计。授权只绑定这一个作业、这一个学生、这一个操作（docs/06 §3.2）。作业 ID 即请求 ID（`export_requests.id`、`purge_requests.id`），查询与轮询用本节自己的 `GET`，**不走 T013 的 `/api/v1/jobs/{id}`**（系统控制作业，决策 0011）。
 - **授权时限只约束“开始”**：worker 首次认领作业时校验并消费授权；`GRANT_TTL` 内未被认领，作业转 `failed`，`error_code=grant_expired`，需要重新发起（导出）或经 AO-18 重新授权（删除）。已开始的作业后续重试沿用原授权，不再受 `GRANT_TTL` 约束（docs/06 §3.8.2）。
 - **管理员无学生内容读取权**：导出包由 worker 在 `AdminStudentScope` 下生成并存文件卷；管理端 API 只返回作业元数据与下载链接，不解包、不预览内容（§13.1）。
-- **幂等**：`Idempotency-Key` 缺失返回 `400 IDEMPOTENCY_KEY_REQUIRED`，同键异参 `409 IDEMPOTENCY_KEY_REUSED`（T013 §1 已定义，适用于 §14.6、§15.3、§16.3 AI-11、§17.2、§17.4 全部要求该头的端点）。回执存入 T013 跨任务事项 2 建议的 `api_request_replays`（或等效），键为 `(发起管理员, 请求键摘要)`，绑定方法、实际路径与规范化请求摘要（**摘要排除 `current_password` 等凭据**）。**回执的学生归属随目标走（R2-2）**：目标是某个学生的请求（AO-09 整档导出）回执写该生的 `student_id`，与其他学生域数据同样随整档删除级联清除，不留“空归属”残片；只有无学生目标的请求（AI-11 探针、AO-03 备份等）才写 `student_id` 为空。重放仍**先**按当前状态重新核验作用域、`STUDENT_PURGING`/学生存在与密码（重放不是免密通道），再返回首次结果，保存首次响应状态与最少结果标识，24 小时内有效；回执与业务写入同事务（备份入队、探针调用记录、导出授权等），重放时不再触发厂商调用或作业，即使首次作业已结束。备份、还原请求、删除请求靠“同类/同目标只有一个进行中请求”，重复提交返回已有记录并带 `reused=true`。
+- **幂等**：`Idempotency-Key` 缺失返回 `400 IDEMPOTENCY_KEY_REQUIRED`，同键异参 `409 IDEMPOTENCY_KEY_REUSED`（T013 §1 已定义，适用于 §14.6、§15.3、§16.3 AI-11、§17.2、§17.4 全部要求该头的端点）。回执存入 T013 T015 收口记录（docs/ai/tasks/T015.md） 2 建议的 `api_request_replays`（或等效），键为 `(发起管理员, 请求键摘要)`，绑定方法、实际路径与规范化请求摘要（**摘要排除 `current_password` 等凭据**）。**回执的学生归属随目标走（R2-2）**：目标是某个学生的请求（AO-09 整档导出）回执写该生的 `student_id`，与其他学生域数据同样随整档删除级联清除，不留“空归属”残片；只有无学生目标的请求（AI-11 探针、AO-03 备份等）才写 `student_id` 为空。重放仍**先**按当前状态重新核验作用域、`STUDENT_PURGING`/学生存在与密码（重放不是免密通道），再返回首次结果，保存首次响应状态与最少结果标识，24 小时内有效；回执与业务写入同事务（备份入队、探针调用记录、导出授权等），重放时不再触发厂商调用或作业，即使首次作业已结束。备份、还原请求、删除请求靠“同类/同目标只有一个进行中请求”，重复提交返回已有记录并带 `reused=true`。
 - **维护期不可用**：本节全部端点在维护期返回 `503 MAINTENANCE`（§13.1）；还原进度在维护期只能看 `GET /api/v1/ready`，解除维护后再看 AO-07 的最终结果。
 - **`student_id` 的取值**：作业项的 `student_id` 是学生档案 UUID（§13.1）。整档删除 `done` 之后档案已不存在，该字段为 `null`；`student_uuid` 临时字段永不返回。
 - 本节不返回昵称，**除** AO-14 删除预览（用于二次确认，F-OPS-02）。
@@ -2817,19 +2886,19 @@ class BackupPolicy(BaseModel):
 
 - **创建（AO-05）**：校验顺序 = 权限 → 重输密码 → `acknowledge_overwrite=true`（422）→ 备份存在且可还原（`BACKUP_NOT_RESTORABLE`，`detail.reason` 同 `not_restorable_reason`）→ 无其他未结束请求。通过后写 `restore_requests(state=approved)`，固定 `backup_record_id` 与 `backup_manifest_sha256`，审计 `restore_request_create` 与记录同事务，`audit_log_id` 写回。响应里的 `host_command` 是页面展示的待执行命令，**固定格式 `deploy/scripts/restore <restore_id>`**，不含密钥或路径。
 - **还原的后果在界面确认时已告知**：还原把业务库与文件卷整体回到备份时刻；备份点之后的所有变更（含新增的学生、作业、导出包、备份记录）一并丢失，删除登记取并集后被删学生仍会补删（F-OPS-05）。这是 `acknowledge_overwrite` 的含义；请求体没有“选择性还原”选项。
-- **取消（AO-08）**：只允许 `approved`（宿主机尚未开始）。取消用条件更新 `WHERE state='approved'` 完成；宿主机脚本开始时也须以同样的条件更新把 `approved` 抢占为 `running` 再写维护标记（跨任务事项，docs/06 §3.8.4 第 1 步需明确），两者互斥，输的一方得到 `409 RESTORE_NOT_CANCELLABLE`。docs/07 `restore_requests.state` 没有 `cancelled`，接口把“管理员取消”存为 `state=failed, error_code=cancelled_by_admin`，对外**派生**为 `state=cancelled`（跨任务事项：建议 docs/07 增加该状态）。已取消的请求不可复用，需重新发起并重输密码。
+- **取消（AO-08）**：只允许 `approved`（宿主机尚未开始）。取消用条件更新 `WHERE state='approved'` 完成；宿主机脚本开始时也须以同样的条件更新把 `approved` 抢占为 `running` 再写维护标记（docs/06 §3.8.4 第 1 步已明确），两者互斥，输的一方得到 `409 RESTORE_NOT_CANCELLABLE`。docs/07 `restore_requests.state` 没有 `cancelled`，接口把“管理员取消”存为 `state=failed, error_code=cancelled_by_admin`，对外**派生**为 `state=cancelled`（docs/07 §15.3 已采纳此约定，不新增状态值）。已取消的请求不可复用，需重新发起并重输密码。
 - **没有自动过期**：`approved` 的请求当前不设有效期（docs/07 未定义）；`RestoreRequestItem.approved_age_hours` 供界面提示“长期未执行”，同时进入 AO-19 告警。是否加有效期列入“待用户确认”。
 - **还原之后，被还原出来的旧批准没有执行资格**：业务库回到备份时刻后，其中的 `restore_requests` 行（含当时尚为 `approved`、之后已被取消或已执行的请求）只是历史。批准资格以下列**独立于业务库**的记录为准，不以库内 `state` 单独为准：
   1. `ops-restore` 在 `pg_restore` 之后、重建当前请求投影的同一步，把还原出的**除当前请求外**的全部 `approved/running` 行置 `failed`、`error_code=superseded_by_restore`，此后它们只能被 AO-06/AO-07 查询，`cancellable=false`、`host_command=null`。
-  2. 宿主机脚本取得 `<请求ID>` 后，先在运行时控制目录检查该 ID 的独立记录 `control/restore-<id>.json`：已有 `cancelled`、`done`、`failed` 的墓碑即拒绝执行；只有“同一 ID 的 `running` 续跑”才允许重入。AO-08 取消成功后，由 `worker-ops` 追加该 ID 的 `cancelled` 墓碑；墓碑缺失不会让取消失效（业务库条件更新仍是取消的第一道关），但墓碑存在就一定拒绝执行。
+  2. 宿主机脚本取得 `<请求ID>` 后，先在运行时控制目录检查该 ID 的独立记录 `control/restore-host-<id>.json`：已有 `cancelled`、`done`、`failed` 的墓碑即拒绝执行；只有“同一 ID 的 `running` 续跑”才允许重入。AO-08 取消成功后，由 `worker-ops` 追加该 ID 的 `cancelled` 墓碑；墓碑缺失不会让取消失效（业务库条件更新仍是取消的第一道关），但墓碑存在就一定拒绝执行。
   3. 脚本在停服前，对该请求**重新校验当前库中的批准与目标备份**：`state=approved`、`backup_manifest_sha256` 与备份卷上该备份的实际清单摘要一致、备份未过期未被清除；任一不符保持开放状态并输出原因，不进入维护。
   因此，从备份里回来的“已取消的批准”无法凭库内旧状态再次执行；需要还原就重新发起 AO-05（重输密码，重新校验备份）。
 - **接管的持久化与中断恢复**（R2-8，docs/06 §3.8.4 第 1 步须按此明确）：接管由宿主机脚本分三步，每步幂等，**顺序固定**：
-  1. **写接管记录**：脚本先校验当前批准（上一条第 3 点：`state=approved`、清单摘要一致、无墓碑），通过后写 `control/restore-<id>.json`（`state=taking_over`，含 `backup_manifest_sha256`、写入时间），落盘 fsync。此时尚未改库、未进入维护，可随时放弃。
+  1. **写接管记录**：脚本先校验当前批准（上一条第 3 点：`state=approved`、清单摘要一致、无墓碑），通过后写 `control/restore-host-<id>.json`（`state=taking_over`，含 `backup_manifest_sha256`、写入时间），落盘 fsync。此时尚未改库、未进入维护，可随时放弃。
   2. **条件更新** `restore_requests` `WHERE id=<id> AND state='approved'` → `running`（与 AO-08 的取消互斥，输的一方放弃：脚本把记录改为 `abandoned` 并退出，不写维护标记）。
   3. **写维护标记**（docs/06 §3.8.4 的屏障）并把记录改为 `running`。此后才排空与停服。
 
-  **独占写入**（R3-2）：以上三步以及对 `control/restore-<id>.json` 的**任何写入**，都在宿主机级排他锁 `control/restore.lock`（`flock`，进程退出自动释放）内进行，且**在第 1 步首次写记录之前**取得；取不到锁即拒绝（另一进程正在接管或还原）。记录用“写临时文件 → fsync → 原子 rename”更新；`abandoned` 只由**本次持锁且本次自己创建了 `taking_over` 记录**的进程写入，绝不覆盖已处于 `running` 或之后阶段的记录（条件更新输了的一方先核对：记录若已是他人写入的 `running`，则只退出，不改记录）。此锁早于并独立于 docs/06 §3.8.4 在停服后由 `ops-restore` 获取的还原锁，覆盖接管窗口；`ops-restore` 取得还原锁后再次确认记录属于本次持锁者。
+  **独占写入**（R3-2）：以上三步以及对 `control/restore-host-<id>.json` 的**任何写入**，都在宿主机级排他锁 `control/restore-host.lock`（`flock`，进程退出自动释放）内进行，且**在第 1 步首次写记录之前**取得；取不到锁即拒绝（另一进程正在接管或还原）。记录用“写临时文件 → fsync → 原子 rename”更新；`abandoned` 只由**本次持锁且本次自己创建了 `taking_over` 记录**的进程写入，绝不覆盖已处于 `running` 或之后阶段的记录（条件更新输了的一方先核对：记录若已是他人写入的 `running`，则只退出，不改记录）。此锁早于并独立于 docs/06 §3.8.4 在停服后由 `ops-restore` 获取的还原锁，覆盖接管窗口；`ops-restore` 取得还原锁后再次确认记录属于本次持锁者。
   记录分**阶段**：`taking_over`（接管期，未进入维护）→ `running`（已写维护标记，排空/停服/校验）→ `db_restored`（`pg_restore` 完成，**库内当前请求行可能不存在或已被 `superseded_by_restore` 结算**）→ `projection_rebuilt`（当前请求投影已按记录重建）→ 终态墓碑。
   脚本以同一 `<请求ID>` 重入时按**记录阶段 + 库内状态**判定，而不是只看库内 `approved`：
   | 控制记录 | 库内状态 | 动作 |
@@ -2943,7 +3012,7 @@ class ExportDownloadLink(BaseModel):
 - **创建（AO-15）校验顺序**：权限 → 重输密码 → `confirm_nickname` 与 `acknowledge_backup_retention` 校验（422 `PURGE_CONFIRMATION_MISMATCH` / `VALIDATION_FAILED`；比较前对两边做 NFC 规范化并去首尾空白，区分大小写）→ 学生存在 → 查未结束请求。通过后同事务写 `purge_requests(state=pending, step=authorize, origin=admin)`、`admin_grants(action=purge)`、审计，并入队 `worker-ops`。**昵称不匹配也不产生副作用**，只回 422。
 - **已有未结束请求时**：无论 `pending/registered/purging/data_cleared` 还是 `failed`，都返回该请求（`reused=true`），不新建授权；`failed` 的请求由 AO-18 续跑。
 - **进度**：`state` 沿用 docs/07 §15.1，`step` 为 `authorize / register / block_and_drain / clear_db / clear_files / finalize / complete`。`purging` 提交后该生所有学生端点返回 `STUDENT_PURGING`（docs/06 §3.8.2 第 3 步）；`done` 之后档案不再存在，`PurgeRequestItem.student_id=null`，并带 `retention_notice`（F-OPS-05：备份中的数据将在保留期满后彻底清除）。
-- **续跑（AO-18）**：仅 `origin=admin` 且 `state=failed`，在**开放状态**下可用。同样要重输密码（它是整档删除这一敏感操作的继续）。同一事务内：①校验当前会话账号 A 的密码；②先在事务内读 `admin_grants`：授权**已被消费**（`consumed_at` 非空）则**保持 `purge_requests.admin_id` 与授权的 `admin_id` 都不变**（作业与授权的原绑定须一致，docs/07 §15.2），只条件更新 `purge_requests`（`WHERE state='failed'`）置为可认领并清空 `next_run_at`；续跑人 A 只作为审计的操作者（`audit_logs` 的 actor 列）写入，原发起人不另存审计列，经 `purge_requests.admin_id` / `grant_id` 引用的授权追溯（R3-4），不改变作业主体；③授权**从未被消费**（作业在授权时限内没有被认领）时，才在 `WHERE consumed_at IS NULL` 下重签同一行：`admin_id=A`、`issued_at=now()`、`expires_at=now()+GRANT_TTL`，**并在同一事务内把 `purge_requests.admin_id` 一并置为 A**，`bound_job_id`、`student_id`、`subject_hash` 不变（docs/07 §15.2 的 UNIQUE `(action, bound_job_id)` 要求，需 docs/07 确认，列入跨任务事项）；④写审计 `purge_retry`，`object_id` 为请求 ID，`grant_id` 为该授权。②③④任一失败整体回滚。故已消费分支下作业与授权保持同一原主体，未消费分支下两侧签发人原子地同为 A，两种情况下 `purge_requests.admin_id` 与授权 `admin_id` 始终一致。
+- **续跑（AO-18）**：仅 `origin=admin` 且 `state=failed`，在**开放状态**下可用。同样要重输密码（它是整档删除这一敏感操作的继续）。同一事务内：①校验当前会话账号 A 的密码；②先在事务内读 `admin_grants`：授权**已被消费**（`consumed_at` 非空）则**保持 `purge_requests.admin_id` 与授权的 `admin_id` 都不变**（作业与授权的原绑定须一致，docs/07 §15.2），只条件更新 `purge_requests`（`WHERE state='failed'`）置为可认领并清空 `next_run_at`；续跑人 A 只作为审计的操作者（`audit_logs` 的 actor 列）写入，原发起人不另存审计列，经 `purge_requests.admin_id` / `grant_id` 引用的授权追溯（R3-4），不改变作业主体；③授权**从未被消费**（作业在授权时限内没有被认领）时，才在 `WHERE consumed_at IS NULL` 下重签同一行：`admin_id=A`、`issued_at=now()`、`expires_at=now()+GRANT_TTL`，**并在同一事务内把 `purge_requests.admin_id` 一并置为 A**，`bound_job_id`、`student_id`、`subject_hash` 不变（docs/07 §15.2 的 UNIQUE `(action, bound_job_id)` 要求，需 docs/07 确认，已在 docs/07 §15.2 落实）；④写审计 `purge_retry`，`object_id` 为请求 ID，`grant_id` 为该授权。②③④任一失败整体回滚。故已消费分支下作业与授权保持同一原主体，未消费分支下两侧签发人原子地同为 A，两种情况下 `purge_requests.admin_id` 与授权 `admin_id` 始终一致。
 - **`origin=registry` 的补删不走 AO-18**：登记驱动的补删（启动自检或还原开放前）由 `worker-ops` / `ops-restore` 在**服务开放之前**完成并续跑；它失败时 api 保持维护，**所有管理端路由返回 `503 MAINTENANCE`**，管理员无法调用任何 `/admin/*`。此时的进度只来自公开的 `GET /api/v1/ready`（T013 §3.3.1，字段均为枚举且可为 `null`）和部署者终端的宿主机脚本输出；前置网关（api 容器停服）给出同形状的 503，`detail` 字段可能全为 `null`，P-C04 此时只显示“维护中”及 `since`，不显示阶段与错误（见 §17.6）。恢复开放后，这类请求才出现在 AO-16/AO-17，历史可查，`retryable=false`。
 - **没有取消删除的端点**：删除一旦 `registered`（登记已写入独立镜像）即不可撤回；`pending` 阶段的撤销也不提供，避免与 worker 认领竞态，需要放弃只能由部署者按运维手册处理（待用户确认）。
 - 学生的导出包与 PDF 随清除一并删除；已签发的下载链接在 `purging` 开始时撤销（§17.4）。
@@ -3247,7 +3316,7 @@ class AuditActionCodeItem(BaseModel):
 | AS-06 | `GET /api/v1/admin/audit/chain-status` | → `AuditChainStatus` | — | 否 | 各 epoch 概况、最近锚点、最近一次校验结果 |
 | AS-07 | `POST /api/v1/admin/audit/chain-verifications` | `AuditChainVerifyRequest` → 200 `AuditChainVerification` | `AUDIT_VERIFY_IN_PROGRESS` `NOT_FOUND`（epoch）`VALIDATION_FAILED` | `audit_chain_verify` | 同步、有上限；同一时刻只允许一个 |
 
-- **AS-07 是同步、有界的**：`max_entries` ≤ 100 000（默认 20 000），从 `from_seq`（缺省为链末往前 `max_entries` 条）起逐条重算 `entry_hash` 并核对 `prev_hash`、序号连续、与外部锚点比对；全链校验是部署者的命令行运维动作（跨任务事项），不经 HTTP 长时间占用请求。docs/07 没有“校验作业”表，因此不做异步。
+- **AS-07 是同步、有界的**：`max_entries` ≤ 100 000（默认 20 000），从 `from_seq`（缺省为链末往前 `max_entries` 条）起逐条重算 `entry_hash` 并核对 `prev_hash`、序号连续、与外部锚点比对；全链校验是部署者的命令行运维动作（T015 收口记录（docs/ai/tasks/T015.md）），不经 HTTP 长时间占用请求。docs/07 没有“校验作业”表，因此不做异步。
 - **结果不另建表**：校验结果就是一条 `audit_chain_verify` 审计（`result_code=success|failed`），AS-06 的 `last_verification` 取最近一条该事件。
 - `AuditChainVerification.result` 取 `ok / hash_mismatch / sequence_gap / anchor_mismatch / truncated / boundary_mismatch`；`first_bad_seq` 给出首个异常序号。校验失败**不修改任何数据**，只写审计（`result_code=failed`）；AO-19 的告警列表对此另有 `audit_chain_failed`（`critical`）：触发条件是最近一条 `audit_chain_verify` 审计的 `result_code=failed` 且其后没有成功的校验，持续到下一次成功校验为止；它与 `audit_chain_unverified`（超过 7 天没有任何校验）是两个独立告警，失败不是“未校验”。
 
@@ -3346,6 +3415,114 @@ class AuditChainVerification(BaseModel):
 
 沿用的码：`VALIDATION_FAILED`、`NOT_FOUND`、`AUTH_FORBIDDEN`、`MAINTENANCE`。
 
-## 19. 错误码总表 — 合并者
+## 19. 错误码总表
 
-（合并时汇总 T013、T014 新增的错误码）
+汇总 §12.5（T013）与 §13.6～§18.7（T014）定义的全部错误码，共 105 个，**无重名**。每个码的触发条件与 `detail` 结构以“定义节”为准，本表只做索引。通用码（`REAUTH_REQUIRED`、`REAUTH_RATE_LIMITED`、`IDEMPOTENCY_KEY_REQUIRED`、`RATE_LIMITED`、`MAINTENANCE`、`CONFLICT_REVISION`、`VALIDATION_FAILED` 等）只定义一次，管理端各节直接沿用。HTTP 状态统一取本表（§13.6 末注的统一事项已按 T013 的定义核对：管理端沿用的通用码与 §12.5 一致）。
+
+| 错误码 | HTTP | 定义节 | 含义与触发条件 |
+| --- | --- | --- | --- |
+| `AUTH_REQUIRED` | 401 | §12.5（T013） | 会话缺失、过期或已失效 |
+| `AUTH_INVALID_CREDENTIALS` | 401 | §12.5（T013） | 登录凭据不可用 |
+| `AUTH_FORBIDDEN` | 403 | §12.5（T013） | 角色、学生范围、资源或凭证绑定失败（§1 既有） |
+| `RATE_LIMITED` | 429 | §12.5（T013） | 登录失败限速 |
+| `CSRF_FAILED` | 403 | §12.5（T013） | 请求头或同源校验失败 |
+| `REAUTH_REQUIRED` | 403 | §12.5（T013） | 当前密码缺失、空值或错误（§1 既有） |
+| `REAUTH_RATE_LIMITED` | 429 | §12.5（T013） | 本次未允许重验，`detail.retry_after_seconds` 与 `Retry-After` 给出等待时长 |
+| `SETUP_TOKEN_INVALID` | 403 | §12.5（T013） | 初始化令牌缺失、错误或过期 |
+| `SETUP_CLOSED` | 404 | §12.5（T013） | 初始化入口已关闭 |
+| `MAINTENANCE` | 503 | §12.5（T013） | 维护或开放校验未通过（§1 既有） |
+| `STUDENT_PURGING` | 409 | §12.5（T013） | 已授权档案正在清除（§1 既有） |
+| `VALIDATION_FAILED` | 422 | §12.5（T013） | 输入或查询校验失败 |
+| `NOT_FOUND` | 404 | §12.5（T013） | 已有权限的资源视图内无请求条目 |
+| `FEATURE_UNAVAILABLE` | 404 | §12.5（T013） | 当前交付阶段尚未开放 |
+| `STATE_CONFLICT` | 409 | §12.5（T013） | 当前业务状态拒绝该动作 |
+| `CONFLICT_REVISION` | 409 | §12.5（T013） | 资源、内容或授权版本失配（§1 既有） |
+| `IDEMPOTENCY_KEY_REQUIRED` | 400 | §12.5（T013） | 入口要求的请求头缺失 |
+| `IDEMPOTENCY_KEY_REUSED` | 409 | §12.5（T013） | 同键再次使用但内容或目标不同 |
+| `CONSENT_REQUIRED` | 409 | §12.5（T013） | 缺少生效的儿童隐私同意 |
+| `CONSENT_REVOKED` | 409 | §12.5（T013） | 儿童隐私同意已撤回，本次处理受阻 |
+| `CONSENT_VERSION_STALE` | 409 | §12.5（T013） | 获取条款后，现行版本已变更 |
+| `IMAGE_VENDOR_DISABLED` | 409 | §12.5（T013） | 开启授权时目标厂商未启用 |
+| `CURRICULUM_SCOPE_INVALID` | 422 | §12.5（T013） | 学科、教材、单元、知识点或进度范围组合不成立 |
+| `FILE_FORMAT_UNSUPPORTED` | 415 | §12.5（T013） | 文件类型非受支持的 JPEG/PNG |
+| `FILE_TOO_LARGE` | 413 | §12.5（T013） | 文件大小或图像尺寸超过服务器配置 |
+| `FILE_NOT_READY` | 409 | §12.5（T013） | 文件或派生图件尚未安全发布 |
+| `FILE_EXPIRED` | 410 | §12.5（T013） | 已确认归属的凭证过期或撤销，或导出工件已到期 |
+| `IMAGE_DECODE_FAILED` | 422 或作业内 | §12.5（T013） | 图像无法解码 |
+| `IMAGE_GATE_AWAITING_AUTH` | 409 或作业内 | §12.5（T013） | 当前目标无有效授权或未获清单放行 |
+| `IMAGE_GATE_REVOKED` | 409 或作业内 | §12.5（T013） | 已授权快照在等待处理时被撤回 |
+| `UPLOAD_PURPOSE_INVALID` | 422 | §12.5（T013） | 图件用途与当前动作不符 |
+| `RECOGNITION_INCOMPLETE` | 422 | §12.5（T013） | 题目必要字段、纠冲突或配图补录未齐 |
+| `RECOGNITION_STRUCTURE_INVALID` | 422 | §12.5（T013） | 跨来源或区域无效，无法合并、拆题 |
+| `CONFIRMATION_REQUIRED` | 409 | §12.5（T013） | 必须由家长确认，或当前内容仍缺必要确认 |
+| `QUESTION_MODE_UNAVAILABLE` | 422 | §12.5（T013） | 出题模式缺少原题、已确认错因或超出难度档 |
+| `QUESTION_COUNT_INVALID` | 422 | §12.5（T013） | 题量超出入口允许范围 |
+| `QUESTION_EDIT_INVALID` | 422 | §12.5（T013） | 人工改写不符合题目结构 |
+| `QUESTION_VERSION_INVALID` | 409 | §12.5（T013） | 抽检或复验目标版本已改变或失效 |
+| `PRACTICE_NOT_READY` | 409 | §12.5（T013） | 当前尚不能开始作答或读取结果 |
+| `PRACTICE_EXPIRED` | 409 | §12.5（T013） | 已超有效期，按未开始或超时未提交处理 |
+| `PRACTICE_ITEMS_UNAVAILABLE` | 409 或作业内 | §12.5（T013） | 题位来源失效，或组题没有可用题 |
+| `ANSWER_INVALID` | 422 | §12.5（T013） | 小问作答类型、选项或输入无效 |
+| `ANSWER_VIEW_CONFIRMATION_REQUIRED` | 409 | §12.5（T013） | 查看答案前须确认对应小问 |
+| `HINT_UNAVAILABLE` | 409 | §12.5（T013） | 该提示尚未开放或当前题目无可用提示 |
+| `REVIEW_ITEM_UNAVAILABLE` | 409 | §12.5（T013） | 清单项已经失效或当天不可领，`detail.invalid_reason` 见 §9 |
+| `REPORT_NOT_PUBLISHED` | 409 | §12.5（T013） | 当前请求的报告版本尚无可读内容 |
+| `REPORT_PERIOD_INVALID` | 422 | §12.5（T013） | 报告周期、范围或报告类型不匹配 |
+| `PRINT_SOURCE_INVALID` | 409 或作业内 | §12.5（T013） | 题单有题源不具备当前资格，`detail` 逐题给出题号、原因及可确认的错题 |
+| `PRINT_LAYOUT_INVALID` | 422 | §12.5（T013） | 留白或布局参数不可用 |
+| `JOB_RESULT_EXPIRED` | 410 | §12.5（T013） | 已核验归属的阶段回执超过保留期 |
+| `USERNAME_TAKEN` | 409 | §13.6（T014 用户与档案） | 用户名（规范化后）已存在 |
+| `LAST_ADMIN_PROTECTED` | 409 | §13.6（T014 用户与档案） | 操作会使启用的管理员少于 1 个（停用或去掉 `admin` 角色） |
+| `ROLE_COMBINATION_INVALID` | 422 | §13.6（T014 用户与档案） | 账号类型与角色不符（学生账号不得有家长/管理员角色，反之亦然），或对非学生账号签发登录码 |
+| `SELF_PASSWORD_RESET_FORBIDDEN` | 409 | §13.6（T014 用户与档案） | 不允许经管理端重置自己的密码 |
+| `CREDENTIAL_REQUIRED` | 409 或 422 | §13.6（T014 用户与档案） | 账号至少要保留/具备一种凭据（密码或登录码） |
+| `STUDENT_ACCOUNT_EXISTS` | 409 | §13.6（T014 用户与档案） | 该生已有独立登录账号 |
+| `GUARDIAN_SET_INVALID` | 422 | §13.6（T014 用户与档案） | 监护人集合不合法，`detail.reason` 见 §13.4 |
+| `CONSENT_VERSION_EXISTS` | 409 | §13.6（T014 用户与档案） | 同意书 `version_no` 已存在 |
+| `CATALOG_CODE_INVALID` | 422 | §14.8（T014 教材与知识点） | 编号不符合 docs/10 §1 格式或与父级不一致 |
+| `CATALOG_CODE_EXISTS` | 409 | §14.8（T014 教材与知识点） | 编号已存在 |
+| `CATALOG_IN_USE` | 409 | §14.8（T014 教材与知识点） | 目录节点仍被引用，`detail` 给各类阻挡数量 |
+| `CATALOG_ORDER_MISMATCH` | 422 | §14.8（T014 教材与知识点） | 排序列表不是现有全部节点的一个排列 |
+| `IMPORT_FILE_INVALID` | 400 | §14.8（T014 教材与知识点） | 文件类型、编码或结构无法解析（415 用于扩展名不支持） |
+| `IMPORT_VALIDATION_FAILED` | 422 | §14.8（T014 教材与知识点） | 逐行校验失败，`detail` 为 `ImportReport` |
+| `IMPORT_STATUS_NOT_ALLOWED` | 422 | §14.8（T014 教材与知识点） | 导入行 `review_status` 不是 `draft`/`pending`（出现在 `ImportRowIssue.code`，整批失败时随 `IMPORT_VALIDATION_FAILED` 返回） |
+| `IMPORT_PREVIEW_MISMATCH` | 409 | §14.8（T014 教材与知识点） | `commit` 的文件摘要与 `expected_file_sha256` 不符 |
+| `KP_CODE_EXISTS` | 409 | §14.8（T014 教材与知识点） | 知识点编号已存在 |
+| `KP_VERSION_PENDING` | 409 | §14.8（T014 教材与知识点） | 最新版本正在待审，不能再编辑 |
+| `KP_VERSION_NOT_SUBMITTABLE` | 409 | §14.8（T014 教材与知识点） | 该版本不是最新的 `draft` |
+| `KP_CONTENT_INCOMPLETE` | 422 | §14.8（T014 教材与知识点） | 必填内容缺失，`detail.fields` |
+| `KP_RELATION_INVALID` | 422 | §14.8（T014 教材与知识点） | 前置/关联不合法，`detail.reason` 见 §14.5 |
+| `KP_REVIEW_ALREADY_DECIDED` | 409 | §14.8（T014 教材与知识点） | 该审核项已被决定（含家长端 P-P06 先审的情形） |
+| `AI_SCENE_NOT_READY` | 409 | §14.8（T014 教材与知识点） | 对应场景没有可用的当前配置，`detail.scene_code`（§14.6、同用于 §16） |
+| `QUESTION_STATE_INVALID` | 409 | §15.8（T014 题库与抽检） | 当前状态不允许该动作，`detail.allowed_actions` |
+| `QUESTION_VERSION_STALE` | 409 | §15.8（T014 题库与抽检） | `before_version_no` 已不是当前/已发布版本，需重新查看内容 |
+| `QUESTION_CONTENT_INVALID` | 422 | §15.8（T014 题库与抽检） | 题目内容不合法，`detail.errors[]`（字段路径、问题码） |
+| `KP_NOT_PUBLISHED` | 422 | §15.8（T014 题库与抽检） | 引用的知识点没有已发布版本，`detail.codes` |
+| `SUBJECT_NOT_ENABLED` | 422 | §15.8（T014 题库与抽检） | 该学科本阶段未开放（B 阶段前的 `CHN`、`ENG`） |
+| `FIGURE_INVALID` | 422 | §15.8（T014 题库与抽检） | 配图类型、大小或解码失败 |
+| `PROMPT_NOT_PAUSABLE` | 422 | §15.8（T014 题库与抽检） | 该 Prompt 版本不属于 `generate_question` |
+| `PROMPT_NOT_PAUSED` | 409 | §15.8（T014 题库与抽检） | 该版本当前未暂停 |
+| `PROMPT_STILL_PAUSED` | 409 | §15.8（T014 题库与抽检） | 该版本仍在暂停，不能登记重验（先恢复） |
+| `PROVIDER_CODE_EXISTS` | 409 | §16.9（T014 AI 配置） | 厂商 `code` 已存在 |
+| `BASE_URL_INVALID` | 422 | §16.9（T014 AI 配置） | `base_url` 非 https、带用户信息/查询串，或解析到内网/回环地址；`detail.reason` |
+| `PROVIDER_KEY_MISSING` | 409 | §16.9（T014 AI 配置） | 厂商没有 API Key，不能启用或探针 |
+| `ENDPOINT_NOT_CONFIRMED` | 422 | §16.9（T014 AI 配置） | 启用厂商未带 `confirm_endpoint_identity=true` |
+| `MODEL_EXISTS` | 409 | §16.9（T014 AI 配置） | `(厂商, model_code, model_revision)` 已存在 |
+| `PROBE_KIND_UNSUPPORTED` | 422 | §16.9（T014 AI 配置） | 模型未声明该探针所需能力（如对无图片能力的模型做图片探针） |
+| `PROBE_IN_PROGRESS` | 409 | §16.9（T014 AI 配置） | 同一模型已有探针在飞 |
+| `IMAGE_VENDOR_EXISTS` | 409 | §16.9（T014 AI 配置） | 图片厂商 `vendor_code` 已存在 |
+| `IMAGE_VENDOR_PREFIX_INVALID` | 422 | §16.9（T014 AI 配置） | `allowed_endpoint_prefix` 不是 `https://` 前缀或含用户信息/查询串 |
+| `IMAGE_VENDOR_IDENTITY_LOCKED` | 409 | §16.9（T014 AI 配置） | 清单行已有学生授权，接收方身份、地域、用途或主机不可修改，须新建清单记录，`detail.fields` |
+| `IMAGE_VENDOR_NOT_READY` | 409 | §16.9（T014 AI 配置） | 启用图片厂商的前置不满足，`detail.missing[]` |
+| `SCENE_CONFIG_INVALID` | 422 | §16.9（T014 AI 配置） | 场景配置校验失败，`detail.errors[]` 见 §16.5 表 |
+| `BACKUP_NOT_RESTORABLE` | 409 | §17.8（T014 运维） | 所选备份不可还原，`detail.reason` 同 `not_restorable_reason` |
+| `RESTORE_REQUEST_OPEN` | 409 | §17.8（T014 运维） | 已有指向其他备份的未结束还原请求，`detail.restore_id` |
+| `RESTORE_NOT_CANCELLABLE` | 409 | §17.8（T014 运维） | 请求已不是 `approved`（宿主机已开始、已结束，或是还原后恢复出的历史批准），`detail.state` |
+| `EXPORT_IN_PROGRESS` | 409 | §17.8（T014 运维） | 该生已有他人发起的未结束导出，`detail.export_id`、`detail.created_by_username`；须等其结束或由发起人取消 |
+| `EXPORT_NOT_READY` | 409 | §17.8（T014 运维） | 导出尚未就绪，`detail.state` |
+| `EXPORT_EXPIRED` | 410 | §17.8（T014 运维） | 导出包已到期并清理，需重新发起 |
+| `EXPORT_OWNER_MISMATCH` | 403 | §17.8（T014 运维） | 只有发起人能签发下载链接；写审计 `export_link_denied` |
+| `EXPORT_NOT_CANCELLABLE` | 409 | §17.8（T014 运维） | 导出处于 `publishing` 或终态，`detail.state` |
+| `PURGE_CONFIRMATION_MISMATCH` | 422 | §17.8（T014 运维） | 二次确认的昵称与档案不一致（不泄露正确昵称） |
+| `PURGE_NOT_RETRYABLE` | 409 | §17.8（T014 运维） | 删除请求不是 `failed`，或是登记驱动的补删（`origin=registry`），`detail.state` / `detail.origin` |
+| `AUDIT_VERIFY_IN_PROGRESS` | 409 | §18.7（T014 审计与概览） | 已有审计链校验在执行，`detail.retry_after_seconds` |
