@@ -6,6 +6,7 @@
 
 ### 变更
 
+- 2026-12-05 T021 第六阶段收口（分支 task/T021，待审核）：`docs/13` 升为 v0.4 并写完 §11（原型索引、docs/04 的 63 个页面对照、§4 状态覆盖、跨任务事项处理结果）；`docs/08` 补 `stem_preview`/`can_confirm`、展示名、`unit_choices`、结果页 `question`、`GET …/print-jobs`、`is_parent_confirmed` 筛选、`Completion.link`、`ValidationCheck` 重算值，API Key 写入与清除要求重输密码（AI-06 改为 `POST …/api-key/clear`）；原型修了 `²`、单位先选后输、系统键盘回写、吸顶重叠，去掉 P-P04 入库后撤销与学生结果页正确率；`components.css` 收进 `<dialog>`、`.admin-split`、`.admin-cols-3`、`.a4-sheet`、`.segmented--block`；`DECISIONS.md` 追加 ADR-019～023，新增决策 0014，更新索引与 `prototypes/index.html`、`README.md`。
 - 2026-12-05 合并 T018、T019、T020 到 main（T017 此前已合并），第六阶段 T016～T020 全部完成；T021 收口设为 READY，删除已合并的任务分支与工作树。
 - 2026-12-05 规划第六阶段（UI/UX 与核心页面原型）：新增方案 `docs/ai/plans/第六阶段-UI与核心页面原型.md`、决策 0012（文字线框 + 纯 HTML 静态原型）、docs/13 §5～§11 章节骨架、`prototypes/` 索引骨架，拆分 T016～T021（均 TODO，待用户确认）。
 - 2026-12-04 按 Claude 对 T003 的审核意见修订 `docs/04`、`docs/05`、`docs/13` 至 v0.3（分支 task/T003，待复审）：修复全部 2 项 P1（家长单记录 AI 原始输出改走按 `student_id` 鉴权的只读追溯接口，不调用管理端 `P-A12`；`Question` 状态机落定 `prompt_paused` 暂停与恢复闭环）、7 项 P2（`P-P06` 支持轻量修改后通过、明确学生可选确认自传高置信度题并记入 PROGRESS、AI 草拟知识点直入 `pending`、移除范围外 `archived` 并补齐各来源 `parent_confirmed` 与打印资格、限定仅 AI 题自动重生成、补全掌握状态跨档跳变/样本门槛与 `queued → revoked`、补齐 `docs/13` 缺失状态表达）及 3 项 P3（修正乐观锁措辞、消除静态/动态路由前缀冲突、明确拍错题主路径 3 步口径）。

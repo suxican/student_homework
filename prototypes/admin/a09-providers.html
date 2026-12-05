@@ -8,19 +8,6 @@
 <link rel="stylesheet" href="../assets/tokens.css">
 <link rel="stylesheet" href="../assets/components.css">
 <script src="../assets/proto.js" defer></script>
-<style>
-  dialog.modal-mask, dialog.drawer-mask {
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    border: 0;
-  }
-  dialog.drawer-mask { padding: 0; }
-  dialog.modal-mask:not([open]), dialog.drawer-mask:not([open]), dialog::backdrop { display: none; }
-  .modal-mask > .modal { max-height: 100%; overflow: auto; }
-</style>
 </head>
 <body data-page="P-A09" data-page-title="厂商、模型与图片厂商清单" data-doc="docs/13 §10.1" data-device="desktop" data-audience="admin">
 <div class="admin-layout" data-state="default models image-vendors loading empty error offline endpoint-changed key-cleared revision-conflict probe-running probe-passed probe-failed probe-stale probe-interrupted vendor-not-ready vendor-locked reauth-error reauth-limited">
@@ -45,9 +32,9 @@
 <section data-state="default endpoint-changed key-cleared revision-conflict">
 <div class="stack">
   <nav class="tabs" aria-label="页面分区">
-  <a class="tabs__item is-active" aria-current="page" href="?state=default" style="text-decoration: none">厂商</a>
-  <a class="tabs__item" href="?state=models" style="text-decoration: none">模型与连接测试</a>
-  <a class="tabs__item" href="?state=image-vendors" style="text-decoration: none">第三方图片厂商清单</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=default">厂商</a>
+  <a class="tabs__item" href="?state=models">模型与连接测试</a>
+  <a class="tabs__item" href="?state=image-vendors">第三方图片厂商清单</a>
 </nav>
   <section data-state="endpoint-changed" hidden>
 <div class="alert alert--warning">
@@ -89,9 +76,9 @@
 <section data-state="models probe-running probe-passed probe-failed probe-stale probe-interrupted" hidden>
 <div class="stack">
   <nav class="tabs" aria-label="页面分区">
-  <a class="tabs__item" href="?state=default" style="text-decoration: none">厂商</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=models" style="text-decoration: none">模型与连接测试</a>
-  <a class="tabs__item" href="?state=image-vendors" style="text-decoration: none">第三方图片厂商清单</a>
+  <a class="tabs__item" href="?state=default">厂商</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=models">模型与连接测试</a>
+  <a class="tabs__item" href="?state=image-vendors">第三方图片厂商清单</a>
 </nav>
   <div class="row row--between">
     <h2 class="t-subtitle">模型与连接测试</h2>
@@ -155,9 +142,9 @@
 <section data-state="image-vendors vendor-not-ready vendor-locked" hidden>
 <div class="stack">
   <nav class="tabs" aria-label="页面分区">
-  <a class="tabs__item" href="?state=default" style="text-decoration: none">厂商</a>
-  <a class="tabs__item" href="?state=models" style="text-decoration: none">模型与连接测试</a>
-  <a class="tabs__item is-active" aria-current="page" href="?state=image-vendors" style="text-decoration: none">第三方图片厂商清单</a>
+  <a class="tabs__item" href="?state=default">厂商</a>
+  <a class="tabs__item" href="?state=models">模型与连接测试</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=image-vendors">第三方图片厂商清单</a>
 </nav>
   <section data-state="vendor-not-ready" hidden>
 <div class="alert alert--warning">
@@ -232,7 +219,7 @@
       <div class="field is-error">
   <label class="field__label" for="reauth-error-password">当前登录密码</label>
   <input class="input" id="reauth-error-password" type="password" autocomplete="off" placeholder="请输入演示密码" required aria-invalid="true" aria-describedby="reauth-error-password-hint">
-  <span class="field__error" id="reauth-error-password-hint">密码不正确，还可尝试 4 次</span>
+  <span class="field__error" id="reauth-error-password-hint">密码不正确，请重新输入</span>
 </div>
     </div>
     <div class="modal__actions">
