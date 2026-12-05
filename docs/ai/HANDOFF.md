@@ -3,7 +3,7 @@
 > 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-05
-- **更新者**：Claude（Opus 5.5，第七阶段规划）
+- **更新者**：Claude（Sonnet 5.5，T023 审核）
 - **当前分支**：`main`。第七阶段方案用户已确认，T022～T026 为 READY，各有 worktree `D:\codespace\student_homework-<ID>`（分支 `task/<ID>`）。main 未推送。
 
 ## 任务状态
@@ -12,7 +12,7 @@
 |---|---|---|
 | T001～T021 | 第二～六阶段 | DONE |
 | T022 | 开发卡：工程基础、横切与运维（docs/14 §3） | READY |
-| T023 | 开发卡：后端 A（profile、curriculum、ai、recognition、mistakes） | READY |
+| T023 | 开发卡：后端 A（profile、curriculum、ai、recognition、mistakes） | DONE（审核通过，实现与审核记录在 task/T023，待合并） |
 | T024 | 开发卡：后端 B（mathcheck、generation、practice、mastery、review、report、printing） | READY |
 | T025 | 开发卡：前端（web、admin、共享包） | READY |
 | T026 | 设计补漏（docs/04、05、07、08、12 遗留） | READY |
