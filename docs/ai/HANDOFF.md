@@ -4,24 +4,25 @@
 
 - **更新时间**：2026-12-05
 - **更新者**：Claude（Opus 5.5，第七阶段规划）
-- **当前分支**：`main`。第七阶段规划已提交到 main（未推送）。
+- **当前分支**：`main`。第七阶段方案用户已确认，T022～T026 为 READY，各有 worktree `D:\codespace\student_homework-<ID>`（分支 `task/<ID>`）。main 未推送。
 
 ## 任务状态
 
 | ID | 标题 | 状态 |
 |---|---|---|
 | T001～T021 | 第二～六阶段 | DONE |
-| T022 | 开发卡：工程基础、横切与运维（docs/14 §3） | TODO |
-| T023 | 开发卡：后端 A（profile、curriculum、ai、recognition、mistakes） | TODO |
-| T024 | 开发卡：后端 B（mathcheck、generation、practice、mastery、review、report、printing） | TODO |
-| T025 | 开发卡：前端（web、admin、共享包） | TODO |
-| T026 | 设计补漏（docs/04、05、07、08、12 遗留） | TODO |
+| T022 | 开发卡：工程基础、横切与运维（docs/14 §3） | READY |
+| T023 | 开发卡：后端 A（profile、curriculum、ai、recognition、mistakes） | READY |
+| T024 | 开发卡：后端 B（mathcheck、generation、practice、mastery、review、report、printing） | READY |
+| T025 | 开发卡：前端（web、admin、共享包） | READY |
+| T026 | 设计补漏（docs/04、05、07、08、12 遗留） | READY |
 | T027 | 第七阶段收口（D9/D10 卡、依赖图、里程碑、第一批任务） | TODO，依赖 T022～T026 |
 
 ## 下一步
 
-1. **等用户确认**方案 `docs/ai/plans/第七阶段-MVP开发任务拆分.md`。确认后把 T022～T026 设为 READY（按 plan 剧本：在各自任务 worktree 里改状态并提交到 `task/<ID>`），五个并行。
-2. T022～T026 合并后做 T027，交用户验收第七阶段；然后规划者按 docs/14 §11 建第一批第八阶段 T 任务。
+1. 把 T022～T026 分给各工具并行执行，提示词：「读 AGENTS.md，按执行剧本做任务 <ID>（目录 D:\codespace\student_homework-<ID>，分支 task/<ID>）」。建议：T022、T024 → Claude；T023、T026 → Codex；T025 → Codex 或 Antigravity。审核者与执行者错开（见各任务详情）。
+2. T022～T026 审核通过并合并后做 T027，交用户验收第七阶段；然后规划者按 docs/14 §11 建第一批第八阶段 T 任务。
+3. 误建的空分支 `task/T028`（`ai-kit task new --help` 被当成建任务，worktree 已移除）待用户授权后删除；下一个自动编号会跳过 T028，手动指定编号即可。
 
 ## 本次已定（用户 2026-12-05）
 
