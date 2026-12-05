@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-S01 学习工作台</title>
+<meta name="proto-states" content="default=正常;loading=加载中;empty=今日已完成;error=请求失败;offline=离线;forbidden=无权限;upload-states=最近上传全状态;practice-states=练习准备与异常态">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-S01" data-page-title="学习工作台" data-doc="docs/13 §7.1" data-device="phone" data-audience="student">
+<div class="app">
+  <header class="navbar">
+    <h1 class="navbar__title navbar__title--left">你好，小明</h1>
+    <span class="tag tag--primary" aria-label="连续学习 5 天">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-star"></use></svg>
+      连续 5 天
+    </span>
+  </header>
+
+  <main class="page page--with-tabbar">
+    <!-- 正常态 -->
+    <section data-state="default" class="stack stack--lg">
+      <p class="t-caption">五年级上册 · 数学（人教版）</p>
+
+      <article class="card card--highlight">
+        <div class="card__header">
+          <h2 class="card__title">今日复习</h2>
+          <span class="tag tag--primary">已完成 1 / 3</span>
+        </div>
+        <div class="card__body stack stack--sm">
+          <p class="t-caption">到期错题 2 题 · 薄弱巩固 1 项，还差 2 项就完成啦</p>
+          <div class="progress progress--on-surface" role="progressbar" aria-valuenow="33" aria-valuemin="0" aria-valuemax="100" aria-label="今日复习进度">
+            <span class="progress__bar" style="width: 33%"></span>
+          </div>
+        </div>
+        <div class="card__footer">
+          <a class="btn btn--primary btn--block" href="s11-answer.html">继续复习</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card__header">
+          <h2 class="card__title">每日巩固练习</h2>
+          <span class="tag tag--info">今日 5 题</span>
+        </div>
+        <div class="card__body">
+          <p class="t-caption">已为你准备好今天的小练习，约 8 分钟，慢慢做就好</p>
+        </div>
+        <div class="card__footer">
+          <a class="btn btn--secondary btn--block" href="s11-answer.html">开始练习</a>
+        </div>
+      </article>
+
+      <section class="section">
+        <div class="section__title">
+          <h2>待完成练习</h2>
+          <span class="t-hint">2 份</span>
+        </div>
+        <ul class="list">
+          <li>
+            <a class="list-item" href="s11-answer.html">
+              <svg class="icon list-item__icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
+              <div class="list-item__main">
+                <div class="list-item__title">家长布置 · 小数除法专项</div>
+                <div class="list-item__desc">已答 2 / 6 题 · 进度已保存</div>
+              </div>
+              <span class="tag tag--primary">继续作答</span>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+          <li>
+            <a class="list-item" href="s11-answer.html">
+              <svg class="icon list-item__icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+              <div class="list-item__main">
+                <div class="list-item__title">举一反三 · 分段计费问题</div>
+                <div class="list-item__desc">共 2 题 · 准备好了</div>
+              </div>
+              <span class="tag tag--outline">待开始</span>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <section class="section">
+        <div class="section__title">
+          <h2>最近上传</h2>
+          <a class="btn btn--text" href="s04-capture.html">再去拍一题</a>
+        </div>
+        <div class="stack">
+          <div class="job-banner" role="status">
+            <span class="spinner" aria-hidden="true"></span>
+            <div class="job-banner__main">
+              <div class="job-banner__title">正在识别（第 1 / 2 张）</div>
+              <p class="t-caption">识别在后台进行，可以先去做练习哦</p>
+              <div class="progress">
+                <span class="progress__bar progress__bar--indeterminate"></span>
+              </div>
+            </div>
+          </div>
+
+          <article class="card card--warning">
+            <div class="card__header">
+              <h3 class="card__title">五上单元测试 · 第 3 题</h3>
+              <span class="tag tag--pending">等家长确认</span>
+            </div>
+            <div class="card__body">
+              <p class="t-caption">一块平行四边形菜地，底 6.4 m，高 2.5 m……</p>
+            </div>
+            <div class="card__footer">
+              <button type="button" class="btn btn--secondary" data-open="s01-preview-drawer">预览 / 补充错因</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </section>
+
+    <!-- 加载中 -->
+    <section data-state="loading" class="stack stack--lg" aria-label="页面加载中">
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+        <span class="skeleton skeleton--block"></span>
+      </div>
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text skeleton--w60"></span>
+      </div>
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+      </div>
+    </section>
+
+    <!-- 空状态（今日已完成） -->
+    <section data-state="empty">
+      <div class="empty">
+        <div class="empty__icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-check"></use></svg>
+        </div>
+        <h2 class="empty__title">今天的学习任务都完成啦</h2>
+        <p class="empty__desc">真棒！可以把作业里的错题拍下来，或者自己选几道题练一练。</p>
+        <div class="empty__action">
+          <a class="btn btn--primary" href="s04-capture.html">拍一道错题</a>
+          <button type="button" class="btn btn--secondary" data-toast="进入自选练习（P-S08）">自选练习</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 请求失败 -->
+    <section data-state="error">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-alert"></use></svg>
+        </div>
+        <h2 class="error-block__title">页面暂时没加载出来</h2>
+        <p class="error-block__desc">网络有点慢，别着急，点下面重试一下就好。</p>
+        <p class="error-block__code">请求编号：REQ-20261205-017A</p>
+        <div class="error-block__action">
+          <button type="button" class="btn btn--primary" data-toast="正在重新加载学习工作台">重新加载</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 离线态 -->
+    <section data-state="offline" class="stack">
+      <div class="offline-bar" style="position: static" role="status">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>网络已断开，暂不能开始新练习</span>
+        <button type="button" class="btn btn--text" data-toast="正在检查网络连接">重试</button>
+      </div>
+      <article class="card">
+        <div class="card__header">
+          <h2 class="card__title">今日复习（已缓存）</h2>
+          <span class="tag tag--fact">离线</span>
+        </div>
+        <div class="card__body">
+          <p class="t-caption">已完成 1 / 3 项，联网后就能继续复习啦。</p>
+        </div>
+        <div class="card__footer">
+          <button type="button" class="btn btn--primary btn--block" disabled>继续复习（需联网）</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 无权限 -->
+    <section data-state="forbidden">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true">
+          <svg class="icon"><use href="#i-lock"></use></svg>
+        </div>
+        <h2 class="error-block__title">当前账号不能查看这个页面</h2>
+        <p class="error-block__desc">请用学生账号重新登录后再试试。</p>
+        <div class="error-block__action">
+          <button type="button" class="btn btn--primary" data-toast="返回登录页（P-C01）">返回登录</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 最近上传全状态（覆盖 docs/13 §4） -->
+    <section data-state="upload-states" class="stack">
+      <div class="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">演示 docs/13 §4 识别任务与识别结果在学生端的全部状态表达。</div>
+      </div>
+
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">识别中（queued ～ cross_checking）</div>
+          <p class="t-caption">第 2 张试卷正在识别，可以先离开去做练习</p>
+          <div class="progress"><span class="progress__bar" style="width: 60%"></span></div>
+        </div>
+      </div>
+
+      <article class="card card--warning">
+        <div class="card__header">
+          <h3 class="card__title">第 1 页 · 数学作业</h3>
+          <span class="tag tag--pending">等家长处理</span>
+        </div>
+        <p class="t-caption">识别需要家长先确认图片识别设置，已提醒家长处理啦（awaiting_auth）。</p>
+      </article>
+
+      <article class="card card--warning">
+        <div class="card__header">
+          <h3 class="card__title">第 2 页 · 单元测验</h3>
+          <span class="tag tag--pending">请遮挡后重拍</span>
+        </div>
+        <p class="t-caption">图中好像拍到了姓名或班级信息，为保护隐私已拦下未发送（blocked_pii）。</p>
+        <div class="card__footer">
+          <a class="btn btn--primary" href="s04-capture.html?state=pii-remask">重新涂黑遮挡</a>
+        </div>
+      </article>
+
+      <article class="card card--flat">
+        <div class="card__header">
+          <h3 class="card__title">昨天的练习册</h3>
+          <span class="tag tag--fact">已取消</span>
+        </div>
+        <p class="t-caption">家长关闭了图片识别授权，这张识别任务已取消（revoked）。</p>
+      </article>
+
+      <article class="card card--warning">
+        <div class="card__header">
+          <h3 class="card__title">草稿纸错题</h3>
+          <span class="tag tag--pending">需要手动补充</span>
+        </div>
+        <p class="t-caption">只识别出部分文字，可以改成手工录题或让家长补充（local_only / failed）。</p>
+        <div class="card__footer">
+          <button type="button" class="btn btn--secondary" data-toast="已重新加入识别队列">重试</button>
+          <a class="btn btn--primary" href="s04-capture.html?state=manual">手工录题</a>
+        </div>
+      </article>
+
+      <article class="card card--warning">
+        <div class="card__header">
+          <h3 class="card__title">随堂小测 · 第 5 题</h3>
+          <span class="tag tag--pending">题目不清晰</span>
+        </div>
+        <p class="t-caption">图片有点模糊或缺少条件，请重拍一张清晰一点的，或者手动录入（unrecognizable）。</p>
+        <div class="card__footer">
+          <a class="btn btn--secondary" href="s04-capture.html">重拍</a>
+          <a class="btn btn--primary" href="s04-capture.html?state=manual">手动录入</a>
+        </div>
+      </article>
+
+      <article class="card card--highlight">
+        <div class="card__header">
+          <h3 class="card__title">应用题 · 买文具（高置信度达标）</h3>
+          <span class="tag tag--primary">可确认入库</span>
+        </div>
+        <p class="t-caption">家长已开启“允许确认自己拍的高置信度题”，确认后先加入复习，打印前再由家长核对（ready_to_confirm）。</p>
+        <div class="card__footer">
+          <button type="button" class="btn btn--secondary" data-open="s01-preview-drawer">补充错因</button>
+          <button type="button" class="btn btn--primary" data-toast="已加入错题本，复习时就能看到啦">确认入库</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 练习准备与异常态（覆盖 docs/13 §4） -->
+    <section data-state="practice-states" class="stack">
+      <div class="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">演示 docs/13 §4 练习任务在学生端的全部状态表达。</div>
+      </div>
+
+      <article class="card">
+        <div class="card__header">
+          <h3 class="card__title">举一反三 · 小数乘法</h3>
+          <span class="tag tag--info">部分题目准备中</span>
+        </div>
+        <p class="t-caption">已就绪 2 / 4 题，其余正在后台准备，可以先开始做（partially_ready）。</p>
+        <div class="card__footer">
+          <a class="btn btn--primary" href="s11-answer.html?state=partially-ready">先做已准备好的</a>
+        </div>
+      </article>
+
+      <article class="card card--warning">
+        <div class="card__header">
+          <h3 class="card__title">阅读理解专项（B 阶段示例）</h3>
+          <span class="tag tag--pending">等家长确认</span>
+        </div>
+        <p class="t-caption">你已经交卷啦，有 1 小问需要家长帮忙核对一下（awaiting_manual）。</p>
+        <div class="card__footer">
+          <a class="btn btn--secondary" href="s12-result.html?state=awaiting-manual">查看已提交内容</a>
+        </div>
+      </article>
+
+      <article class="card card--flat">
+        <div class="card__header">
+          <h3 class="card__title">昨日每日巩固练习</h3>
+          <span class="tag tag--fact">已过期</span>
+        </div>
+        <p class="t-caption">已经过了作答时间，去做今天的新练习吧（expired）。</p>
+      </article>
+
+      <article class="card card--flat">
+        <div class="card__header">
+          <h3 class="card__title">周三专项练习</h3>
+          <span class="tag tag--fact">已超时结束</span>
+        </div>
+        <p class="t-caption">已答的 3 小问都已经保存好啦，可以查看解析（abandoned）。</p>
+        <div class="card__footer">
+          <a class="btn btn--secondary" href="s12-result.html?state=abandoned">查看结果</a>
+        </div>
+      </article>
+
+      <article class="card card--flat">
+        <div class="card__header">
+          <h3 class="card__title">自选练习 · 组合图形</h3>
+          <span class="tag tag--fact">暂无可用题</span>
+        </div>
+        <p class="t-caption">暂时没有合适的题目，已通知家长补充，稍后再试哦（cancelled）。</p>
+      </article>
+    </section>
+  </main>
+
+  <!-- 预览 / 补充错因抽屉（学生投影，不显示标准答案与解析） -->
+  <div id="s01-preview-drawer" hidden>
+    <div class="drawer-mask" data-close="s01-preview-drawer"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="s01-preview-title">
+      <div class="drawer__header">
+        <h2 id="s01-preview-title" class="drawer__title">预览与补充错因</h2>
+        <button type="button" class="btn btn--icon btn--text" data-close="s01-preview-drawer" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="drawer__body stack">
+        <div class="alert alert--warning">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div class="alert__body">这道题正在等家长确认，你可以先选一下自己觉得为什么做错，答案会在确认后按需要查看。</div>
+        </div>
+        <div class="card card--flat stack stack--sm">
+          <p class="t-caption">识别出的题干</p>
+          <p class="question-stem">一块平行四边形菜地，底是 6.4 米，高是 2.5 米，这块菜地的面积是多少平方米？</p>
+          <p class="t-caption">我的答案：16 平方米</p>
+        </div>
+        <div class="stack stack--sm">
+          <p class="t-subtitle">我觉得错在哪里（可多选）</p>
+          <label class="check"><input type="checkbox" checked> <span>原因暂不明确</span></label>
+          <label class="check"><input type="checkbox"> <span>公式记混了</span></label>
+          <label class="check"><input type="checkbox"> <span>小数点位置算错了</span></label>
+          <label class="check"><input type="checkbox"> <span>没看清题目条件</span></label>
+        </div>
+        <button type="button" class="btn btn--primary btn--block" data-close="s01-preview-drawer" data-toast="错因想法已保存，家长确认时会看到">保存我的想法</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <nav class="tabbar" aria-label="学生端主导航">
+    <a class="tabbar__item is-active" href="s01-home.html" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+      <span>首页</span>
+    </a>
+    <a class="tabbar__item" href="s03-mistake-detail.html" data-toast="原型暂链至错题详情 P-S03（列表 P-S02 见布局表）">
+      <svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg>
+      <span>错题</span>
+    </a>
+    <a class="tabbar__fab" href="s04-capture.html" aria-label="拍错题">
+      <span class="tabbar__fab-circle">
+        <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+      </span>
+      <span>拍错题</span>
+    </a>
+    <a class="tabbar__item" href="s11-answer.html" data-toast="原型暂链至答题页 P-S11（学习入口 P-S05 见布局表）">
+      <svg class="icon" aria-hidden="true"><use href="#i-pencil"></use></svg>
+      <span>学习</span>
+    </a>
+    <button type="button" class="tabbar__item" data-toast="我的页面（P-S09）见 docs/13 §7.6 布局表">
+      <svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg>
+      <span>我的</span>
+    </button>
+  </nav>
+</div>
+</body>
+</html>

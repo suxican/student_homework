@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-S11 答题页</title>
+<meta name="proto-states" content="default=应用题多小问;choice-fill=选择与行内填空;hint-confirm=三级提示确认;partially-ready=部分题目准备中;submitting=交卷判分中;expired-cancelled=已过期或暂无题;slot-invalidated=单题已失效;loading=加载中;empty=空;error=提交失败;offline=离线续答;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-S11" data-page-title="答题页" data-doc="docs/13 §7.4" data-device="phone" data-audience="student">
+<div class="app">
+  <header class="navbar">
+    <a class="navbar__back" href="s01-home.html" aria-label="返回并保存进度" data-toast="进度已自动保存，随时可以回来继续">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">第 3 / 8 题</h1>
+    <button type="button" class="navbar__action" id="s11-timer-btn" aria-label="显示或隐藏用时">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-clock"></use></svg>
+      <span id="s11-timer-text">04:12</span>
+    </button>
+  </header>
+
+  <div class="progress progress--on-surface" role="progressbar" aria-valuenow="38" aria-valuemin="0" aria-valuemax="100" aria-label="答题进度">
+    <span class="progress__bar" style="width: 38%"></span>
+  </div>
+
+  <main class="page page--with-actionbar">
+    <!-- 默认态：应用题多小问 + 分数键盘 + 过程拍照 -->
+    <section data-state="default" class="stack">
+      <div class="row">
+        <span class="tag tag--primary">应用题</span>
+        <span class="tag tag--outline">2 个小问</span>
+        <span class="t-hint">已自动保存</span>
+      </div>
+
+      <article class="card stack">
+        <p class="question-stem">妈妈买了 <span class="math">2.5</span> 千克苹果，每千克 <span class="math">6.4</span> 元，付给收银员 <span class="math">20</span> 元。</p>
+
+        <hr class="divider">
+
+        <div class="stack stack--sm">
+          <p class="t-subtitle">（1）买苹果一共花了多少元？</p>
+          <div class="answer-input" id="s11-q1" data-answer data-strip="units" data-units="元,角,分" data-placeholder="点此打开数字键盘作答" aria-label="第 1 小问答案"></div>
+          <p class="answer-preview" data-answer-preview="s11-q1">提交值：（空）</p>
+        </div>
+
+        <hr class="divider">
+
+        <div class="stack stack--sm">
+          <p class="t-subtitle">（2）应找回多少元？</p>
+          <div class="answer-input" id="s11-q2" data-answer data-strip="units" data-units="元,角,分" data-placeholder="点此作答" aria-label="第 2 小问答案"></div>
+          <p class="answer-preview" data-answer-preview="s11-q2">提交值：（空）</p>
+        </div>
+      </article>
+
+      <!-- 拍作答过程（A 阶段仅保存） -->
+      <article class="card card--flat stack stack--sm">
+        <div class="row row--between">
+          <span class="t-subtitle">作答过程照片（选填）</span>
+          <button type="button" class="btn btn--secondary" data-toast="已保存作答过程照片，家长可在结果页查看">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-camera"></use></svg>
+            拍作答过程
+          </button>
+        </div>
+        <p class="t-hint">注：A 阶段仅保存草稿和竖式照片供家长查看，不调用 AI 诊断。</p>
+      </article>
+
+      <div class="actionbar actionbar--static">
+        <button type="button" class="btn btn--secondary" onclick="Proto.applyState('hint-confirm')">提示 (0/3)</button>
+        <button type="button" class="btn btn--neutral" onclick="Proto.applyState('choice-fill')">切换题型</button>
+        <a class="btn btn--primary" href="s12-result.html">提交练习</a>
+      </div>
+    </section>
+
+    <!-- 选择与行内填空（演示分数输入） -->
+    <section data-state="choice-fill" class="stack">
+      <div class="row">
+        <span class="tag tag--primary">选择题与填空</span>
+        <span class="t-hint">点空白下划线呼出分数键盘</span>
+      </div>
+
+      <article class="card stack">
+        <p class="t-subtitle">第 1 题（单选）</p>
+        <p class="question-stem">下面算式中，结果与 <span class="math">4.8 ÷ 0.12</span> 相等的是哪一个？</p>
+        <div class="choices" data-choice="single" role="radiogroup" aria-label="单选答案">
+          <button type="button" class="choice"><span class="choice__key">A</span><span>48 ÷ 12</span></button>
+          <button type="button" class="choice is-selected"><span class="choice__key">B</span><span>480 ÷ 12</span></button>
+          <button type="button" class="choice"><span class="choice__key">C</span><span>4.8 ÷ 12</span></button>
+        </div>
+      </article>
+
+      <article class="card stack">
+        <p class="t-subtitle">第 2 题（填空 · 支持分数）</p>
+        <p class="question-stem">
+          把 3 米长的彩带平均分成 4 段，每段长
+          <span class="answer-input answer-input--inline" id="s11-q3" data-answer data-placeholder="填分数" aria-label="填空答案"></span>
+          米。
+        </p>
+        <p class="answer-preview" data-answer-preview="s11-q3">提交值：（空）</p>
+        <p class="t-hint">题面后面已经印好了“米”，键盘不再重复显示单位条。</p>
+      </article>
+
+      <div class="actionbar actionbar--static">
+        <button type="button" class="btn btn--secondary" onclick="Proto.applyState('default')">返回应用题</button>
+        <a class="btn btn--primary" href="s12-result.html">提交练习</a>
+      </div>
+    </section>
+
+    <!-- 三级提示与第 3 级二次确认 -->
+    <section data-state="hint-confirm" class="stack">
+      <article class="card stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">分步提示（第 1 小问）</h2>
+          <span class="tag tag--info">已用 2 / 3 级</span>
+        </div>
+        <div class="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div class="alert__body">
+            <div class="alert__title">第 1 级 · 思路提示</div>
+            <p>先想一想：“总价 = 单价 × 数量”，这里哪个数是单价，哪个数是数量？</p>
+          </div>
+        </div>
+        <div class="alert alert--warning">
+          <svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+          <div class="alert__body">
+            <div class="alert__title">第 2 级 · 关键步骤</div>
+            <p>列式计算 6.4 × 2.5，可以把 6.4 拆成 1.6 × 4，先算 4 × 2.5 = 10。</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- 第 3 级“看答案”二次确认弹窗（静态内联演示） -->
+      <div class="modal-mask modal-mask--inline">
+        <div class="modal" role="dialog" aria-labelledby="s11-hint3-title">
+          <h2 id="s11-hint3-title" class="modal__title">要直接看答案吗？</h2>
+          <div class="modal__body">
+            <p>看答案后，本小问不算独立完成哦。要不要先顺着第 2 级提示自己算一次？</p>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--secondary" onclick="Proto.applyState('default')">再想想</button>
+            <button type="button" class="btn btn--primary" onclick="Proto.applyState('default'); Proto.toast('已展开第 3 级参考答案，本小问记为看答案完成');">确认看答案</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 部分题目准备中 -->
+    <section data-state="partially-ready" class="stack">
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">还有 2 题正在后台准备中</div>
+          <p class="t-caption">可以先做已经准备好的 2 道题，也可以先离开稍后回来。</p>
+          <div class="progress"><span class="progress__bar" style="width: 50%"></span></div>
+        </div>
+      </div>
+      <article class="card stack stack--sm">
+        <p class="t-subtitle">第 1 题（已就绪）</p>
+        <p class="question-stem">计算：<span class="math">1.25 × 8.8</span> = ？</p>
+        <button type="button" class="btn btn--primary btn--block" onclick="Proto.applyState('default')">继续作答</button>
+      </article>
+    </section>
+
+    <!-- 提交判分中 -->
+    <section data-state="submitting" class="stack">
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">正在批改你的答案…</div>
+          <p class="t-caption">答案已提交成功，马上就能看到解析啦，也可以先回首页。</p>
+          <div class="progress"><span class="progress__bar progress__bar--indeterminate"></span></div>
+        </div>
+      </div>
+      <a class="btn btn--secondary btn--block" href="s12-result.html">查看批改结果（演示跳转）</a>
+    </section>
+
+    <!-- 已过期 / 暂无可用题 -->
+    <section data-state="expired-cancelled" class="stack">
+      <article class="card card--flat stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">今日巩固练习</h2>
+          <span class="tag tag--fact">已过期</span>
+        </div>
+        <p class="t-caption">这份练习已经过了时间，去看看今天的新练习吧。</p>
+      </article>
+      <article class="card card--flat stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">自选练习</h2>
+          <span class="tag tag--fact">暂无可用题</span>
+        </div>
+        <p class="t-caption">暂时没有合适的题目，已通知家长补充，稍后再试哦。</p>
+      </article>
+      <a class="btn btn--primary btn--block" href="s01-home.html">返回学习工作台</a>
+    </section>
+
+    <!-- 单题已失效 -->
+    <section data-state="slot-invalidated" class="stack">
+      <article class="card card--flat stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">第 4 题</h2>
+          <span class="tag tag--fact">题目已失效</span>
+        </div>
+        <p class="t-caption">这道题已经被下架或更新了，不用做它，点下一题继续就好。</p>
+        <button type="button" class="btn btn--primary btn--block" onclick="Proto.applyState('default')">跳到下一题</button>
+      </article>
+    </section>
+
+    <!-- 加载中 -->
+    <section data-state="loading" class="stack">
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+        <span class="skeleton skeleton--block"></span>
+      </div>
+    </section>
+
+    <!-- 空状态 -->
+    <section data-state="empty">
+      <div class="empty">
+        <div class="empty__icon" aria-hidden="true"><svg class="icon"><use href="#i-pencil"></use></svg></div>
+        <h2 class="empty__title">这份练习暂时没有题目</h2>
+        <p class="empty__desc">返回首页看看其他练习，或者自己选一个知识点来练吧。</p>
+        <div class="empty__action">
+          <a class="btn btn--primary" href="s01-home.html">返回首页</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 提交失败 -->
+    <section data-state="error">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></div>
+        <h2 class="error-block__title">提交没成功</h2>
+        <p class="error-block__desc">别担心，你已经填写的答案都保存在本机，不会丢失。</p>
+        <p class="error-block__code">请求编号：REQ-20261205-017D</p>
+        <div class="error-block__action">
+          <button type="button" class="btn btn--primary" onclick="Proto.applyState('submitting')">重新提交</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 离线续答 -->
+    <section data-state="offline" class="stack">
+      <div class="offline-bar" style="position: static" role="status">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>网络已断开，答案已保存在本机</span>
+        <button type="button" class="btn btn--text" data-toast="正在检查网络">重试</button>
+      </div>
+      <article class="card stack stack--sm">
+        <p class="t-caption">断网时也可以继续填写草稿，联网后会自动同步并允许交卷。</p>
+        <button type="button" class="btn btn--primary btn--block" disabled>提交练习（需联网）</button>
+      </article>
+    </section>
+
+    <!-- 无权限 -->
+    <section data-state="forbidden">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></div>
+        <h2 class="error-block__title">暂时不能进入这份练习</h2>
+        <p class="error-block__desc">这份练习不属于当前学生账号，请返回首页。</p>
+        <div class="error-block__action">
+          <a class="btn btn--primary" href="s01-home.html">返回首页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- T016 共用数字/分数键盘（点任意 [data-answer] 自动弹出） -->
+  <div class="numpad numpad--docked" data-numpad data-shared data-autohide hidden aria-label="数学数字键盘"></div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var btn = document.getElementById("s11-timer-btn");
+  var txt = document.getElementById("s11-timer-text");
+  if (btn && txt) {
+    var shown = true;
+    btn.addEventListener("click", function () {
+      shown = !shown;
+      txt.textContent = shown ? "04:12" : "已隐藏";
+    });
+  }
+});
+</script>
+</body>
+</html>
