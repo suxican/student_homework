@@ -4,7 +4,7 @@
 
 - **更新时间**：2026-12-04
 - **更新者**：Claude（Sonnet 5.5，按用户指示完成 docs/07 收口并把 T013、T014 设为 READY）
-- **当前分支**：`main`（未推送远程）。worktree `D:\codespace\student_homework-T009/T010/T011/T012` 与分支 `task/T009～T012` 已全部合并但仍保留，删除需用户授权。
+- **当前分支**：`main`（未推送远程）。`task/T009～T012` 的分支与 worktree 已按用户授权删除（均已合并）。进行中：`task/T013`（worktree `D:\codespace\student_homework-T013`，用户未信任该目录，会话尚未启动）、`task/T014`（worktree `D:\codespace\student_homework-T014`，已有执行会话）。
 
 ## 任务状态
 
@@ -32,7 +32,6 @@ docs/07 已是 v0.1：101 张表（学生数据表 60、不级联控制表 3、�
 - Embedding 选型（影响 `vector(D_EMB)` 维度；已写明换模型迁移方式，不阻塞）。
 - 学生是否可以确认自己上传的错题（T003 遗留；T010/T013 按默认口径设计成开关）。
 - docs/06 §8 四项许可证问题（不阻塞本阶段）。
-- 是否授权清理已合并的 `task/T009～T012` 分支与 worktree。
 
 ## 验证
 
