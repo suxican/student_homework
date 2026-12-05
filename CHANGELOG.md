@@ -71,3 +71,4 @@
 - 2026-12-04 T012 完成 docs/07 §10～§15 的横切、AI、题库出题、报告、打印与运维表结构，补齐学生级联、题目最终版校验、工件两阶段发布与删除还原控制（决策 0009）。
 - 2026-12-04 T012 审核通过（DONE）：无 P0/P1，记录 2 项 P2、6 项 P3；用户已授权合并，合并时需处理 T010 的 `ai_call_id` 指向与 `answer_records` 唯一键等事项（见任务记录）。
 - 2026-12-04 docs/07 合并后收口：补 §1 外键约定与系统教材草拟的 AI 追溯例外、§2 表归属总表（101 张）、§16 学生/控制/系统表清单与测试清单、§17 迁移策略；T010 `ai_call_id` 改指 `ai_system_calls`，T011 `answer_records`、`practice_slots` 补 `UNIQUE (id, student_id)`；错题证据只走 `MistakeConfirmed / MistakeCorrected / MistakeEvidenceWithdrawn`，`MistakeActivated / ErrorRecorded / StateChanged` 降为 `review` 通知；补 T012 审核 P2-1/P2-2；DECISIONS.md 追加 ADR-015～018；T013、T014 设为 READY。
+- 2026-12-04 T014 完成 docs/08 §13～§18 管理端 API（分支 task/T014，待审核）：覆盖 P-A01～A18 共 115 个端点，重输密码协议、管理读视图边界、API Key 只写不读、还原请求与整档导出/删除、审计只读；新增决定 0011。
