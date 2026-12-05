@@ -60,3 +60,4 @@
 - 2026-12-04 T009 修订 docs/06 至 v0.5，补齐独立登记校验、删除续跑授权、错题证据事件与复习卡片栅栏；同步 docs/05 的同档难度和删除还原流程，并统一 docs/09 的图片持锁交接。
 - 2026-12-04 T010 完成 `docs/07-数据库设计.md` §3～§6（`profile`、`curriculum`、`recognition`、`mistakes` 共 32 张表与 4 张 ER 图，分支 task/T010，待审核）：落实儿童档案最小化、逐次图片外发锁与流水、跨册前置知识点、入库前后两阶段分表、重复错题事件三层建模与实时派生最近练习时间，答复 T007 P2-2；新决定见 `docs/ai/decisions/0007`。
 - 2026-12-04 T010 经 Claude 第一轮审核：CHANGES_REQUESTED（3 项 P1：错题内容版本与并发版本混用、错误事件粒度、`image_dispatches` 无法表示传输失败；另 9 项 P2），意见在 `docs/ai/tasks/T010.md`，待返工。
+- 2026-12-04 T010 按第一轮审核意见完成修订并提交第二轮复审：拆分 `mistakes.content_revision` 与 `revision` 解耦打印确认与状态联动，引入 `occurrence_no` 与 `occurrence_count` 修正多小问重复出错计数，扩展 `image_dispatches.handoff_state` 区分零字节预检拦截与持锁传输故障，统一学生表间复合外键与可延迟级联约束并逐项关闭全部 3 项 P1、9 项 P2 与 6 项 P3。
