@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>P-P04 单题确认</title>
+  <meta name="proto-states" content="default=可确认;loading=加载中;empty=批次为空;error=请求失败;offline=离线;forbidden=无权限;pending-review=低置信度待核对;red-pen-conflict=红笔冲突;figure-pending=配图待补录;unrecognizable=无法识别;discarded=已丢弃;confirmed=已确认入库;auto-confirmed=已入库待家长确认;conflict-revision=修订冲突;batch-complete=本批全部入库;batch-processed=本批已处理;trace-expired=AI 原文过期;trace-no-response=AI 未响应;trace-missing=AI 原文暂不可用;maintenance=系统维护">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P04" data-page-title="单题确认" data-doc="docs/13 §8.3" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar" style="position: static">
+  <a class="navbar__back" href="p03-recognition-queue.html" aria-label="返回识别确认队列"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></a>
+  <h1 class="navbar__title">单题确认</h1>
+  <button type="button" class="navbar__action" data-open="p04-trace" data-state="default pending-review red-pen-conflict figure-pending conflict-revision trace-expired trace-no-response trace-missing" aria-label="查看 AI 原始输出" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></button>
+</header>
+  <main class="page page--with-actionbar stack stack--lg">
+    <section class="card stack" data-state="loading" aria-busy="true" hidden>
+  <span class="sr-only">正在读取原图与识别字段</span>
+  <span class="skeleton skeleton--block"></span><span class="skeleton skeleton--title skeleton--w60"></span>
+  <span class="skeleton skeleton--text"></span>
+  <span class="skeleton skeleton--text skeleton--w80"></span>
+</section>
+    <section class="card empty" data-state="empty" hidden>
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg></span>
+  <h2 class="empty__title">这个批次没有待确认题目</h2>
+  <p class="empty__desc">可返回识别队列查看其他批次。</p>
+  <div class="empty__action"><a class="btn btn--secondary" href="p03-recognition-queue.html">回识别队列</a></div>
+</section>
+    <section class="card error-block" data-state="error" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+  <h2 class="error-block__title">题目加载失败</h2>
+  <p class="error-block__desc">已填写的内容会保留，可在重新连接后重试。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p04-recognition-confirm.html">重试</a></div>
+  <p class="error-block__code">请求编号 DEMO-ITEM</p>
+</section>
+    <section class="card error-block" data-state="forbidden" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+  <h2 class="error-block__title">无法查看这道题</h2>
+  <p class="error-block__desc">请检查当前监护账号和学生档案。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p03-recognition-queue.html">回识别队列</a></div>
+</section>
+    <section class="card error-block" data-state="maintenance" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></span>
+  <h2 class="error-block__title">系统维护中</h2>
+  <p class="error-block__desc">恢复开放后可以继续处理。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p04-recognition-confirm.html">刷新</a></div>
+</section>
+    <div class="offline-bar" style="position: static; border-radius: var(--r-md)" data-state="offline" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>已离线，可继续编辑草稿。</span></div>
+    <section class="card stack" data-state="conflict-revision" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><div class="alert__body"><h2 class="alert__title">题目已被更新</h2><p>重新读取结果后再核对，当前草稿可供对照。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="?state=confirmed">读取最新结果</a></div>
+</section>
+    <section class="card stack" data-state="unrecognizable" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-image"></use></svg><div class="alert__body"><h2 class="alert__title">题目无法识别</h2><p>配图被遮挡，题目必要条件缺失。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/capture" data-toast="前往 拍错题（/p/capture）">重拍这张图</button><button type="button" class="btn btn--text" data-route="/p/capture" data-toast="前往 拍错题 · 手工录入（/p/capture）">改手动录入</button></div>
+</section>
+    <section class="card stack" data-state="discarded" hidden>
+  <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg><div class="alert__body"><h2 class="alert__title">已丢弃</h2><p>原识别项保留在处理记录中。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="p03-recognition-queue.html">回识别队列</a></div>
+</section>
+    <section class="card stack" data-state="confirmed" hidden>
+  <div class="alert alert--success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div class="alert__body"><h2 class="alert__title">已确认入库</h2><p>当前内容版本已由家长确认。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/mistakes/demo-ribbon" data-toast="前往 错题详情（/p/mistakes/demo-ribbon）">查看错题</button><a class="btn btn--secondary" href="p03-recognition-queue.html">回识别队列</a></div>
+</section>
+    <section class="card stack" data-state="auto-confirmed" hidden>
+  <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><div class="alert__body"><h2 class="alert__title">已入库，待家长核对</h2><p>家长在错题详情确认当前版本后，才可用于组卷。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/mistakes/demo-ribbon" data-toast="前往 错题详情（/p/mistakes/demo-ribbon）">去错题详情核对</button></div>
+</section>
+
+    <section class="card stack" data-state="batch-complete batch-processed" hidden>
+      <div class="alert alert--success" role="status">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div class="alert__body">
+          <h2 class="alert__title" id="p04-finished-title" tabindex="-1" data-state="batch-complete">本批已全部入库</h2>
+          <h2 class="alert__title" id="p04-processed-title" tabindex="-1" data-state="batch-processed">本批待确认项已处理</h2>
+          <p id="p04-finished-count">已确认 2 道。</p>
+        </div>
+      </div>
+      <div class="toast toast--inline" id="p04-undo-notice" role="status">
+        <span>上一次确认可撤销</span><button type="button" class="btn btn--text" id="p04-undo">撤销上一题</button>
+      </div>
+      <div><a class="btn btn--secondary" href="p03-recognition-queue.html">回识别队列</a></div>
+    </section>
+
+    <form class="stack stack--lg" id="p04-review-form" data-state="default pending-review red-pen-conflict figure-pending conflict-revision offline trace-expired trace-no-response trace-missing">
+      <section class="stack stack--sm" aria-labelledby="p04-original">
+        <div class="row row--between">
+          <h2 class="t-subtitle" id="p04-original" tabindex="-1">原图对照</h2>
+          <p class="t-caption" id="p04-position" aria-live="polite">第 1 / 2 题</p>
+        </div>
+        <div class="viewer" data-viewer>
+          <div class="viewer__img">
+            <div class="viewer__paper">
+              <p class="t-caption">数学随堂练习 · <span data-example="page">第 1 页</span></p>
+              <p class="viewer__hl" style="position: relative; padding: var(--sp-2); margin-block: var(--sp-2)">
+                <strong data-example="paperStem">1. 根据表格，两条彩带一共长多少米？</strong><br>
+                作答 <span data-example="student">4/12</span>
+                <span class="tag tag--pending" data-state="red-pen-conflict" hidden>批改 ✓</span>
+                <span class="tag tag--fact" data-state="default pending-review figure-pending conflict-revision offline trace-expired trace-no-response trace-missing">批改 ×</span>
+              </p>
+              <p class="t-caption" data-example="paperTail">表格裁剪见下方</p>
+            </div>
+          </div>
+          <span class="viewer__hint" data-example="page">第 1 页</span>
+          <div class="viewer__controls">
+            <button type="button" class="btn btn--icon" data-zoom="out" aria-label="缩小原图"><svg class="icon" aria-hidden="true"><use href="#i-zoom-out"></use></svg></button>
+            <button type="button" class="btn btn--icon" data-zoom="reset" aria-label="还原原图"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg></button>
+            <button type="button" class="btn btn--icon" data-zoom="in" aria-label="放大原图"><svg class="icon" aria-hidden="true"><use href="#i-zoom-in"></use></svg></button>
+          </div>
+        </div>
+        <div id="p04-figure">
+          <button type="button" class="btn btn--text" data-open="p04-figure-detail"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-image"></use></svg> 查看表格配图</button>
+          <div class="card stack stack--sm" id="p04-figure-detail" hidden>
+
+<table class="table" aria-label="裁剪示意：两条彩带的长度">
+  <thead><tr><th scope="col">彩带</th><th scope="col">长度（米）</th></tr></thead>
+  <tbody><tr><td>绿带</td><td>3/4</td></tr><tr><td>蓝带</td><td>1/8</td></tr></tbody>
+</table>
+            <button type="button" class="btn btn--text" data-close="p04-figure-detail">收起配图</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card stack" aria-labelledby="p04-fields">
+        <header class="row row--between">
+          <h2 class="card__title" id="p04-fields">识别结果</h2>
+          <span data-state="default trace-expired trace-no-response trace-missing"><span class="tag tag--primary">可确认</span></span>
+          <span data-state="pending-review red-pen-conflict figure-pending conflict-revision"><span class="tag tag--pending">待确认</span></span>
+        </header>
+        <label class="field">
+          <span class="field__label">题干</span>
+          <textarea class="textarea" name="stem" required>根据表格，两条彩带一共长多少米？</textarea>
+        </label>
+        <div class="formula formula--block" id="p04-formula-preview" aria-label="公式预览"><span class="frac"><span class="frac__num">3</span><span class="frac__den">4</span></span> + <span class="frac"><span class="frac__num">1</span><span class="frac__den">8</span></span></div>
+        <div class="row">
+          <button type="button" class="btn btn--text" data-open="p04-formula-editor"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-pencil"></use></svg> 编辑公式</button>
+          <button type="button" class="btn btn--text" data-state="default pending-review red-pen-conflict figure-pending conflict-revision trace-expired trace-no-response trace-missing" data-open="p04-structure">合并或拆分</button>
+        </div>
+        <div class="stack stack--sm" id="p04-formula-editor" hidden>
+          <div class="segmented" data-single-select role="tablist" aria-label="公式编辑方式">
+            <button type="button" class="segmented__item is-active" data-panel="p04-formula-visual" role="tab" aria-selected="true" aria-controls="p04-formula-visual">可视编辑</button>
+            <button type="button" class="segmented__item" data-panel="p04-formula-source" role="tab" aria-selected="false" aria-controls="p04-formula-source">源码</button>
+          </div>
+          <div id="p04-formula-visual" class="stack stack--sm">
+            <div class="row">
+              <button type="button" class="btn btn--neutral" data-template="frac">分数</button>
+              <button type="button" class="btn btn--neutral" data-template="mixed">带分数</button>
+              <button type="button" class="btn btn--neutral" data-template="unit:米">单位</button>
+              <button type="button" class="btn btn--neutral" data-template="square">平方</button>
+            </div>
+            <div class="answer-input" id="p04-key-entry" data-answer data-strip="expr" data-placeholder="点此打开公式键盘" aria-label="公式键盘输入"></div>
+            <span class="sr-only" id="p04-key-value" data-answer-preview="p04-key-entry"></span>
+          </div>
+          <label class="field" id="p04-formula-source" hidden>
+            <span class="field__label">公式源码</span>
+            <textarea class="textarea" id="p04-source" spellcheck="false">\frac{3}{4} + \frac{1}{8}</textarea>
+          </label>
+          <p class="alert alert--warning" id="p04-invalid-formula" role="alert" hidden>公式预览失败。请补全分数或检查源码中的括号和命令。</p>
+          <button type="button" class="btn btn--text" data-close="p04-formula-editor">收起编辑</button>
+        </div>
+        <div class="grid-2">
+          <label class="field"><span class="field__label">学生答案</span><input class="input" name="student" value="4/12" required></label>
+          <label class="field"><span class="field__label">推导答案</span><input class="input" name="correct" value="7/8" required></label>
+        </div>
+        <div class="stack stack--sm" data-state="pending-review red-pen-conflict" hidden>
+          <div data-state="pending-review" hidden><div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body">学生答案的识别置信度较低，请参照原图。</div></div></div>
+          <div data-state="red-pen-conflict" hidden><div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body">红笔批改与重算结果冲突。请在上方选定或修改有效答案。</div></div></div>
+          <label class="check"><input type="checkbox" name="reviewed">我已核对存疑的答案</label>
+        </div>
+        <label class="field">
+          <span class="field__label">题型</span>
+          <select class="select" name="questionType">
+            <option>应用题</option><option>计算题</option><option>填空题</option><option>判断题</option><option>单选题</option><option>多选题</option><option>综合题</option>
+          </select>
+        </label>
+        <label class="field" data-state="figure-pending" hidden>
+          <span class="field__label">补录配图中的条件</span>
+          <textarea class="textarea" name="figureNote" placeholder="例如：绿带长 3/4 米，蓝带长 1/8 米。"></textarea>
+          <span class="field__hint">配图会随题保存。请把必要条件补在这里。</span>
+        </label>
+      </section>
+
+      <section class="card stack" aria-labelledby="p04-kp">
+        <h2 class="card__title" id="p04-kp">知识点</h2>
+        <fieldset class="field" style="padding: 0; margin: 0; border: 0; min-width: 0">
+          <legend class="field__label">主知识点 · 选 1 项</legend>
+          <label class="check"><input type="radio" name="primary" checked value="0"><span data-kp="primary-0">异分母分数加法</span></label>
+            <label class="check"><input type="radio" name="primary" value="1"><span data-kp="primary-1">分数的基本性质</span></label>
+            <label class="check"><input type="radio" name="primary" value="2"><span data-kp="primary-2">用算式解决实际问题</span></label>
+        </fieldset>
+        <div class="divider" style="margin: 0"></div>
+        <fieldset class="field" style="padding: 0; margin: 0; border: 0; min-width: 0">
+          <legend class="field__label">次知识点 · 可多选</legend>
+          <label class="check"><input type="checkbox" name="secondary" value="0"><span data-kp="secondary-0">通分</span></label>
+            <label class="check"><input type="checkbox" name="secondary" value="1"><span data-kp="secondary-1">同分母分数加法</span></label>
+            <label class="check"><input type="checkbox" name="secondary" value="2"><span data-kp="secondary-2">长度单位</span></label>
+        </fieldset>
+      </section>
+
+      <section class="card stack stack--sm" aria-labelledby="p04-causes">
+        <h2 class="card__title" id="p04-causes">错因 <span class="t-caption">可多选</span></h2>
+        <label class="check"><input type="checkbox" name="cause" value="cause_unknown" checked>原因暂不明确</label>
+        <label class="check"><input type="checkbox" name="cause" value="calculation_error">计算错误</label>
+        <label class="check"><input type="checkbox" name="cause" value="misread_question">审题错误</label>
+        <label class="check"><input type="checkbox" name="cause" value="careless_omission">粗心遗漏（需人工确认）</label>
+      </section>
+    </form>
+  </main>
+
+  <div class="actionbar" data-state="default pending-review red-pen-conflict figure-pending conflict-revision trace-expired trace-no-response trace-missing" hidden>
+    <button type="button" class="btn btn--danger-ghost" data-open="p04-discard">丢弃</button>
+    <button type="submit" class="btn btn--primary" form="p04-review-form" id="p04-confirm">确认，下一题</button>
+  </div>
+  <div class="actionbar" data-state="offline" hidden>
+    <button type="button" class="btn btn--danger-ghost" disabled>丢弃</button>
+    <button type="button" class="btn btn--primary" disabled>确认，下一题</button>
+  </div>
+  <div class="numpad numpad--docked" data-numpad="p04-key-entry" data-autohide hidden></div>
+
+  <div data-state="default pending-review red-pen-conflict figure-pending conflict-revision offline trace-expired trace-no-response trace-missing"><div class="drawer-mask" id="p04-trace" hidden>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="p04-trace-title">
+    <header class="drawer__header"><h2 class="drawer__title" id="p04-trace-title">AI 原始输出</h2><button type="button" class="btn btn--text btn--icon" data-close="p04-trace" aria-label="关闭AI 原始输出"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="drawer__body stack">
+      <dl class="drawer__meta">
+    <dt>场景</dt><dd>错题识别</dd>
+    <dt>模型</dt><dd>示例视觉模型 A</dd>
+    <dt>Prompt</dt><dd>recognition-demo-v3</dd>
+    <dt>置信度</dt><dd>0.83</dd>
+    <dt>调用时间</dt><dd><span data-state="trace-expired" hidden>5 月 31 日 18:05</span><span data-state="default pending-review red-pen-conflict figure-pending conflict-revision trace-no-response trace-missing">12 月 5 日 18:05</span></dd>
+  </dl>
+  <pre class="code-block" id="p04-raw-output" data-state="default pending-review red-pen-conflict figure-pending conflict-revision offline">{"student_answer":"4/12","correct_answer":"7/8"}</pre>
+  <div data-state="trace-expired" hidden><div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body">原始输出已过期，调用元数据和人工修订记录仍可查看。</div></div></div>
+  <div data-state="trace-no-response" hidden><div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><div class="alert__body">该次调用未收到模型响应。</div></div></div>
+  <div data-state="trace-missing" hidden><div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body">原始输出暂不可用，调用元数据仍可查看。</div></div></div>
+    </div>
+  </section>
+</div></div>
+  <div data-state="default pending-review red-pen-conflict figure-pending conflict-revision trace-expired trace-no-response trace-missing">
+    <div class="drawer-mask" id="p04-structure" hidden>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="p04-structure-title">
+    <header class="drawer__header"><h2 class="drawer__title" id="p04-structure-title">合并或拆分</h2><button type="button" class="btn btn--text btn--icon" data-close="p04-structure" aria-label="关闭合并或拆分"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="drawer__body stack">
+      <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><div class="alert__body">合并限同一来源试卷的未确认题。拆分后逐题核对题干、答案与配图。</div></div>
+  <label class="check"><input type="checkbox" id="p04-use-neighbor">选中同一试卷的相邻候选</label>
+  <div class="row">
+    <button type="button" class="btn btn--secondary btn--block" data-structure="merge" disabled>合并选中题</button>
+    <button type="button" class="btn btn--secondary btn--block" data-structure="split">按框选拆成两题</button>
+  </div>
+    </div>
+  </section>
+</div>
+    <div class="modal-mask" id="p04-discard" hidden>
+      <form class="modal" id="p04-discard-form" role="dialog" aria-modal="true" aria-labelledby="p04-discard-title">
+        <h2 class="modal__title" id="p04-discard-title">丢弃这道识别题？</h2>
+        <p class="t-caption">丢弃后，这道候选题将从待确认队列移除。</p>
+        <label class="field" style="margin-top: var(--sp-3)">
+          <span class="field__label">原因</span>
+          <select class="select"><option value="not_a_mistake">不是错题</option><option value="duplicate_upload">重复上传</option><option value="user_discarded">主动丢弃</option></select>
+        </label>
+        <div class="modal__actions"><button type="button" class="btn btn--neutral" data-close="p04-discard">取消</button><button type="submit" class="btn btn--danger">丢弃</button></div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+(() => {
+  "use strict";
+
+  const examples = [
+    {
+      page: "第 1 页", state: "default", paperStem: "1. 根据表格，两条彩带一共长多少米？",
+      paperTail: "表格裁剪见下方", stem: "根据表格，两条彩带一共长多少米？",
+      student: "4/12", correct: "7/8", formula: "\\frac{3}{4} + \\frac{1}{8}",
+      knowledge: ["异分母分数加法", "分数的基本性质", "用算式解决实际问题", "通分", "同分母分数加法", "长度单位"]
+    },
+    {
+      page: "第 2 页", state: "red-pen-conflict", paperStem: "2. 步道长 2.4 米、宽 1.5 米，面积是多少平方米？",
+      paperTail: "请写出计算结果及单位。", stem: "长方形步道长 2.4 米、宽 1.5 米，面积是多少平方米？",
+      student: "36 m²", correct: "3.6 m²", formula: "2.4 \\times 1.5",
+      knowledge: ["小数乘法", "长方形面积", "用算式解决实际问题", "小数点定位", "面积单位", "乘法估算"]
+    }
+  ];
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const picker = document.querySelector(".proto-bar select");
+    const form = document.querySelector("#p04-review-form");
+    const source = document.querySelector("#p04-source");
+    const preview = document.querySelector("#p04-formula-preview");
+    const warning = document.querySelector("#p04-invalid-formula");
+    const confirm = document.querySelector("#p04-confirm");
+    const pad = document.querySelector("[data-numpad]");
+    const keyValue = document.querySelector("#p04-key-value");
+    const position = document.querySelector("#p04-position");
+    const original = document.querySelector("#p04-original");
+    const outcomes = Array(examples.length).fill(null);
+    let index = 0;
+    let lastIndex = 0;
+    let returningToDraft = false;
+
+    function go(state) {
+      picker.value = state;
+      picker.dispatchEvent(new Event("change"));
+    }
+
+    function syncConfirmation() {
+      const state = picker.value;
+      confirm.disabled = !warning.hidden || state === "conflict-revision" ||
+        (["red-pen-conflict", "pending-review"].includes(state) && !form.elements.reviewed.checked) ||
+        (state === "figure-pending" && !form.elements.figureNote.value.trim());
+    }
+
+    function drawFormula() {
+      const text = source.value.replaceAll("\\times", "×").replaceAll("\\div", "÷").replaceAll("^2", "²");
+      const tokens = text.split(/(\\frac\{[0-9]+\}\{[1-9][0-9]*\}|\\text\{[^{}\\]+\})/);
+      const invalid = tokens.some((part, at) => at % 2 === 0 && /[\\{}□?^]/.test(part));
+      warning.hidden = !invalid;
+      if (!invalid) {
+        preview.replaceChildren();
+        for (const part of tokens) {
+          const fraction = part.match(/^\\frac\{(\d+)\}\{(\d+)\}$/);
+          if (!fraction) {
+            preview.append(part.replace(/^\\text\{([^{}]+)\}$/, "$1"));
+            continue;
+          }
+          const word = document.createElement("span");
+          word.className = "frac";
+          for (const [label, value] of [["num", fraction[1]], ["den", fraction[2]]]) {
+            const slot = document.createElement("span");
+            slot.className = "frac__" + label;
+            slot.textContent = value;
+            word.append(slot);
+          }
+          preview.append(word);
+        }
+      }
+      syncConfirmation();
+    }
+
+    function drawItem() {
+      const example = examples[index];
+      form.reset();
+      for (const name of ["stem", "student", "correct"]) form.elements[name].value = example[name];
+      source.value = example.formula;
+      document.querySelectorAll("[data-example]").forEach(node => {
+        node.textContent = example[node.dataset.example];
+      });
+      document.querySelectorAll("[data-kp]").forEach((node, at) => {
+        node.textContent = example.knowledge[at];
+      });
+      document.querySelector("#p04-figure").hidden = index !== 0;
+      document.querySelector("#p04-raw-output").textContent = JSON.stringify({
+        stem: example.stem, student_answer: example.student, correct_answer: example.correct
+      }, null, 2);
+      const image = document.querySelector(".viewer__img");
+      image.style.transform = "";
+      image.removeAttribute("data-scale");
+      const oldEntry = document.querySelector("#p04-key-entry");
+      const entry = oldEntry.cloneNode(false);
+      entry.classList.remove("is-focused");
+      entry.textContent = "点此打开公式键盘";
+      oldEntry.replaceWith(entry);
+      keyValue.textContent = "";
+      position.textContent = "第 " + (index + 1) + " / " + examples.length + " 题";
+      drawFormula();
+    }
+
+    function closePanels() {
+      document.querySelectorAll(".toast:not(.toast--inline)").forEach(toast => toast.remove());
+      for (const id of ["p04-figure-detail", "p04-formula-editor", "p04-discard", "p04-structure"]) {
+        document.getElementById(id).hidden = true;
+      }
+      pad.hidden = true;
+      document.querySelector("#p04-trace").hidden = !picker.value.startsWith("trace-");
+    }
+
+    function drawState() {
+      closePanels();
+      if (!returningToDraft) {
+        const done = picker.value === "batch-complete";
+        outcomes.fill(done ? "confirmed" : null);
+        index = done || picker.value === "red-pen-conflict" ? examples.length - 1 : 0;
+        lastIndex = index;
+        document.querySelector("#p04-finished-count").textContent = done ? "已确认 2 道。" : "已处理 2 道，其中 1 道已丢弃。";
+        document.querySelector("#p04-undo-notice").hidden = !done;
+        drawItem();
+      }
+      syncConfirmation();
+    }
+
+    function finish(outcome) {
+      closePanels();
+      outcomes[index] = outcome;
+      lastIndex = index;
+      const nextIndex = outcomes.indexOf(null);
+      if (nextIndex >= 0) {
+        index = nextIndex;
+        returningToDraft = true;
+        go(examples[index].state);
+        returningToDraft = false;
+        drawItem();
+        original.focus();
+        window.Proto.toast(outcome === "confirmed" ? "已入库，进入下一题" : "已丢弃，进入下一题");
+      } else {
+        const confirmed = outcomes.filter(value => value === "confirmed").length;
+        returningToDraft = true;
+        go(confirmed === examples.length ? "batch-complete" : "batch-processed");
+        returningToDraft = false;
+        document.querySelector("#p04-finished-count").textContent =
+          "已确认 " + confirmed + " 道，已丢弃 " + (examples.length - confirmed) + " 道。";
+        document.querySelector("#p04-undo-notice").hidden = outcome !== "confirmed";
+        document.querySelector(confirmed === examples.length ? "#p04-finished-title" : "#p04-processed-title").focus();
+      }
+      window.scrollTo(0, 0);
+      document.querySelector(".proto-phone").scrollTop = 0;
+    }
+
+    picker.addEventListener("change", drawState);
+    drawState();
+    form.addEventListener("input", syncConfirmation);
+    source.addEventListener("input", drawFormula);
+    document.querySelectorAll("[data-template]").forEach(control => {
+      control.addEventListener("click", () => {
+        const kind = control.dataset.template;
+        if (["frac", "mixed"].includes(kind)) {
+          document.querySelector("#p04-key-entry").click();
+          pad.querySelector('[data-key="' + kind + '"]').click();
+        } else {
+          source.value += kind === "square" ? "^2" : "\\text{米}";
+          drawFormula();
+        }
+      });
+    });
+    new MutationObserver(() => {
+      const value = keyValue.textContent.replace(/^提交值：/, "");
+      if (value && value !== "（空）") {
+        source.value = value.replace(/(\d+|\?)\/(\d+|\?)/g, "\\frac{$1}{$2}");
+        drawFormula();
+      }
+    }).observe(keyValue, { childList: true });
+
+    form.addEventListener("change", event => {
+      const cause = event.target;
+      if (cause.name !== "cause") return;
+      const choices = Array.from(form.querySelectorAll('[name="cause"]'));
+      const [unknown, ...known] = choices;
+      if (cause === unknown && unknown.checked) known.forEach(choice => { choice.checked = false; });
+      unknown.checked = !known.some(choice => choice.checked);
+    });
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      if (!confirm.disabled) finish("confirmed");
+    });
+    document.querySelector("#p04-discard-form").addEventListener("submit", event => {
+      event.preventDefault();
+      finish("discarded");
+    });
+    document.querySelector("#p04-undo").addEventListener("click", () => {
+      if (outcomes[lastIndex] !== "confirmed") return;
+      outcomes[lastIndex] = null;
+      index = lastIndex;
+      returningToDraft = true;
+      go(examples[index].state);
+      returningToDraft = false;
+      original.focus();
+      window.Proto.toast("已撤销上一题的确认");
+    });
+    document.querySelector("#p04-use-neighbor").addEventListener("change", event => {
+      document.querySelector('[data-structure="merge"]').disabled = !event.target.checked;
+    });
+    document.querySelectorAll("[data-structure]").forEach(control => {
+      control.addEventListener("click", () => {
+        go("pending-review");
+        window.Proto.toast(control.dataset.structure === "merge" ? "已合并，先核对新候选" : "已拆成两题，请分题核对");
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>P-P01 家长工作台</title>
+  <meta name="proto-states" content="default=工作台;loading=加载中;empty=没有学习记录;error=请求失败;offline=离线;forbidden=无权限;no-profile=未建档;no-todos=待办已清空;partial-ready=部分题目准备中;awaiting-manual=练习待确认;expired=练习已过期;abandoned=练习超时;cancelled=无可用题;recognition-confirmed=已确认入库;auto-confirmed=自动入库待确认;recognition-progress=识别处理中;recognition-review=识别待人工确认;recognition-action=上传待处理;maintenance=系统维护">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P01" data-page-title="家长工作台" data-doc="docs/13 §8.1" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar" style="position: static">
+  <h1 class="navbar__title navbar__title--left">家长工作台</h1>
+  <button type="button" class="navbar__action" data-open="p01-me" aria-label="我的" aria-haspopup="dialog" data-state="default empty no-todos no-profile partial-ready awaiting-manual expired abandoned cancelled offline recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></button>
+</header>
+  <main class="page page--with-tabbar stack stack--lg">
+    <section class="stack stack--sm" data-state="default empty no-todos partial-ready awaiting-manual expired abandoned cancelled offline recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action">
+      <p class="t-title">小禾的学习</p>
+      <p class="t-caption">五年级上册 · 数学</p>
+    </section>
+
+    <div class="offline-bar" style="position: static; border-radius: var(--r-md)" data-state="offline" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>已离线，显示上次加载的进度。</span></div>
+    <section class="card stack" data-state="loading" aria-busy="true" hidden>
+  <span class="sr-only">正在加载工作台</span>
+  <span class="skeleton skeleton--title skeleton--w60"></span>
+  <span class="skeleton skeleton--text"></span>
+  <span class="skeleton skeleton--text skeleton--w80"></span>
+</section>
+    <section class="card empty" data-state="empty" hidden>
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+  <h2 class="empty__title">还没有学习记录</h2>
+  <p class="empty__desc">录入第一道错题后，可在这里跟踪今天的学习情况。</p>
+  <div class="empty__action"><button type="button" class="btn btn--primary" data-route="/p/capture" data-toast="前往 拍错题（/p/capture）"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-camera"></use></svg> 拍错题</button></div>
+</section>
+    <section class="card empty" data-state="no-profile" hidden>
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-user"></use></svg></span>
+  <h2 class="empty__title">先创建孩子档案</h2>
+  <p class="empty__desc">只需填写昵称、年级、学期和教材。</p>
+  <div class="empty__action"><button type="button" class="btn btn--primary" data-route="/p/me/profile" data-toast="前往 孩子档案（/p/me/profile）">去建档</button></div>
+</section>
+    <section class="card error-block" data-state="error" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+  <h2 class="error-block__title">工作台加载失败</h2>
+  <p class="error-block__desc">暂时取不到待办和学情，请稍后重试。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p01-home.html">重试</a></div>
+  <p class="error-block__code">请求编号 DEMO-HOME</p>
+</section>
+    <section class="card error-block" data-state="forbidden" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+  <h2 class="error-block__title">无法查看工作台</h2>
+  <p class="error-block__desc">请使用当前孩子的监护人账号登录。</p>
+  <div class="error-block__action"><button type="button" class="btn btn--secondary" data-route="/login" data-toast="前往 登录（/login）">返回登录</button></div>
+</section>
+    <section class="card error-block" data-state="maintenance" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></span>
+  <h2 class="error-block__title">系统维护中</h2>
+  <p class="error-block__desc">恢复开放后可以继续处理。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p01-home.html">刷新</a></div>
+</section>
+    <section class="card stack" data-state="partial-ready" hidden>
+  <div class="alert alert--info"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body"><h2 class="alert__title">专项练习准备中</h2><p>已备好 3 道，预计共 5 道。你可以先处理其他待办。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/practice/history" data-toast="前往 练习历史（/p/practice/history）">查看练习记录</button></div>
+</section>
+<section class="card stack" data-state="awaiting-manual" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg><div class="alert__body"><h2 class="alert__title">练习待家长确认</h2><p>查看等待人工复核的小问。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/practice/history" data-toast="前往 练习历史（/p/practice/history）">查看练习记录</button></div>
+</section>
+<section class="card stack" data-state="expired" hidden>
+  <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body"><h2 class="alert__title">练习已过期</h2><p>这次练习已结束，可查看练习记录。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/practice/history" data-toast="前往 练习历史（/p/practice/history）">查看练习记录</button></div>
+</section>
+<section class="card stack" data-state="abandoned" hidden>
+  <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body"><h2 class="alert__title">练习已超时结束</h2><p>已作答的小问已保存，可查看结算结果。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/practice/history" data-toast="前往 练习历史（/p/practice/history）">查看练习记录</button></div>
+</section>
+<section class="card stack" data-state="cancelled" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body"><h2 class="alert__title">练习已取消</h2><p>暂无可用题。可先处理 AI 题目审核待办。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="p05-question-review.html">去审核题目</a></div>
+</section>
+<section class="card stack" data-state="recognition-confirmed" hidden>
+  <div class="alert alert--success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div class="alert__body"><h2 class="alert__title">错题已入库</h2><p>家长确认的题可在组卷时选择。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/mistakes/demo-ribbon" data-toast="前往 错题详情（/p/mistakes/demo-ribbon）">查看错题</button></div>
+</section>
+<section class="card stack" data-state="auto-confirmed" hidden>
+  <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div class="alert__body"><h2 class="alert__title">错题已入库，待家长确认</h2><p>这道题已可复习。家长确认后可用于组卷。</p></div></div>
+  <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/mistakes/demo-ribbon" data-toast="前往 错题详情（/p/mistakes/demo-ribbon）">去错题详情核对</button></div>
+</section>
+
+    <section class="card stack" data-state="recognition-progress" hidden>
+  <div class="alert alert--info"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body"><h2 class="alert__title">图片正在识别</h2><p>可以先离开，结果就绪后可在待办查看。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="p03-recognition-queue.html?state=processing">查看识别进度</a></div>
+</section>
+    <section class="card stack" data-state="recognition-review" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg><div class="alert__body"><h2 class="alert__title">有一道题需核对</h2><p>红笔批改与推导答案冲突。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html?state=red-pen-conflict">核对题目</a></div>
+</section>
+    <section class="card stack" data-state="recognition-action" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body"><h2 class="alert__title">有上传项待处理</h2><p>在识别队列查看待授权、隐私拦截和失败的图片。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="p03-recognition-queue.html">查看识别队列</a></div>
+</section>
+
+    <section class="card" data-state="default partial-ready awaiting-manual expired abandoned cancelled recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action" aria-labelledby="p01-todo-heading">
+      <header class="card__header">
+        <h2 class="card__title" id="p01-todo-heading">待办</h2>
+        <button type="button" class="btn btn--text" data-open="p01-todo" aria-haspopup="dialog">查看全部</button>
+      </header>
+      <ul class="list">
+        <li class="list-item" style="padding-inline: 0">
+          <span class="list-item__icon"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg></span>
+          <span class="list-item__main"><span class="list-item__title">错题确认</span><br><span class="t-caption">2 道待确认 · 另有 1 张待授权</span></span>
+        </li>
+        <li class="list-item" style="padding-inline: 0">
+          <span class="list-item__icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkle"></use></svg></span>
+          <span class="list-item__main"><span class="list-item__title">AI 题目审核</span><br><span class="t-caption">2 道待审核 · 1 道待抽检</span></span>
+        </li>
+        <li class="list-item" style="padding-inline: 0">
+          <span class="list-item__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></span>
+          <span class="list-item__main"><span class="list-item__title">知识点审核</span><br><span class="t-caption">1 项待审核</span></span>
+        </li>
+      </ul>
+    </section>
+    <section class="card stack" data-state="no-todos" hidden>
+  <div class="alert alert--success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div class="alert__body"><h2 class="alert__title">待办已清空</h2><p>新的识别结果或审核任务会显示在这里。</p></div></div>
+</section>
+
+    <section class="card stack" data-state="default no-todos partial-ready awaiting-manual expired abandoned cancelled offline recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action" aria-labelledby="p01-today">
+      <header class="row row--between">
+        <h2 class="card__title" id="p01-today">今日学习</h2>
+        <button type="button" class="btn btn--text" data-route="/p/study" data-toast="前往 学情仪表盘（/p/study）">学情</button>
+      </header>
+      <div class="grid-2">
+        <div class="stat">
+          <span class="stat__label">今日复习</span>
+          <span class="stat__value">3 / 5</span>
+          <div class="progress progress--on-surface" role="progressbar" aria-label="今日复习" aria-valuenow="3" aria-valuemin="0" aria-valuemax="5"><div class="progress__bar" style="width: 60%"></div></div>
+        </div>
+        <div class="stat">
+          <span class="stat__label">每日巩固练习</span>
+          <span class="stat__value">1 / 1</span>
+          <div class="progress progress--on-surface" role="progressbar" aria-label="每日巩固练习" aria-valuenow="1" aria-valuemin="0" aria-valuemax="1"><div class="progress__bar" style="width: 100%"></div></div>
+        </div>
+      </div>
+      <div class="divider" style="margin: 0"></div>
+      <p class="row row--between"><span class="t-caption">今日学习时间</span><strong>18 分钟</strong></p>
+    </section>
+
+    <section class="card stack" data-state="default" aria-labelledby="p01-recent">
+      <h2 class="card__title" id="p01-recent">最近上传</h2>
+      <div class="row row--between"><span class="tag tag--primary">可一键确认</span><span class="t-caption">数学随堂练习 · 第 1 题</span></div>
+      <p>两段彩带加起来有多长？</p>
+      <div class="row">
+        <a class="btn btn--text" href="p04-recognition-confirm.html">核对原图</a>
+        <a class="btn btn--primary" href="?state=recognition-confirmed">确认入库</a>
+      </div>
+    </section>
+
+    <section class="stack stack--sm" data-state="default no-todos recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action" aria-labelledby="p01-weak">
+      <h2 class="card__title" id="p01-weak">薄弱知识点</h2>
+      <ul class="list"><li class="list-item">
+  <span class="list-item__main"><span class="list-item__title">异分母分数加法</span><br><span class="t-caption">未掌握 · 38 分 · 可信度中</span></span>
+  <button type="button" class="btn btn--text" data-route="/p/mastery/demo-fraction-add" data-toast="前往 掌握度详情（/p/mastery/demo-fraction-add）" aria-label="查看异分母分数加法的掌握度">查看</button>
+</li>
+<li class="list-item">
+  <span class="list-item__main"><span class="list-item__title">小数乘法</span><br><span class="t-caption">薄弱 · 58 分 · 可信度高</span></span>
+  <button type="button" class="btn btn--text" data-route="/p/mastery/demo-decimal-product" data-toast="前往 掌握度详情（/p/mastery/demo-decimal-product）" aria-label="查看小数乘法的掌握度">查看</button>
+</li>
+<li class="list-item">
+  <span class="list-item__main"><span class="list-item__title">面积单位换算</span><br><span class="t-caption">薄弱 · 61 分 · 可信度中</span></span>
+  <button type="button" class="btn btn--text" data-route="/p/mastery/demo-area-units" data-toast="前往 掌握度详情（/p/mastery/demo-area-units）" aria-label="查看面积单位换算的掌握度">查看</button>
+</li>
+<li class="list-item">
+  <span class="list-item__main"><span class="list-item__title">数量关系与列式</span><br><span class="t-caption">薄弱 · 63 分 · 可信度中</span></span>
+  <button type="button" class="btn btn--text" data-route="/p/mastery/demo-word-problem" data-toast="前往 掌握度详情（/p/mastery/demo-word-problem）" aria-label="查看数量关系与列式的掌握度">查看</button>
+</li>
+<li class="list-item">
+  <span class="list-item__main"><span class="list-item__title">用字母表示数</span><br><span class="t-caption">薄弱 · 64 分 · 可信度高</span></span>
+  <button type="button" class="btn btn--text" data-route="/p/mastery/demo-expression" data-toast="前往 掌握度详情（/p/mastery/demo-expression）" aria-label="查看用字母表示数的掌握度">查看</button>
+</li></ul>
+    </section>
+
+    <section class="card stack" data-state="default no-todos" aria-labelledby="p01-advice">
+      <header class="row row--between"><h2 class="card__title" id="p01-advice">最新建议</h2><span class="tag tag--guess">推测</span></header>
+      <p>先练习把两个分数通分，再做一道带单位的加法题。</p>
+      <div class="row">
+        <button type="button" class="btn btn--text" data-route="/p/mistakes/demo-ribbon" data-toast="前往 错题依据（/p/mistakes/demo-ribbon）">查看依据</button>
+        <button type="button" class="btn btn--secondary" data-route="/p/practice/new" data-toast="前往 布置练习（/p/practice/new）">布置练习</button>
+      </div>
+      <div class="divider" style="margin: 0"></div>
+      <div class="row row--between">
+        <span class="grow">用上周反复错的两题做一次纸笔练习。</span>
+        <button type="button" class="btn btn--text" data-route="/p/print" data-toast="前往 组卷打印（/p/print）">组卷打印</button>
+      </div>
+    </section>
+  </main>
+  <nav class="tabbar" aria-label="家长端主导航" data-state="default empty no-todos partial-ready awaiting-manual expired abandoned cancelled offline recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action">
+  <a class="tabbar__item is-active" aria-current="page" href="p01-home.html"><svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>首页</a>
+  <button type="button" class="tabbar__item" data-open="p01-todo" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg>待办<span class="badge badge--dot" data-state="default partial-ready awaiting-manual expired abandoned cancelled" aria-hidden="true"></span></button>
+  <button type="button" class="tabbar__fab" data-route="/p/capture" data-toast="前往 拍错题（/p/capture）"><span class="tabbar__fab-circle"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></span>拍错题</button>
+  <button type="button" class="tabbar__item" data-route="/p/study" data-toast="前往 学情仪表盘（/p/study）"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>学情</button>
+  <button type="button" class="tabbar__item" data-route="/p/reports" data-toast="前往 周报列表（/p/reports）"><svg class="icon" aria-hidden="true"><use href="#i-report"></use></svg>报告</button>
+</nav>
+  <div data-state="default empty no-todos partial-ready awaiting-manual expired abandoned cancelled offline recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action">
+    <div class="drawer-mask" id="p01-todo" hidden>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="p01-todo-title">
+    <header class="drawer__header"><h2 class="drawer__title" id="p01-todo-title">待办</h2><button type="button" class="btn btn--text btn--icon" data-close="p01-todo" aria-label="关闭待办"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="drawer__body stack">
+      <ul class="list">
+  <li><a class="list-item" href="p03-recognition-queue.html"><span class="list-item__main">识别确认队列</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a></li>
+  <li><a class="list-item" href="p05-question-review.html"><span class="list-item__main">AI 题目审核与抽检</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg></a></li>
+  <li><button type="button" class="btn btn--text" data-route="/p/todo/kp" data-toast="前往 知识点审核（/p/todo/kp）">知识点审核</button></li>
+</ul>
+    </div>
+  </section>
+</div>
+  </div>
+  <div data-state="default empty no-todos no-profile partial-ready awaiting-manual expired abandoned cancelled offline recognition-confirmed auto-confirmed recognition-progress recognition-review recognition-action">
+    <div class="drawer-mask" id="p01-me" hidden>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="p01-me-title">
+    <header class="drawer__header"><h2 class="drawer__title" id="p01-me-title">我的</h2><button type="button" class="btn btn--text btn--icon" data-close="p01-me" aria-label="关闭我的"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="drawer__body stack">
+      <ul class="list">
+  <li><button type="button" class="btn btn--text" data-route="/p/me/profile" data-toast="前往 孩子档案（/p/me/profile）">孩子档案</button></li>
+  <li><button type="button" class="btn btn--text" data-route="/p/me/privacy" data-toast="前往 隐私与授权（/p/me/privacy）">隐私与授权</button></li>
+  <li><button type="button" class="btn btn--text" data-route="/p/me/settings" data-toast="前往 家长设置（/p/me/settings）">家长设置</button></li>
+</ul>
+    </div>
+  </section>
+</div>
+  </div>
+</div>
+</body>
+</html>
