@@ -143,3 +143,13 @@
 
 - 日期：2026-12-05 · 状态：已采纳（用户确认）
 - 决策：接受 psycopg 3（LGPL-3.0）与 opencv-python-headless 官方 wheel（捆绑 FFmpeg，LGPL-2.1）；PDF 用无头 Chromium；HEIC 走前端转码、不引入 `pillow-heif`；锁定依赖时仍做发行物审查与 SBOM。详见 [0017](docs/ai/decisions/0017-依赖许可证四项确认.md)。
+
+## ADR-027 删除登记文件格式与宿主机还原脚本约定
+
+- 日期：2026-12-05 · 状态：已采纳（用户确认，T022）
+- 决策：登记与各控制文件用 HMAC-SHA256（取 `REGISTRY_KEYS` 最新版本）、规范 JSON 序列化、沿用 docs/06 §3.8.1 的文件名；宿主机 `restore` 脚本用 bash，经 `docker compose exec -T psql` 访问数据库；CI 平台暂不定（交付平台无关的 `scripts/check.py`）。详见 [0018](docs/ai/decisions/0018-删除登记文件格式与宿主机还原脚本约定.md)。
+
+## ADR-028 识别、错题与维护页设计收口
+
+- 日期：2026-12-05 · 状态：已采纳（用户在 T026 回复“全部按推荐”）
+- 决策：重复录入追加有效错误证据但不触发 `Again`、不改错题状态；练习回流用同生复合外键，改判或下架可把 `active`、`mastered` 转 `revoked`；学生确认开关默认关；学生私有题由监护人审核，纯管理员只看聚合并可暂停恢复 Prompt；维护期 P-C04 统一显示公共卡，运维详情在宿主机查看，开放后重验管理员会话。详见 [0022](docs/ai/decisions/0022-识别错题与维护页设计收口.md)。
