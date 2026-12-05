@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>P-P05 AI 题目审核与抽检</title>
+  <meta name="proto-states" content="default=校验失败待审核;loading=加载中;empty=无待审核;error=请求失败;offline=离线;forbidden=无权限;prompt-paused=Prompt 暂停滞留;validating=重新校验中;rejected=已驳回;sampling=已发布待抽检;sampling-empty=无待抽检;sampling-passed=抽检通过;retired=已下架;conflict-revision=版本冲突;trace-expired=AI 原文过期;trace-no-response=AI 未响应;trace-missing=AI 原文暂不可用;maintenance=系统维护">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P05" data-page-title="AI 题目审核与抽检" data-doc="docs/13 §8.4" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar" style="position: static">
+  <a class="navbar__back" href="p01-home.html" aria-label="返回家长工作台"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></a>
+  <h1 class="navbar__title">AI 题目审核与抽检</h1>
+  <button type="button" class="navbar__action" data-state="default prompt-paused trace-expired trace-no-response trace-missing sampling" data-open="p05-trace" aria-label="查看 AI 原始输出" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg></button>
+</header>
+  <main class="page stack stack--lg">
+    <nav class="tabs" aria-label="AI 题目审核分类" data-state="default prompt-paused trace-expired trace-no-response trace-missing loading empty error offline validating rejected conflict-revision">
+  <a class="tabs__item is-active" aria-current="page" style="text-decoration: none" href="?state=default">待审核</a>
+  <a class="tabs__item"  style="text-decoration: none" href="?state=sampling">已发布抽检</a>
+</nav>
+    <nav class="tabs" aria-label="AI 题目审核分类" data-state="sampling sampling-empty sampling-passed retired">
+  <a class="tabs__item"  style="text-decoration: none" href="?state=default">待审核</a>
+  <a class="tabs__item is-active" aria-current="page" style="text-decoration: none" href="?state=sampling">已发布抽检</a>
+</nav>
+    <section class="card stack" data-state="loading" aria-busy="true" hidden>
+  <span class="sr-only">正在加载 AI 题目审核队列</span>
+  <span class="skeleton skeleton--title skeleton--w60"></span>
+  <span class="skeleton skeleton--text"></span>
+  <span class="skeleton skeleton--text skeleton--w80"></span>
+</section>
+    <section class="card empty" data-state="empty" hidden>
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg></span>
+  <h2 class="empty__title">没有待审核题目</h2>
+  <p class="empty__desc">校验未通过或受 Prompt 暂停影响的题目会显示在这里。</p>
+  <div class="empty__action"><a class="btn btn--secondary" href="?state=sampling">查看已发布抽检</a></div>
+</section>
+    <section class="card empty" data-state="sampling-empty" hidden>
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg></span>
+  <h2 class="empty__title">没有待抽检题目</h2>
+  <p class="empty__desc">有新的已发布题目进入抽检时，会出现在这里。</p>
+  <div class="empty__action"><a class="btn btn--secondary" href="?state=default">查看待审核</a></div>
+</section>
+    <section class="card error-block" data-state="error" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+  <h2 class="error-block__title">审核列表加载失败</h2>
+  <p class="error-block__desc">请稍后重试，已提交的审核记录不受影响。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="?state=default">重试</a></div>
+  <p class="error-block__code">请求编号 DEMO-REVIEW</p>
+</section>
+    <section class="card error-block" data-state="forbidden" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+  <h2 class="error-block__title">无法查看该学生的题目</h2>
+  <p class="error-block__desc">仅当前学生的监护家长可以读取和处理这些记录。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p01-home.html">回到首页</a></div>
+</section>
+    <section class="card error-block" data-state="maintenance" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></span>
+  <h2 class="error-block__title">系统维护中</h2>
+  <p class="error-block__desc">恢复开放后可以继续处理。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p05-question-review.html">刷新</a></div>
+</section>
+    <div class="offline-bar" style="position: static; border-radius: var(--r-md)" data-state="offline" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>已离线，审核与抽检暂不可提交。</span></div>
+    <section class="card stack stack--sm" data-state="offline" hidden>
+      <h2 class="card__title">彩绳等分</h2>
+      <p class="t-caption">数学 · 上次加载的待审核记录</p>
+      <button type="button" class="btn btn--primary" disabled>认可并复验</button>
+    </section>
+    <section class="card stack" data-state="validating" hidden>
+      <div class="alert alert--info"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body"><h2 class="alert__title">校验中</h2><p>题目将按当前版本重新计算答案和执行全部校验。你可以先离开。</p></div></div>
+      <div class="progress progress--on-surface" role="progressbar" aria-label="正在重新校验"><div class="progress__bar progress__bar--indeterminate"></div></div>
+      <div><a class="btn btn--secondary" href="?state=default">返回待审核队列</a></div>
+    </section>
+    <section class="card stack" data-state="rejected" hidden>
+  <div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><div class="alert__body"><h2 class="alert__title">已驳回</h2><p>处理理由和本次审核版本已记录。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="?state=default">返回待审核队列</a></div>
+</section>
+    <section class="card stack" data-state="sampling-passed" hidden>
+  <div class="alert alert--success"><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><div class="alert__body"><h2 class="alert__title">已通过抽检</h2><p>同一已发布版本继续使用。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="?state=sampling-empty">回抽检队列</a></div>
+</section>
+    <section class="card stack" data-state="retired" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body"><h2 class="alert__title">题目已下架</h2><p>该版本已停止用于练习和组卷，同一 Prompt 的自动发布已暂停。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="?state=prompt-paused">返回待审核队列</a></div>
+</section>
+    <section class="card stack" data-state="conflict-revision" hidden>
+  <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg><div class="alert__body"><h2 class="alert__title">审核对象已更新</h2><p>此版本的操作未提交。请重新读取当前题目与校验结果。</p></div></div>
+  <div class="row"><a class="btn btn--secondary" href="?state=default">读取当前版本</a></div>
+</section>
+
+
+<ul class="list" aria-label="待审题目" data-state="default prompt-paused trace-expired trace-no-response trace-missing">
+  <li>
+    <a class="list-item" href="?state=default">
+      <span class="list-item__main"><span class="list-item__title">彩绳等分</span><br><span class="list-item__desc">数学 · 版本 2</span></span>
+      <span class="tag tag--pending">重算不一致</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+    </a>
+  </li>
+  <li>
+    <a class="list-item" href="?state=prompt-paused">
+      <span class="list-item__main"><span class="list-item__title">水渠等分</span><br><span class="list-item__desc">数学 · 版本 1</span></span>
+      <span class="tag tag--pending">Prompt 已暂停</span><svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+    </a>
+  </li>
+</ul>
+
+<section class="card stack" data-state="default prompt-paused trace-expired trace-no-response trace-missing" aria-labelledby="p05-detail">
+  <header class="row row--between"><h2 class="card__title" id="p05-detail">题目核对</h2>
+    <span class="t-caption" data-state="default trace-expired trace-no-response trace-missing">数学 · 版本 2</span>
+    <span class="t-caption" data-state="prompt-paused" hidden>数学 · 版本 1</span>
+  </header>
+  <p class="question-stem" data-state="default trace-expired trace-no-response trace-missing">18.6 米彩绳平均分成 3 段，每段多长？</p>
+  <p class="question-stem" data-state="prompt-paused" hidden>18.6 米水渠等分成 3 段，每段多长？</p>
+  <div class="formula formula--block"><span class="math">18.6 ÷ 3 = 6.2</span></div>
+  <div class="grid-2">
+    <div class="stat">
+      <span class="stat__label">题目参考答案</span>
+      <strong data-state="default trace-expired trace-no-response trace-missing">6.4 米</strong>
+      <strong data-state="prompt-paused" hidden>6.2 米</strong>
+    </div>
+    <div class="stat"><span class="stat__label">程序重算</span><strong>6.2 米</strong></div>
+  </div>
+  <div data-state="default trace-expired trace-no-response trace-missing">
+    <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body"><p class="alert__title">答案校验失败</p><p>参考答案与重算结果不一致。请核对题面与答案。</p></div></div>
+  </div>
+  <div data-state="prompt-paused" hidden>
+    <div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body"><p class="alert__title">所属 Prompt 已暂停自动发布</p><p>本题已通过重算。重新校验后，仍须等管理员恢复该 Prompt 才能发布。</p></div></div>
+  </div>
+  <p class="t-caption">认可或改写会发起新一轮程序重算和校验。</p>
+  <div class="row">
+    <button type="button" class="btn btn--danger-ghost" data-open="p05-reject">驳回</button>
+    <button type="button" class="btn btn--secondary" data-open="p05-edit">改写</button>
+    <button type="button" class="btn btn--primary" data-next="validating">认可并复验</button>
+  </div>
+</section>
+
+<section class="stack" data-state="sampling" hidden>
+  <ul class="list" aria-label="待抽检题目">
+    <li class="list-item"><span class="list-item__main"><span class="list-item__title">果汁分量</span><br><span class="list-item__desc">数学 · 已发布版本 1</span></span><span class="tag tag--pending">待抽检</span></li>
+  </ul>
+  <article class="card stack">
+    <h2 class="card__title">核对已发布版本</h2>
+    <p class="question-stem">每份果汁 0.35 升，4 份一共多少升？</p>
+    <div class="formula formula--block"><span class="math">0.35 × 4 = 1.4</span></div>
+    <div class="grid-2">
+      <div class="stat"><span class="stat__label">已发布答案</span><strong>1.4 升</strong></div>
+      <div class="stat"><span class="stat__label">程序重算</span><strong>1.4 升</strong></div>
+    </div>
+    <div class="stack stack--sm">
+      <button type="button" class="btn btn--primary btn--block" data-next="sampling-passed">无误，通过抽检</button>
+      <button type="button" class="btn btn--danger-ghost btn--block" data-open="p05-retire">发现错误，立即下架</button>
+    </div>
+  </article>
+</section>
+  </main>
+
+  <div data-state="default prompt-paused trace-expired trace-no-response trace-missing sampling"><div class="drawer-mask" id="p05-trace" hidden>
+  <section class="drawer" role="dialog" aria-modal="true" aria-labelledby="p05-trace-title">
+    <header class="drawer__header"><h2 class="drawer__title" id="p05-trace-title">AI 原始输出</h2><button type="button" class="btn btn--text btn--icon" data-close="p05-trace" aria-label="关闭AI 原始输出"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></header>
+    <div class="drawer__body stack">
+      <dl class="drawer__meta">
+  <dt>场景</dt><dd>数学变式出题</dd>
+  <dt>模型</dt><dd>示例文本模型 A</dd>
+  <dt>Prompt</dt><dd>generate-demo-v5</dd>
+  <dt>置信度</dt><dd>0.95</dd>
+  <dt>调用时间</dt><dd><span data-state="trace-expired" hidden>5 月 31 日 17:40</span><span data-state="default prompt-paused sampling trace-no-response trace-missing">12 月 5 日 17:40</span></dd>
+</dl>
+<pre class="code-block" data-state="default">{"stem":"18.6 米彩绳平均分成 3 段，每段多长？","answer":"6.4 米"}</pre>
+<pre class="code-block" data-state="prompt-paused" hidden>{"stem":"18.6 米水渠等分成 3 段，每段多长？","answer":"6.2 米"}</pre>
+<pre class="code-block" data-state="sampling" hidden>{"stem":"每份果汁 0.35 升，4 份一共多少升？","answer":"1.4 升"}</pre>
+<div data-state="trace-expired" hidden><div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg><div class="alert__body">原始输出已过期，调用元数据和审核记录仍可查看。</div></div></div>
+<div data-state="trace-no-response" hidden><div class="alert alert--neutral"><svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg><div class="alert__body">该次调用未收到模型响应。</div></div></div>
+<div data-state="trace-missing" hidden><div class="alert alert--warning"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg><div class="alert__body">原始输出暂不可用，调用元数据仍可查看。</div></div></div>
+    </div>
+  </section>
+</div></div>
+  <div data-state="default prompt-paused trace-expired trace-no-response trace-missing">
+
+<div class="modal-mask" id="p05-reject" hidden>
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="p05-reject-title" data-result="rejected">
+    <h2 class="modal__title" id="p05-reject-title">驳回这道题</h2>
+    <div class="modal__body stack stack--sm"><label class="field"><span class="field__label">驳回原因</span><select class="select" required><option value="">请选择</option><option value="conditions">必要条件不足</option><option value="ambiguity">题意有歧义</option><option value="scope">超出教材范围</option></select></label></div>
+    <div class="modal__actions"><button type="button" class="btn btn--neutral" data-close="p05-reject">取消</button><button type="submit" class="btn btn--danger">驳回</button></div>
+  </form>
+</div>
+
+<div class="modal-mask" id="p05-edit" hidden>
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="p05-edit-title" data-result="validating">
+    <h2 class="modal__title" id="p05-edit-title">改写并重新校验</h2>
+    <div class="modal__body stack stack--sm"><p>更新题目后，系统将对新版本重新计算和校验。</p><label class="field"><span class="field__label">题干</span><textarea class="textarea" id="p05-edit-stem" required>18.6 米彩绳平均分成 3 段，每段多长？</textarea></label><label class="field"><span class="field__label">参考答案</span><input class="input" id="p05-edit-answer" value="6.4 米" required></label></div>
+    <div class="modal__actions"><button type="button" class="btn btn--neutral" data-close="p05-edit">取消</button><button type="submit" class="btn btn--primary">提交复验</button></div>
+  </form>
+</div>
+  </div>
+  <div data-state="sampling">
+
+<div class="modal-mask" id="p05-retire" hidden>
+  <form class="modal" role="dialog" aria-modal="true" aria-labelledby="p05-retire-title" data-result="retired">
+    <h2 class="modal__title" id="p05-retire-title">立即下架这个版本？</h2>
+    <div class="modal__body stack stack--sm"><p>下架立即生效，系统同时暂停同一 Prompt 的自动发布。</p><label class="field"><span class="field__label">下架原因</span><select class="select" required><option value="">请选择</option><option value="wrong_answer">答案有误</option><option value="scope">超出教材范围</option><option value="ambiguity">题意有歧义</option></select></label></div>
+    <div class="modal__actions"><button type="button" class="btn btn--neutral" data-close="p05-retire">取消</button><button type="submit" class="btn btn--danger">确认下架</button></div>
+  </form>
+</div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const picker = document.querySelector(".proto-bar select");
+  const trace = document.querySelector("#p05-trace");
+  const dialogs = document.querySelectorAll(".modal-mask");
+  function drawState() {
+    trace.hidden = !picker.value.startsWith("trace-");
+    dialogs.forEach(dialog => {
+      dialog.hidden = true;
+      dialog.querySelector("form").reset();
+    });
+  }
+  function go(state) {
+    picker.value = state;
+    picker.dispatchEvent(new Event("change"));
+    document.querySelector(".proto-phone").scrollTop = 0;
+    window.scrollTo(0, 0);
+  }
+
+  picker.addEventListener("change", drawState);
+  drawState();
+  document.querySelector('[data-open="p05-edit"]').addEventListener("click", () => {
+    const stem = document.querySelector("#p05-detail").closest("section").querySelector(".question-stem:not([hidden])");
+    document.querySelector("#p05-edit-stem").value = stem.textContent;
+    document.querySelector("#p05-edit-answer").value = picker.value === "prompt-paused" ? "6.2 米" : "6.4 米";
+  });
+  document.querySelectorAll("[data-next]").forEach(control => {
+    control.addEventListener("click", () => go(control.dataset.next));
+  });
+  document.querySelectorAll("form[data-result]").forEach(form => {
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      go(form.dataset.result);
+    });
+  });
+});
+</script>
+</body>
+</html>

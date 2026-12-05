@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>P-P03 识别确认队列</title>
+  <meta name="proto-states" content="default=按来源分组;loading=加载中;empty=队列为空;error=请求失败;offline=离线;forbidden=无权限;processing=识别中;awaiting-auth=待授权;blocked-pii=隐私拦截;revoked=已作废;local-only=仅本地 OCR;failed=识别失败;done=识别完成;ready-to-confirm=可一键确认;pending-review=待确认;unrecognizable=无法识别;discarded=已丢弃;confirmed=已入库;auto-confirmed=自动入库待确认;maintenance=系统维护">
+  <link rel="stylesheet" href="../assets/tokens.css">
+  <link rel="stylesheet" href="../assets/components.css">
+  <script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P03" data-page-title="识别确认队列" data-doc="docs/13 §8.2" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar" style="position: static">
+  <a class="navbar__back" href="p01-home.html" aria-label="返回家长工作台"><svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg></a>
+  <h1 class="navbar__title">识别确认队列</h1>
+  <span class="navbar__spacer" aria-hidden="true"></span>
+</header>
+  <main class="page stack stack--lg">
+    <section class="card stack" data-state="loading" aria-busy="true" hidden>
+  <span class="sr-only">正在加载上传批次</span>
+  <span class="skeleton skeleton--title skeleton--w60"></span>
+  <span class="skeleton skeleton--text"></span>
+  <span class="skeleton skeleton--text skeleton--w80"></span>
+</section>
+    <section class="card empty" data-state="empty" hidden>
+  <span class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg></span>
+  <h2 class="empty__title">没有待确认的识别结果</h2>
+  <p class="empty__desc">新的识别结果会按来源试卷显示。</p>
+  <div class="empty__action"><button type="button" class="btn btn--primary" data-route="/p/capture" data-toast="前往 拍错题（/p/capture）"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-camera"></use></svg> 拍错题</button></div>
+</section>
+    <section class="card error-block" data-state="error" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></span>
+  <h2 class="error-block__title">识别队列加载失败</h2>
+  <p class="error-block__desc">请重试。单张图片的识别失败会显示在对应的上传记录里。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p03-recognition-queue.html">重试</a></div>
+  <p class="error-block__code">请求编号 DEMO-QUEUE</p>
+</section>
+    <section class="card error-block" data-state="forbidden" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></span>
+  <h2 class="error-block__title">无法查看识别队列</h2>
+  <p class="error-block__desc">请用当前孩子的监护人账号登录。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p01-home.html">回到首页</a></div>
+</section>
+    <section class="card error-block" data-state="maintenance" hidden>
+  <span class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-settings"></use></svg></span>
+  <h2 class="error-block__title">系统维护中</h2>
+  <p class="error-block__desc">恢复开放后可以继续处理。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="p03-recognition-queue.html">刷新</a></div>
+</section>
+    <div class="offline-bar" style="position: static; border-radius: var(--r-md)" data-state="offline" hidden><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>已离线，暂停重试和提交。</span></div>
+    <section class="card stack stack--sm" data-state="offline" hidden>
+      <h2 class="card__title">数学随堂练习</h2>
+      <div class="row row--between"><span>第 1 页 · 第 1 题</span><span class="tag tag--pending">待确认</span></div>
+      <p class="t-caption">联网后可继续核对。</p>
+    </section>
+    <div data-state="default ready-to-confirm pending-review processing local-only done discarded">
+      <section class="card stack" aria-label="数学随堂练习">
+  <header class="row row--between"><h2 class="card__title">数学随堂练习</h2><span class="t-caption">2 张 · 12 月 5 日</span></header>
+  <ul class="list">
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="default ready-to-confirm">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">第 1 页 · 第 1 题</p><span class="tag tag--primary">可一键确认</span></div>
+    <p class="list-item__desc">分数加法 · 识别字段均已达标</p>
+    <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html">去确认</a></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="default pending-review">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">第 2 页 · 第 2 题</p><span class="tag tag--pending">待确认</span></div>
+    <p class="list-item__desc">红笔批改与重算结果冲突</p>
+    <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html?state=red-pen-conflict">核对题目</a></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="processing">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">第 2 页</p><span class="tag tag--info">识别中</span></div>
+    <p class="list-item__desc">正在复核 · 可以先离开。</p>
+    <div class="row"><div class="progress progress--on-surface" role="progressbar" aria-label="正在复核"><div class="progress__bar progress__bar--indeterminate"></div></div></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="local-only">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">第 2 页</p><span class="tag tag--info">仅本地 OCR</span></div>
+    <p class="list-item__desc">已提取文字和配图，需要人工补全答案与知识点。</p>
+    <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html?state=figure-pending">补全题目</a></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="done">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">第 2 页</p><span class="tag tag--success">识别完成</span></div>
+    <p class="list-item__desc">题目和配图已就绪，可继续核对。</p>
+    <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html">去确认</a></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="discarded">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">第 1 页 · 第 2 题</p><span class="tag tag--fact">已丢弃</span></div>
+    <p class="list-item__desc">处理结果：重复上传。</p>
+
+  </div>
+</li>
+  </ul>
+</section>
+    </div>
+    <div data-state="default awaiting-auth blocked-pii failed revoked unrecognizable confirmed auto-confirmed">
+      <section class="card stack" aria-label="独立上传">
+  <header class="row row--between"><h2 class="card__title">独立上传</h2><span class="t-caption">数学</span></header>
+  <ul class="list">
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="default awaiting-auth">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:10</p><span class="tag tag--pending">待授权</span></div>
+    <p class="list-item__desc">示例图片服务 A 尚无授权，本次图片未发送。</p>
+    <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/me/privacy" data-toast="前往 隐私与授权（/p/me/privacy）">去授权</button><button type="button" class="btn btn--text" data-route="/p/capture" data-toast="前往 拍错题 · 手工录入（/p/capture）">改手动录入</button></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="default blocked-pii">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:20</p><span class="tag tag--pending">隐私拦截</span></div>
+    <p class="list-item__desc">检测到疑似个人信息。本次图片未发送。</p>
+    <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/capture" data-toast="前往 拍错题 · 遮挡个人信息（/p/capture）">涂黑后重传</button><button type="button" class="btn btn--text" data-route="/p/capture" data-toast="前往 拍错题 · 手工录入（/p/capture）">改手动录入</button></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="failed">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:20</p><span class="tag tag--pending">识别失败</span></div>
+    <p class="list-item__desc">原因：识别超时。这次失败只影响当前图片。</p>
+    <div class="row"><a class="btn btn--secondary" href="?state=processing">重试</a><button type="button" class="btn btn--text" data-route="/p/capture" data-toast="前往 拍错题 · 手工录入（/p/capture）">改手动录入</button></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="revoked">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:20</p><span class="tag tag--fact">已作废</span></div>
+    <p class="list-item__desc">该厂商授权已撤回。若要继续，请重新提交图片。</p>
+    <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/capture" data-toast="前往 拍错题（/p/capture）">重拍或选图</button><button type="button" class="btn btn--text" data-route="/p/capture" data-toast="前往 拍错题 · 手工录入（/p/capture）">改手动录入</button></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="unrecognizable">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:20</p><span class="tag tag--pending">无法识别</span></div>
+    <p class="list-item__desc">拍摄较模糊，题目条件不完整。请拍清题干和配图。</p>
+    <div class="row"><button type="button" class="btn btn--secondary" data-route="/p/capture" data-toast="前往 拍错题（/p/capture）">重拍或选图</button><button type="button" class="btn btn--text" data-route="/p/capture" data-toast="前往 拍错题 · 手工录入（/p/capture）">改手动录入</button></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="confirmed">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:20</p><span class="tag tag--success">已入库</span></div>
+    <p class="list-item__desc">识别结果已形成错题记录。</p>
+    <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html?state=confirmed">查看入库结果</a></div>
+  </div>
+</li>
+    <li class="list-item" style="padding-inline: 0; align-items: stretch" data-state="auto-confirmed">
+  <div class="list-item__main stack stack--sm">
+    <div class="row row--between"><p class="list-item__title">12 月 5 日 · 18:20</p><span class="tag tag--pending">待家长确认</span></div>
+    <p class="list-item__desc">高置信度题已自动入库，家长确认后可用于组卷。</p>
+    <div class="row"><a class="btn btn--secondary" href="p04-recognition-confirm.html?state=auto-confirmed">去核对</a></div>
+  </div>
+</li>
+  </ul>
+</section>
+    </div>
+  </main>
+</div>
+</body>
+</html>
