@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-P05（管理端） 题目审核与抽检</title>
+<meta name="proto-states" content="default=公共题待审核;public-validating=公共题校验中;public-approve-validating=公共题认可后重校;public-not-run=公共题校验待重试;public-verified=公共题已发布;public-rejected=公共题已驳回;public-retired=公共题已下架;public-conflict=公共题版本冲突;ai-needs-review=监护学生 AI 题待审核;prompt-paused=Prompt 已暂停;ai-validating=AI 题校验中;ai-approve-validating=AI 题认可后重校;sampling=已发布待抽检;sampling-passed=抽检通过;sampling-failed=抽检失败并下架;ai-rejected=AI 题已驳回;trace-expired=AI 原始输出过期;guardian-required=无学生监护权限;loading=加载中;empty=空;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+<style>
+  dialog.modal-mask, dialog.drawer-mask {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+  }
+  dialog.drawer-mask { padding: 0; }
+  dialog.modal-mask:not([open]), dialog.drawer-mask:not([open]), dialog::backdrop { display: none; }
+  .modal-mask > .modal { max-height: 100%; overflow: auto; }
+  main .table th, main .table td { padding-block: var(--sp-2); }
+</style>
+</head>
+<body data-page="P-P05（管理端）" data-page-title="题目审核与抽检" data-doc="docs/13 §10.2" data-device="desktop" data-audience="admin">
+<div class="admin-layout" data-state="default public-validating public-not-run public-verified public-rejected public-retired public-conflict ai-needs-review prompt-paused ai-validating sampling sampling-passed sampling-failed ai-rejected trace-expired guardian-required loading empty error offline public-approve-validating ai-approve-validating">
+<nav class="admin-sidebar" aria-label="管理端菜单">
+  <div class="admin-sidebar__item"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-settings"></use></svg><strong>系统管理</strong></div>
+  <div class="admin-sidebar__group">概览</div>
+  <div class="admin-sidebar__group">教材与知识点</div>
+  <div class="admin-sidebar__group">题库管理</div>
+  <a class="admin-sidebar__item is-active" aria-current="page" href="a-question-review.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-todo"></use></svg>题目审核与抽检</a>
+  <div class="admin-sidebar__group">AI 模型与调用</div>
+  <a class="admin-sidebar__item" href="a09-providers.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-settings"></use></svg>厂商、模型与清单</a>
+  <div class="admin-sidebar__group">用户与学生</div>
+  <div class="admin-sidebar__group">数据与安全</div>
+  <a class="admin-sidebar__item" href="a14-backup.html"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"></use></svg>备份与还原</a>
+</nav>
+<main class="admin-main">
+  <nav class="breadcrumb" aria-label="面包屑">
+  <span>管理端</span><span aria-hidden="true">/</span><span>题库管理</span><span aria-hidden="true">/</span><span aria-current="page">题目审核与抽检</span>
+</nav>
+  <div class="stack stack--lg">
+    <h1 class="t-title">题目审核与抽检</h1>
+<section data-state="default public-validating public-not-run public-conflict public-verified public-rejected public-retired public-approve-validating">
+<div class="stack">
+  <nav class="tabs" aria-label="题库范围">
+  <a class="tabs__item is-active" aria-current="page" href="?state=default" style="text-decoration: none">公共题库</a>
+  <a class="tabs__item" href="?state=ai-needs-review" style="text-decoration: none">监护学生的 AI 题</a>
+</nav>
+  <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); align-items: start">
+    <aside class="card stack" aria-label="公共题队列">
+  <h2 class="t-subtitle">公共题队列</h2>
+  <section data-state="default public-validating public-not-run public-conflict public-approve-validating">
+<nav class="tabs" aria-label="题目队列">
+  <a class="tabs__item is-active" aria-current="page" href="?state=default" style="text-decoration: none">待审核</a>
+  <a class="tabs__item" href="?state=public-verified" style="text-decoration: none">已发布</a>
+  <a class="tabs__item" href="?state=public-rejected" style="text-decoration: none">审核历史</a>
+</nav>
+</section>
+  <section data-state="public-verified" hidden>
+<nav class="tabs" aria-label="题目队列">
+  <a class="tabs__item" href="?state=default" style="text-decoration: none">待审核</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=public-verified" style="text-decoration: none">已发布</a>
+  <a class="tabs__item" href="?state=public-rejected" style="text-decoration: none">审核历史</a>
+</nav>
+</section>
+  <section data-state="public-rejected public-retired" hidden>
+<nav class="tabs" aria-label="题目队列">
+  <a class="tabs__item" href="?state=default" style="text-decoration: none">待审核</a>
+  <a class="tabs__item" href="?state=public-verified" style="text-decoration: none">已发布</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=public-rejected" style="text-decoration: none">审核历史</a>
+</nav>
+</section>
+  <div class="list">
+    <a class="list-item" href="?state=default" data-state="default public-validating public-not-run public-conflict public-approve-validating">
+    <div class="list-item__main"><p class="list-item__title">收纳盒总价</p><p class="list-item__desc">Q-014 · 手工录入</p></div>
+    <div class="list-item__extra"><span data-state="default public-not-run public-conflict"><span class="tag tag--pending">待审核</span></span><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--info">校验中</span></span></div>
+  </a>
+    <a class="list-item" href="?state=public-verified" data-state="public-verified" hidden>
+    <div class="list-item__main"><p class="list-item__title">收纳盒总价</p><p class="list-item__desc">Q-014 · 手工录入</p></div>
+    <div class="list-item__extra"><span class="tag tag--success">已发布</span></div>
+  </a>
+    <a class="list-item" href="?state=public-rejected" data-state="public-rejected" hidden>
+    <div class="list-item__main"><p class="list-item__title">收纳盒总价</p><p class="list-item__desc">Q-014 · 手工录入</p></div>
+    <div class="list-item__extra"><span class="tag tag--fact">已驳回</span></div>
+  </a>
+    <a class="list-item" href="?state=public-retired" data-state="public-retired" hidden>
+    <div class="list-item__main"><p class="list-item__title">收纳盒总价</p><p class="list-item__desc">Q-014 · 手工录入</p></div>
+    <div class="list-item__extra"><span class="tag tag--fact">已下架</span></div>
+  </a>
+  </div>
+</aside>
+    <article class="card stack" aria-labelledby="public-detail-title">
+  <div class="row row--between">
+    <h2 class="t-subtitle" id="public-detail-title">公共题 <span data-state="default public-validating public-not-run public-conflict public-verified public-rejected public-approve-validating">Q-014</span><span data-state="public-retired" hidden>Q-014</span></h2>
+    <span data-state="default public-conflict"><span class="tag tag--pending">待审核</span></span>
+    <span data-state="public-validating public-approve-validating" hidden><span class="tag tag--info">校验中</span></span>
+    <span data-state="public-not-run" hidden><span class="tag tag--pending">校验待重试</span></span>
+    <span data-state="public-verified" hidden><span class="tag tag--success">已发布</span></span>
+    <span data-state="public-rejected" hidden><span class="tag tag--fact">已驳回</span></span><span data-state="public-retired" hidden><span class="tag tag--fact">已下架</span></span>
+  </div>
+  <p class="t-caption">数学 · 应用题 · 小数乘整数</p>
+  <p class="question-stem"><span data-state="default public-validating public-not-run public-conflict public-verified public-rejected public-approve-validating">每个收纳盒售价 3.60 元，买 4 个共需多少元？</span><span data-state="public-retired" hidden>每个收纳盒售价 3.60 元，买 4 个共需多少元？</span></p>
+  <p>申报答案 <strong><span data-state="default public-rejected public-conflict public-approve-validating">12.40 元</span><span data-state="public-validating public-not-run public-verified public-retired" hidden>14.40 元</span></strong></p>
+  <section data-state="default">
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">答案重算不一致</p><p>改写或认可后必须返回校验。</p></div>
+</div>
+</section>
+  <section data-state="public-conflict" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-refresh"></use></svg>
+  <div class="alert__body"><p class="alert__title">题目版本已更新</p><p>请刷新并重新查看题面、校验结果和可用操作。</p></div>
+</div>
+</section>
+  <section data-state="public-validating public-approve-validating" hidden>
+<div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">已开启新一轮校验</p><p>结果会随校验轮次更新。</p></div>
+</div>
+</section>
+  <section data-state="public-not-run" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">程序重算尚未运行</p><p>处理任务故障后可对当前版本重新发起校验。</p></div>
+</div>
+</section>
+  <section data-state="public-rejected" hidden>
+<div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <div class="alert__body"><p class="alert__title">已驳回</p><p>申报答案与程序重算结果不一致。</p></div>
+</div>
+</section>
+  <section data-state="public-retired" hidden>
+<div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <div class="alert__body"><p class="alert__title">此版本已退出练习、选题和打印</p><p>可在审核记录中查询操作原因。</p></div>
+</div>
+</section>
+  <p class="t-caption">解析：单价乘数量，3.60 × 4 = 14.40（元）。</p>
+  <div class="row row--between"><h3 class="t-body">当前版本校验</h3><span class="t-caption">版本 3 · 当前轮次</span></div>
+  <div class="table-wrap">
+  <table class="table" aria-label="七项校验结果">
+    <thead><tr><th scope="col">校验项</th><th scope="col">结果</th><th scope="col">依据</th></tr></thead>
+    <tbody>
+      <tr><td>题面与条件槽</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired default public-rejected public-conflict public-not-run"><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>题意与条件核对</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired default public-rejected public-conflict public-not-run"><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>程序重算</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired" hidden><span class="tag tag--success">通过</span></span><span data-state="default public-rejected public-conflict"><span class="tag tag--danger">失败</span></span><span data-state="public-not-run" hidden><span class="tag tag--pending">未运行</span></span></td><td><span data-state="public-verified public-retired default public-rejected public-conflict">重算为 14.40 元</span></td></tr>
+      <tr><td>选项唯一性</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired default public-rejected public-conflict public-not-run"><span class="tag tag--fact">不适用</span></span></td><td>—</td></tr>
+      <tr><td>教材范围</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired default public-rejected public-conflict public-not-run"><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>知识点匹配</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired default public-rejected public-conflict public-not-run"><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>相似度与去重</td><td><span data-state="public-validating public-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="public-verified public-retired default public-rejected public-conflict public-not-run"><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+    </tbody>
+  </table>
+</div>
+  <div class="row" data-state="default"><button class="btn btn--primary" type="button" data-dialog="public-approve">认可并重新校验</button><button class="btn btn--secondary" type="button" data-dialog="public-edit">改写并重新校验</button><button class="btn btn--danger-ghost" type="button" data-dialog="public-reject">驳回</button></div>
+  <div class="row" data-state="public-verified" hidden><button class="btn btn--secondary" type="button" data-dialog="public-edit">修改为新版本</button><button class="btn btn--danger-ghost" type="button" data-dialog="public-retire">下架公共题</button></div>
+  <div class="row" data-state="public-not-run" hidden><a class="btn btn--primary" href="?state=public-validating">重新发起校验</a></div>
+  <div class="row" data-state="public-validating" hidden><a class="btn btn--primary" href="?state=public-verified">刷新校验状态</a></div>
+  <div class="row" data-state="public-approve-validating" hidden><a class="btn btn--primary" href="?state=default">刷新校验状态</a></div>
+  <div class="row" data-state="public-conflict" hidden><a class="btn btn--primary" href="?state=default">重新加载详情</a></div>
+</article>
+  </div>
+</div>
+</section>
+<section data-state="ai-needs-review prompt-paused ai-validating ai-approve-validating ai-rejected sampling sampling-passed sampling-failed" hidden>
+<div class="stack">
+  <nav class="tabs" aria-label="题库范围">
+  <a class="tabs__item" href="?state=default" style="text-decoration: none">公共题库</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review" style="text-decoration: none">监护学生的 AI 题</a>
+</nav>
+  <div style="display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--sp-4); align-items: start">
+    <aside class="card stack" aria-label="小禾的 AI 题队列">
+  <div class="row row--between"><h2 class="t-subtitle">AI 题目队列</h2><span class="tag tag--info">小禾 · 当前监护</span></div>
+  <section data-state="ai-needs-review prompt-paused ai-validating ai-rejected ai-approve-validating" hidden>
+<nav class="tabs" aria-label="题目队列">
+  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review" style="text-decoration: none">待审核</a>
+  <a class="tabs__item" href="?state=sampling" style="text-decoration: none">已发布抽检</a>
+</nav>
+</section>
+  <section data-state="sampling sampling-passed sampling-failed" hidden>
+<nav class="tabs" aria-label="题目队列">
+  <a class="tabs__item" href="?state=ai-needs-review" style="text-decoration: none">待审核</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=sampling" style="text-decoration: none">已发布抽检</a>
+</nav>
+</section>
+  <div class="list">
+    <a class="list-item" href="?state=ai-needs-review" data-state="ai-needs-review prompt-paused ai-validating ai-rejected ai-approve-validating" hidden>
+    <div class="list-item__main"><p class="list-item__title">节日卡材料费</p><p class="list-item__desc">AI 题 · 数学</p></div>
+    <div class="list-item__extra"><span data-state="ai-needs-review prompt-paused" hidden><span class="tag tag--pending">待审核</span></span><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--info">校验中</span></span><span data-state="ai-rejected" hidden><span class="tag tag--fact">已驳回</span></span></div>
+  </a>
+    <a class="list-item" href="?state=prompt-paused" data-state="ai-needs-review prompt-paused ai-validating ai-rejected ai-approve-validating" hidden>
+    <div class="list-item__main"><p class="list-item__title">手工卡片拼贴</p><p class="list-item__desc">AI 题 · 数学</p></div>
+    <div class="list-item__extra"><span class="tag tag--pending">Prompt 暂停</span></div>
+  </a>
+    <a class="list-item" href="?state=sampling" data-state="sampling sampling-passed sampling-failed" hidden>
+    <div class="list-item__main"><p class="list-item__title">节日卡材料费</p><p class="list-item__desc">AI 题 · 数学</p></div>
+    <div class="list-item__extra"><span data-state="sampling" hidden><span class="tag tag--pending">待抽检</span></span><span data-state="sampling-passed" hidden><span class="tag tag--success">通过</span></span><span data-state="sampling-failed" hidden><span class="tag tag--fact">已下架</span></span></div>
+  </a>
+  </div>
+</aside>
+    <article class="card stack">
+  <div class="row row--between">
+    <h2 class="t-subtitle">AI 题 · <span data-state="ai-needs-review ai-validating ai-approve-validating ai-rejected sampling sampling-passed sampling-failed" hidden>节日卡材料费</span><span data-state="prompt-paused" hidden>手工卡片拼贴</span></h2>
+    <div class="row">
+      <span data-state="ai-needs-review prompt-paused" hidden><span class="tag tag--pending">待审核</span></span><span data-state="prompt-paused" hidden><span class="tag tag--pending">Prompt 暂停</span></span>
+      <span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--info">校验中</span></span><span data-state="ai-rejected" hidden><span class="tag tag--fact">已驳回</span></span>
+      <span data-state="sampling sampling-passed" hidden><span class="tag tag--success">已发布</span></span><span data-state="sampling" hidden><span class="tag tag--pending">待抽检</span></span>
+      <span data-state="sampling-passed" hidden><span class="tag tag--success">抽检通过</span></span><span data-state="sampling-failed" hidden><span class="tag tag--fact">已下架</span> <span class="tag tag--danger">抽检失败</span></span>
+    </div>
+  </div>
+  <p class="t-caption">数学 · 应用题 · 小数乘整数</p>
+  <p class="question-stem"><span data-state="ai-needs-review ai-validating ai-approve-validating ai-rejected sampling sampling-passed sampling-failed" hidden>制作一张节日卡要用 2.40 元材料，做 5 张共需多少元？</span><span data-state="prompt-paused" hidden>一组拼贴贴纸售价 1.50 元。买 8 组要花多少钱？</span></p>
+  <p>申报答案 <strong><span data-state="ai-needs-review ai-rejected ai-approve-validating" hidden>11.00 元</span><span data-state="prompt-paused ai-validating sampling sampling-passed sampling-failed" hidden>12.00 元</span></strong></p>
+  <section data-state="ai-needs-review" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">重算发现答案不一致</p><p>数学题确认后仍须重新校验。</p></div>
+</div>
+</section>
+  <section data-state="prompt-paused" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">所属 Prompt 已暂停自动发布</p><p>即使通过重算，题目也仍待审核。Prompt 恢复由 P-A11 处理。</p></div>
+</div>
+</section>
+  <section data-state="ai-validating ai-approve-validating" hidden>
+<div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+  <div class="alert__body"><p class="alert__title">重新校验进行中</p><p>当前版本通过全部检查且 Prompt 可发布后，题目才能使用。</p></div>
+</div>
+</section>
+  <section data-state="sampling-passed" hidden>
+<div class="alert alert--success">
+  <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+  <div class="alert__body"><p class="alert__title">本版本抽检通过</p><p>该题仍可用于练习与选题。</p></div>
+</div>
+</section>
+  <section data-state="sampling-failed" hidden>
+<div class="alert alert--warning">
+  <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+  <div class="alert__body"><p class="alert__title">同一 Prompt 版本已暂停自动发布</p><p>此次抽检判错的版本已下架。关联作答与报告进入重算。</p></div>
+</div>
+</section>
+  <p class="t-caption" data-state="ai-needs-review ai-validating ai-approve-validating ai-rejected sampling sampling-passed sampling-failed" hidden>解析：每张卡片的材料费乘张数，2.40 × 5 = 12.00（元）。</p>
+  <p class="t-caption" data-state="prompt-paused" hidden>解析：每组的价格乘组数，1.50 × 8 = 12.00（元）。</p>
+  <div class="row row--between"><h3 class="t-body">最终版本校验</h3><span class="t-caption">版本 2 · generate-question v5</span></div>
+  <div class="table-wrap">
+  <table class="table" aria-label="七项校验结果">
+    <thead><tr><th scope="col">校验项</th><th scope="col">结果</th><th scope="col">依据</th></tr></thead>
+    <tbody>
+      <tr><td>题面与条件槽</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>第二模型审题</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>程序重算</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed" hidden><span class="tag tag--success">通过</span></span><span data-state="ai-needs-review ai-rejected" hidden><span class="tag tag--danger">失败</span></span></td><td><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden>重算为 12.00 元</span></td></tr>
+      <tr><td>选项唯一性</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden><span class="tag tag--fact">不适用</span></span></td><td>—</td></tr>
+      <tr><td>教材范围</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>知识点匹配</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+      <tr><td>相似度与去重</td><td><span data-state="ai-validating ai-approve-validating" hidden><span class="tag tag--fact">待校验</span></span><span data-state="prompt-paused sampling sampling-passed sampling-failed ai-needs-review ai-rejected" hidden><span class="tag tag--success">通过</span></span></td><td>—</td></tr>
+    </tbody>
+  </table>
+</div>
+  <div class="row" data-state="ai-needs-review sampling sampling-passed sampling-failed" hidden><button class="btn btn--text" type="button" data-dialog="trace-dialog">查看 AI 原始输出</button></div>
+  <div class="row" data-state="ai-needs-review" hidden><button class="btn btn--primary" type="button" data-dialog="ai-approve">认可并重新校验</button><button class="btn btn--secondary" type="button" data-dialog="ai-edit">改写并重新校验</button><button class="btn btn--danger-ghost" type="button" data-dialog="ai-reject">驳回</button></div>
+  <div class="row" data-state="prompt-paused" hidden><button class="btn btn--primary" type="button" data-dialog="ai-approve-paused">认可并重新校验</button><button class="btn btn--secondary" type="button" data-dialog="ai-edit-paused">改写并重新校验</button><button class="btn btn--danger-ghost" type="button" data-dialog="ai-reject">驳回</button></div>
+  <div class="row" data-state="ai-validating" hidden><a class="btn btn--primary" href="?state=sampling">刷新校验状态</a></div>
+  <div class="row" data-state="ai-approve-validating" hidden><a class="btn btn--primary" href="?state=ai-needs-review">刷新校验状态</a></div>
+  <div class="row" data-state="sampling" hidden><button class="btn btn--primary" type="button" data-dialog="accept-sample">无误通过抽检</button><button class="btn btn--danger-ghost" type="button" data-dialog="retire-sample">发现错误 · 下架</button></div>
+</article>
+  </div>
+</div>
+</section>
+<section data-state="trace-expired" hidden>
+<section class="drawer drawer--inline" aria-labelledby="trace-expired-title">
+    <div class="drawer__header"><h2 class="drawer__title" id="trace-expired-title">AI 原始输出</h2><a class="btn btn--text" href="?state=ai-needs-review">返回题目</a></div>
+    <div class="drawer__body stack"><dl class="drawer__meta">
+  <dt>场景</dt><dd>题目生成</dd>
+  <dt>模型</dt><dd>demo-text-v2</dd>
+  <dt>Prompt</dt><dd>generate-question v5</dd>
+  <dt>时间</dt><dd>2026-12-05 10:12</dd>
+</dl><div class="alert alert--neutral">
+  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+  <div class="alert__body"><p class="alert__title">原始输出已过期</p><p>调用元数据仍可查看。</p></div>
+</div></div>
+  </section>
+</section>
+<section data-state="guardian-required" hidden>
+<div class="stack"><nav class="tabs" aria-label="题库范围">
+  <a class="tabs__item" href="?state=default" style="text-decoration: none">公共题库</a>
+  <a class="tabs__item is-active" aria-current="page" href="?state=ai-needs-review" style="text-decoration: none">监护学生的 AI 题</a>
+</nav><div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+  <h2 class="error-block__title">没有这个学生的监护权限</h2>
+  <p class="error-block__desc">可以处理公共题库，或在概览与 Prompt 管理页查看汇总。</p>
+  <div class="error-block__action"><a class="btn btn--primary" href="?state=default">返回公共题库</a></div>
+</div></div>
+</section>
+<section data-state="loading" hidden>
+<div class="card stack" role="status" aria-label="正在加载审核队列与题目详情">
+  <span class="skeleton skeleton--title" aria-hidden="true"></span>
+  <span class="skeleton skeleton--text skeleton--w80" aria-hidden="true"></span>
+  <div class="grid-2" aria-hidden="true">
+    <div class="skeleton skeleton--block"></div>
+    <div class="skeleton skeleton--block"></div>
+  </div>
+</div>
+</section>
+<section data-state="empty" hidden>
+<div class="empty">
+  <div class="empty__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-filter"></use></svg></div>
+  <h2 class="empty__title">这一队列暂无题目</h2>
+  <p class="empty__desc">有新题需要审核或抽检时，会出现在相应队列。</p>
+  <div class="empty__action"><a class="btn btn--secondary" href="?state=public-verified">查看已发布公共题</a></div>
+</div>
+</section>
+<section data-state="error" hidden>
+<div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+  <h2 class="error-block__title">读取审核队列失败</h2>
+  <p class="error-block__desc">请重新加载后核对版本。</p>
+  <div class="error-block__action"><a class="btn btn--primary" href="?state=default">重试</a></div>
+</div>
+</section>
+<section data-state="offline" hidden>
+<div class="offline-bar" style="position: static" role="status"><svg class="icon" aria-hidden="true"><use href="#i-wifi-off"></use></svg><span>网络离线，审核决定暂不可提交。</span></div>
+<div class="row" style="margin-top: var(--sp-3)"><button class="btn btn--primary" type="button" disabled>提交审核</button><a class="btn btn--text" href="?state=default">重试</a></div>
+</section>
+  </div>
+</main>
+</div>
+<main class="page" data-state="forbidden" hidden>
+  <div class="error-block">
+  <div class="error-block__icon"><svg class="icon icon--lg" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+  <h2 class="error-block__title">你没有权限查看此页面</h2>
+  <p class="error-block__desc">此页面仅管理员可访问。</p>
+  <div class="error-block__action"><a class="btn btn--secondary" href="../index.html">返回原型索引</a></div>
+</div>
+</main>
+<dialog class="modal-mask" id="public-approve" aria-labelledby="public-approve-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="public-approve-validating">
+    <h2 class="modal__title" id="public-approve-title">认可并重新校验？</h2>
+    <div class="modal__body">
+      <p>认可后开启新一轮校验。程序重算与其他适用项全部通过后才能发布。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">认可并重新校验</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="public-edit" aria-labelledby="public-edit-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="public-validating">
+    <h2 class="modal__title" id="public-edit-title">改写为新版本</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="public-edit-stem">题干</label>
+        <textarea class="textarea" id="public-edit-stem" rows="2" required>每个收纳盒售价 3.60 元，买 4 个共需多少元？</textarea>
+      </div>
+      <div class="field">
+        <label class="field__label" for="public-edit-answer">申报答案</label>
+        <input class="input" id="public-edit-answer" value="14.40 元" required>
+      </div>
+      <p class="t-hint">改写生成新版本，系统会以最终内容重跑校验。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">重跑校验</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="public-reject" aria-labelledby="public-reject-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="public-rejected">
+    <h2 class="modal__title" id="public-reject-title">驳回公共题</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="public-reject-reason">驳回原因</label>
+        <textarea class="textarea" id="public-reject-reason" rows="2" maxlength="500" required></textarea>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--danger" type="submit">驳回</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="public-retire" aria-labelledby="public-retire-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="public-retired">
+    <h2 class="modal__title" id="public-retire-title">下架此公共题版本？</h2>
+    <div class="modal__body">
+      <p>下架后此版本立即退出练习、选题和打印。</p>
+      <div class="field">
+        <label class="field__label" for="public-retire-reason">下架原因</label>
+        <textarea class="textarea" id="public-retire-reason" rows="2" maxlength="500" required></textarea>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--danger" type="submit">确认下架</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="ai-approve" aria-labelledby="ai-approve-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="ai-approve-validating">
+    <h2 class="modal__title" id="ai-approve-title">认可并重新校验？</h2>
+    <div class="modal__body">
+      <p>程序重算和全部适用项通过，且所属 Prompt 可自动发布时，题目才可使用。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">认可并重新校验</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="ai-edit" aria-labelledby="ai-edit-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="ai-validating">
+    <h2 class="modal__title" id="ai-edit-title">改写 AI 题</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="ai-edit-stem">题干</label>
+        <textarea class="textarea" id="ai-edit-stem" rows="2" required>制作一张节日卡要用 2.40 元材料，做 5 张共需多少元？</textarea>
+      </div>
+      <div class="field">
+        <label class="field__label" for="ai-edit-answer">申报答案</label>
+        <input class="input" id="ai-edit-answer" value="12.00 元" required>
+      </div>
+      <p class="t-hint">改写生成新版本，系统会以最终内容重跑校验。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">重跑校验</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="ai-approve-paused" aria-labelledby="ai-approve-paused-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="prompt-paused">
+    <h2 class="modal__title" id="ai-approve-paused-title">为暂停中的题目重跑校验？</h2>
+    <div class="modal__body">
+      <p>所属 Prompt 暂停期间，题目即使通过程序重算也会回到待审核。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">认可并重新校验</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="ai-edit-paused" aria-labelledby="ai-edit-paused-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="prompt-paused">
+    <h2 class="modal__title" id="ai-edit-paused-title">改写 AI 题</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="ai-edit-paused-stem">题干</label>
+        <textarea class="textarea" id="ai-edit-paused-stem" rows="2" required>一组拼贴贴纸售价 1.50 元。买 8 组要花多少钱？</textarea>
+      </div>
+      <div class="field">
+        <label class="field__label" for="ai-edit-paused-answer">申报答案</label>
+        <input class="input" id="ai-edit-paused-answer" value="12.00 元" required>
+      </div>
+      <p class="t-hint">改写生成新版本，系统会以最终内容重跑校验。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">重跑校验</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="ai-reject" aria-labelledby="ai-reject-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="ai-rejected">
+    <h2 class="modal__title" id="ai-reject-title">驳回 AI 题</h2>
+    <div class="modal__body">
+      <div class="field">
+        <label class="field__label" for="ai-reject-reason">驳回原因</label>
+        <textarea class="textarea" id="ai-reject-reason" rows="2" maxlength="500" required></textarea>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--danger" type="submit">驳回</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="accept-sample" aria-labelledby="accept-sample-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="sampling-passed">
+    <h2 class="modal__title" id="accept-sample-title">确认抽检通过？</h2>
+    <div class="modal__body">
+      <p>请核对正在抽检的版本。通过后保留现有发布状态。</p>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--primary" type="submit">通过抽检</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="modal-mask" id="retire-sample" aria-labelledby="retire-sample-title">
+  <form class="modal" method="dialog" autocomplete="off" data-next-state="sampling-failed">
+    <h2 class="modal__title" id="retire-sample-title">下架此题并暂停自动发布？</h2>
+    <div class="modal__body">
+      <p>此版本会立即退出练习、选题和打印。同一 Prompt 版本的自动发布将暂停。</p>
+      <div class="field">
+        <label class="field__label" for="retire-sample-reason">发现的问题</label>
+        <textarea class="textarea" id="retire-sample-reason" rows="2" maxlength="500" required></textarea>
+      </div>
+    </div>
+    <div class="modal__actions">
+      <button class="btn btn--secondary" type="submit" value="cancel" formnovalidate>取消</button>
+      <button class="btn btn--danger" type="submit">确认下架</button>
+    </div>
+  </form>
+</dialog>
+<dialog class="drawer-mask" id="trace-dialog" aria-labelledby="trace-dialog-title">
+  <div class="drawer">
+    <div class="drawer__header">
+      <h2 class="drawer__title" id="trace-dialog-title">AI 原始输出</h2>
+      <form method="dialog"><button class="btn btn--text btn--icon" aria-label="关闭" type="submit"><svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg></button></form>
+    </div>
+    <div class="drawer__body stack">
+      <dl class="drawer__meta">
+  <dt>场景</dt><dd>题目生成</dd>
+  <dt>模型</dt><dd>demo-text-v2</dd>
+  <dt>Prompt</dt><dd>generate-question v5</dd>
+  <dt>时间</dt><dd>2026-12-05 10:12</dd>
+</dl>
+      <pre class="code-block">{
+  "scene": "generate_question",
+  "schema_version": "demo-v1"
+}</pre>
+      <div><a class="btn btn--text" href="?state=trace-expired">查看到期状态</a></div>
+    </div>
+  </div>
+</dialog>
+<script>
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-dialog]");
+    if (trigger) document.getElementById(trigger.dataset.dialog).showModal();
+  });
+
+  document.querySelectorAll("dialog").forEach((dialog) => {
+    const form = dialog.querySelector("form");
+    if (!form) return;
+
+    dialog.addEventListener("close", () => form.reset());
+    form.addEventListener("submit", (event) => {
+      if (event.submitter?.value === "cancel" || !form.dataset.nextState) return;
+
+      event.preventDefault();
+      const nextState = form.dataset.nextState;
+      dialog.close();
+      location.search = new URLSearchParams({ state: nextState }).toString();
+    });
+  });
+</script>
+</body>
+</html>
