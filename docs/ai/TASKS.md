@@ -10,6 +10,6 @@
 | T003 | 第三阶段：信息架构与核心流程细化 | DONE | T001 | Claude / Codex | Antigravity | 用户 |
 | T004 | 新旧教材一至四年级数学对比，标注“可能未学过”的前置知识点 | DONE | T002 | Claude / Codex | Codex | Claude / 用户 |
 | T005 | 第四阶段：技术选型与架构设计（docs/06） | TODO | T003 | Claude / Codex | | |
-| T006 | 第四阶段：AI 模型接入设计（docs/09） | TODO | T003 | Codex / Claude | | |
+| T006 | 第四阶段：AI 模型接入设计（docs/09） | DONE | T003 | Codex / Claude | Codex | Claude |
 | T007 | 第四阶段：知识掌握度算法设计（docs/11） | TODO | T003 | Claude | | |
 | T008 | 第四阶段：AI 出题与质量校验设计（docs/12） | TODO | T003 | Codex / Claude | | |
