@@ -11,5 +11,5 @@
 | T004 | 新旧教材一至四年级数学对比，标注“可能未学过”的前置知识点 | DONE | T002 | Claude / Codex | Codex | Claude / 用户 |
 | T005 | 第四阶段：技术选型与架构设计（docs/06） | DONE | T003 | Claude / Codex | Claude | Codex（用户决定以 v0.4 合并） |
 | T006 | 第四阶段：AI 模型接入设计（docs/09） | DONE | T003 | Codex / Claude | Codex | Claude |
-| T007 | 第四阶段：知识掌握度算法设计（docs/11） | TODO | T003 | Claude | | |
+| T007 | 第四阶段：知识掌握度算法设计（docs/11） | DONE | T003 | Claude | Claude | Codex（两轮）/ Claude 终审（用户授权） |
 | T008 | 第四阶段：AI 出题与质量校验设计（docs/12） | DONE | T003 | Codex / Claude | Codex | Claude |
