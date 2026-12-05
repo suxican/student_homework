@@ -3,7 +3,7 @@
 > 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-04
-- **更新者**：Claude（Sonnet 5.5，审核 T009 并按用户指示合并到 main）
+- **更新者**：Claude（Sonnet 5.5，执行 T011、修订并按用户指示合并到 main）
 - **当前分支**：`main`（未推送远程）。已建好 worktree：`D:\codespace\student_homework-T009`、`-T010`、`-T011`（分支 `task/T009`～`T011`，均含 READY 状态提交）。
 
 ## 任务状态
@@ -13,19 +13,17 @@
 | T001～T008 | 第二～四阶段 | DONE（第四阶段用户 2026-12-04 验收） | — |
 | T009 | 第四阶段遗留对齐：docs/06 v0.5、docs/05 v0.4、docs/09 | DONE（Claude 审核通过，已合并到 main，合并提交 5b3c5c2；无 P0/P1，P2/P3 意见见任务记录） | 无 |
 | T010 | docs/07-A：profile、curriculum、recognition、mistakes | READY | 无 |
-| T011 | docs/07-B：practice、mastery、review | READY | 无 |
-| T012 | docs/07-C：core、ai、generation、report、printing、ops | TODO | T009 |
+| T011 | docs/07-B：practice、mastery、review | DONE（Antigravity 初审退回，修订后 Claude 复审通过，已合并到 main，合并提交 335364e；跨任务事项见任务记录） | 无 |
+| T012 | docs/07-C：core、ai、generation、report、printing、ops | READY | T009 |
 | T013 | docs/08-A：公共、学生端、家长端 API | TODO | T010～T012 |
 | T014 | docs/08-B：管理端 API | TODO | T010～T012 |
 
 ## 下一步
 
-1. **分派执行 T009、T010、T011（已 READY，可并行）**。给执行者的提示词：
-   - 「读 AGENTS.md，按执行剧本做任务 T009（目录 D:\codespace\student_homework-T009，分支 task/T009）」
+1. **T011 已合并，继续 T010、T012（T009 也已合并）**。给执行者的提示词：
    - 「读 AGENTS.md，按执行剧本做任务 T010（目录 D:\codespace\student_homework-T010，分支 task/T010）」
-   - 「读 AGENTS.md，按执行剧本做任务 T011（目录 D:\codespace\student_homework-T011，分支 task/T011）」
-   建议：T009 给 Claude 或 Codex，T010 给 Codex，T011 给 Claude；审核换另一个工具。
-2. **T009 已合并**，T012 可设为 READY（需规划者或用户确认；`ai-kit task new T012` 建 worktree 后在其中改状态并提交）。T010、T011 已到 REVIEW 阶段的话，先审核。合并者另需：0006 状态改“已采纳”、DECISIONS.md 与 0001 索引、对齐 docs/11 §2.2/§7.5/§8.3（见 T009 跨任务事项）。T009 的 P2 意见（docs/16 挂载划分、维护标记类型等）留给 docs/16。
+   建议：T010 给 Codex；审核换另一个工具。注意 T010 须按 T011 的“给 T010”跨任务事项对齐（`mastered → revoked`、`MistakeErrorRecorded`、原错题只读 DTO 等）。
+2. **T009 已合并，T012 已设 READY**（用户确认；worktree `D:\codespace\student_homework-T012`，分支 `task/T012`，提示词：「读 AGENTS.md，按执行剧本做任务 T012（目录 D:\codespace\student_homework-T012，分支 task/T012）」，建议给 Codex）。T010、T011 已到 REVIEW 阶段的话，先审核。合并者另需：0006 状态改“已采纳”、DECISIONS.md 与 0001 索引、对齐 docs/11 §2.2/§7.5/§8.3（见 T009 跨任务事项）。T009 的 P2 意见（docs/16 挂载划分、维护标记类型等）留给 docs/16。
 3. docs/07 三部分（T010～T012）合并后，T013、T014 设 READY 并行执行。
 4. 合并者职责：更新 docs/07 §2/§16、docs/08 §2/§19 汇总，处理各任务“跨任务事项”，追加 DECISIONS.md 与 0001 索引（0006～0011），更新 PROGRESS/HANDOFF/TASKS。
 

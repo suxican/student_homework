@@ -15,7 +15,7 @@
 | T008 | 第四阶段：AI 出题与质量校验设计（docs/12） | DONE | T003 | Codex / Claude | Codex | Claude |
 | T009 | 第四阶段遗留对齐：docs/06 v0.5、docs/05、docs/09 | DONE | 无 | Claude / Codex | Codex | Claude |
 | T010 | 第五阶段 docs/07-A：账号档案、教材知识点、识别、错题 | READY | 无 | Codex / Claude | | |
-| T011 | 第五阶段 docs/07-B：练习与作答、掌握度、复习 | READY | 无 | Claude | | |
+| T011 | 第五阶段 docs/07-B：练习与作答、掌握度、复习 | DONE | 无 | Claude | Claude | Antigravity（初审，退回修改）/ Claude（复审） |
 | T012 | 第五阶段 docs/07-C：横切、AI、题库出题、报告、打印、运维 | READY | T009 | Codex / Claude | | |
 | T013 | 第五阶段 docs/08-A：公共、学生端、家长端 API | TODO | T010、T011、T012 | Codex / Claude | | |
 | T014 | 第五阶段 docs/08-B：管理端 API | TODO | T010、T011、T012 | Codex / Claude | | |
