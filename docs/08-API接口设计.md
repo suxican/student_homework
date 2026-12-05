@@ -1,6 +1,6 @@
 # 08 API 接口设计
 
-> 状态：v0.1（第五阶段收口：§2、§19 已汇总，§3～§12 来自 T013，§13～§18 来自 T014；第六阶段 T021 按原型缺口补了若干只读字段、1 个列表端点和 API Key 重输密码，决策 0014）
+> 状态：v0.2（T026 补识别读写与答案展开契约；第五阶段收口：§2、§19 已汇总，§3～§12 来自 T013，§13～§18 来自 T014；第六阶段 T021 按原型缺口补了若干只读字段、1 个列表端点和 API Key 重输密码，决策 0014）
 > 分工见 `docs/ai/plans/第五阶段-数据库与API设计.md`。实现阶段改动接口时，先改对应章节，再同步 §2、§19。
 
 ## 1. 总则（所有章节共同遵守）
@@ -60,7 +60,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 | P-S15 | 每日学习任务（V1.1） | §9.3.1～§9.3.2 | §3.1 |
 | P-P01 | 家长首页 | §5.2.2、§10.2.1～§10.2.2 | §3.1 |
 | P-P02 | 待办 | §10.2.1 | §3.1 |
-| P-P03 | 识别确认队列 | §6.3 | §3.1 |
+| P-P03 | 识别确认队列 | §6.3；重涂后读修订 §6.2.4 | §3.1 |
 | P-P04 | 单题确认 | §4.2、§6.4、§12.3 | §3.1 |
 | P-P05 | AI 题审核与抽检 | §7.5、§12.3 | §3.1 |
 | P-P06 | 知识点审核 | §8.3 | §3.1 |
@@ -362,12 +362,13 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - `Box = {x1: float, y1: float, x2: float, y2: float}`，使用归一化坐标并验证边界和面积。`PreprocessParams = {rotation_deg: int, is_auto_deskew: bool, perspective_quad: list[tuple[float, float]] | None, crop_box_norm: Box | None, mask_rects_norm: list[Box]}`，四角按既定顺序指定有效四边形。服务端重编码剥离元数据后再应用处理参数，每次外发重新验证实际裁剪与遮挡。
 - `UploadPurpose = Literal["mistake_scan", "manual_figure", "writing_material"]`。过程照片由 §7.3.4 按题位接收。`UploadView = {id: UUID, purpose: UploadPurpose, exam_batch_id: UUID | None, exam_page_no: int | None, mime_type: str, width_px: int, height_px: int, preprocess_params: PreprocessParams, revision: int, file: FileRef, is_possible_duplicate: bool}`。重复提示来自同生图像指纹，换新键可明确重新上传。
 - `ExamBatch = {id: UUID, title: str, subject: Subject | None, exam_date_at: datetime | None, page_count: int, revision: int}`。多页图片同归 `exam_batch_id`，按 `exam_page_no` 和 ID 稳定展示。
-- `RecognitionState = Literal["queued", "preprocessing", "local_only", "gate_checking", "blocked_pii", "awaiting_auth", "revoked", "recognizing", "fallback_gate", "fallback", "cross_checking", "done", "failed"]`。`RecognitionJobView = {id: UUID, state: RecognitionState, upload_image_id: UUID, exam_batch_id: UUID | None, exam_page_no: int | None, target_vendor_id: UUID | None, revision: int, is_artifact_ready: bool, pii_blocked_boxes: list[{bbox_norm: Box, rule_code: str}], error_code: str | None, error_message: str | None, review_item_count: int, created_at: datetime}`。PII 命中只返回规则类别和坐标。对学生的待授权提示指向联系家长，对家长附厂商入口。
+- `RecognitionState = Literal["queued", "preprocessing", "local_only", "gate_checking", "blocked_pii", "awaiting_auth", "revoked", "recognizing", "fallback_gate", "fallback", "cross_checking", "done", "failed"]`。`RecognitionResultSource = Literal["local_ocr", "vision_model"]`。 `RecognitionJobView = {id: UUID, state: RecognitionState, upload_image_id: UUID, exam_batch_id: UUID | None, exam_page_no: int | None, target_vendor_id: UUID | None, revision: int, upload_revision: int, result_source: RecognitionResultSource | None, is_artifact_ready: bool, pii_blocked_boxes: list[{bbox_norm: Box, rule_code: str}], error_code: str | None, error_message: str | None, review_item_count: int, created_at: datetime}`。`upload_revision` 从当前任务同生源图读取；任务的 `revision` 是独立的并发令牌。仅已发布 `done` 有 `result_source`，与 docs/07 §5.5 一致。PII 命中只返回规则类别和坐标。对学生的待授权提示指向联系家长，对家长附厂商入口。
 - `ReviewState = Literal["ready_to_confirm", "pending_review", "unrecognizable", "discarded", "confirmed"]`。`RecognitionItemSummary = {id: UUID, recognition_task_id: UUID, exam_batch_id: UUID | None, item_order: int, review_state: ReviewState, is_low_confidence: bool, has_red_pen_conflict: bool, has_figure_pending_supplement: bool, unrecognizable_reason: str | None, discard_reason: str | None, confirmed_mistake_id: UUID | None, stem_preview: str | None, can_confirm: bool, source: Source, confidence: float | None, revision: int}`。`confirmed_mistake_id` 供打开已入库记录或确认后打印。`stem_preview` 为清洗后题干的前 40 字摘要，不含答案、不含姓名等去标识前的内容，供首页和队列列表一行展示，免去逐条调 §6.4.1。`can_confirm` 按当前调用者派生：学生为 §6.4.3 学生分支的全部前置条件（开关开启、本人上传、`ready_to_confirm`、字段达标）；家长为 `ready_to_confirm` 或 `pending_review`。它只决定按钮是否显示，实际提交仍由 §6.4.3 重读状态判定（T021 补，来自 T017 跨任务事项 1）。
 - `FigureView = {region_id: UUID, region_kind: Literal["geometry", "table", "diagram"], bbox_norm: Box, supplement_note: str | None, file: FileRef}`。A 阶段配图为裁剪图和人工补录，图中文字或图形推断不作自动评分依据。
 - `RecognitionFieldName = Literal["bbox", "subject", "question_type", "stem", "options", "student_answer", "teacher_mark", "correct_answer", "solution", "primary_kp", "secondary_kps", "difficulty", "cause_candidates"]`。`FieldRef = {sub_index: int, field_name: RecognitionFieldName}`，单问题或整题属性为 0，多小问从 1 起。`FieldValue` 在 DTO 中按 `field_name` 判别，依次为 `Box | Subject | QuestionType | str | list[Option] | str | TeacherMark | str | str | list[KpCandidate] | list[KpCandidate] | int | list[CauseView]`。未知值为 `null`。知识点候选最多 3 项，`KpCandidate = {kp_code: str, name: str, source: Source, confidence: float | None}`，仅已发布版本。
 - `RecognitionField` 在 `FieldRef` 上增加 `{field_value: FieldValue | None, source: Source, confidence: float | None, threshold_applied: float, is_below_threshold: bool}`。监护人详情可附 `initial_ai_value`、`initial_confidence`、`recheck_ai_value`、`recheck_confidence`，预测值供人工对照。`TeacherMark` 为 `Literal["correct", "wrong", "partial", "unseen", "unclear"]`。`unseen` 指图中无明确批改标记，`unclear` 进入人工核查。
-- `RecognitionItemDetail` 在 `RecognitionItemSummary` 上增加 `{upload_image_id: UUID, bbox_norm: Box, files: list[FileRef], figure_regions: list[FigureView], fields: list[RecognitionField], student_draft_causes: list[CauseCode], can_confirm: bool, next_item_id: UUID | None}`。学生预览使用允许披露字段的投影，标准答案和解析留给家长审核或 §6.5.7 的显式查看流程。已入库时跟随错题详情的答案规则。
+- `RecognitionItemDetail` 在 `RecognitionItemSummary` 上增加 `{upload_image_id: UUID, bbox_norm: Box, source_regions: list[RecognitionSourceRegion], files: list[FileRef], figure_regions: list[FigureView], fields: list[RecognitionField], student_draft_causes: list[CauseCode], can_confirm: bool, next_item_id: UUID | None}`。学生预览使用允许披露字段的投影，标准答案和解析留给家长审核或 §6.5.7 的显式查看流程。已入库时跟随错题详情的答案规则。
+- `RecognitionSourceRegion = {region_id: UUID, upload_image_id: UUID, upload_revision: int, bbox_norm: Box, file: FileRef}`。按发布快照顺序返回裁剪区域，首项对应主图；文件入口核验同生候选及区域。存储键和页图摘要仅在服务端使用。
 
 ### 6.2 试卷批次和上传
 
@@ -411,7 +412,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 6.3.1 `GET /students/{student_id}/recognition-tasks`
 
 - 权限 `student_self`、`guardian_of_student` · 页面 `P-S01`、`P-P03`
-- 请求 查询 `{state: list[RecognitionState] | None, exam_batch_id: UUID | None}` 和分页。响应 `200 Page[RecognitionJobView]`，学生只取本人上传，家长可按来源试卷归组。先计算即时状态再筛选。
+- 请求 查询 `{state: list[RecognitionState] | None, exam_batch_id: UUID | None}` 和分页。响应 `200 Page[RecognitionJobView]`，学生只取本人上传，家长可按来源试卷归组。先计算即时状态再筛选。按任务的 `student_id` 与 `upload_image_id` 同时定位源图，返回当前 `upload_revision`，P-P03 用它发起重试。
 - 错误 共用错误。
 - 重输密码 否 · 审计 否 · 作业 否 · 幂等 只读。
 
@@ -425,7 +426,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 6.3.3 `POST /students/{student_id}/recognition-tasks`
 
 - 权限 `student_self`、`guardian_of_student` · 页面 `P-S04`
-- 请求 `{upload_image_id: UUID, upload_revision: int, subject: Subject | None}`。每次一张，只处理同生的 `mistake_scan`。未选学科沿用来源试卷或档案默认学科，固定到该次识别输入。
+- 请求 `{upload_image_id: UUID, upload_revision: int, subject: Subject | None}`。每次一张，只处理同生的 `mistake_scan`。未选学科依次取来源试卷学科或档案默认学科，写入 `subject_snapshot`，同一任务的重试保持该学科。
 - 响应 `202 {job: JobRef, task: RecognitionJobView}`。检查上传用途、上传者和修订，原子写任务与入队意图。一张图只建一个任务。用户提交多图时逐张创建，页面按接受数提示后返回。
 - 错误 `UPLOAD_PURPOSE_INVALID`、`FILE_NOT_READY`、`CONFLICT_REVISION`。后续 `image_gate` 拦截通过 §4.1 返回。
 - 重输密码 否 · 审计 否（外发尝试按 docs/07 §5.8 持久化） · 作业 是（`recognition`） · 幂等 `Idempotency-Key` 与 `(student_id, upload_image_id)` 双重防重。
@@ -434,11 +435,11 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 
 - 权限 `student_self`、`guardian_of_student` · 页面 `P-S01`、`P-S04`、`P-P03`
 - 请求 `{revision: int, upload_revision: int}`。失败可重试。隐私拦截先重新涂黑并提交新上传修订。待授权由家长完成授权或厂商恢复可用后重新触发。已撤回的作业保持作废，重新发起需新提交一份图片。
-- 响应 `202 {job: JobRef, task: RecognitionJobView}`。可重试作业复用任务 ID，本次重入队重建授权快照，领取后增加尝试号。
-- 错误 `IMAGE_GATE_AWAITING_AUTH`、`IMAGE_GATE_REVOKED`、`STATE_CONFLICT`、`CONFLICT_REVISION`。
+- 响应 `202 {job: JobRef, task: RecognitionJobView}`。可重试作业复用任务 ID，重试在同生作用域锁定任务和源图，核验任务 `revision` 与源图 `upload_revision`，再保存当前上传修订和授权快照。重涂后取 §6.2.4 响应中的上传 `revision`。领取后增加尝试号。
+- 错误 `IMAGE_GATE_AWAITING_AUTH`、`IMAGE_GATE_REVOKED`、`STATE_CONFLICT`、`CONFLICT_REVISION`（`detail.field` 为 `revision` 或 `upload_revision`，重新读取 §6.3.1 后再提交）。
 - 重输密码 否 · 审计 否（同 §6.3.3） · 作业 是（`recognition`） · 幂等 `Idempotency-Key` 与可重试状态。
 
-**轮询状态。** `blocked_pii` 对应 `IMAGE_GATE_BLOCKED_PII`，`awaiting_auth` 对应 `IMAGE_GATE_AWAITING_AUTH`，`revoked` 对应 `IMAGE_GATE_REVOKED`。入队成功后通过 `GET /jobs/{id}` 的 `error_code` 返回这些结果。预检拦截的尝试写出零请求数据。主模型切换、重试和视觉复核均按目标厂商重新过门槛。仅第二视觉复核受限且已有本地主结果时，留候选给待确认。无图片模型时走 `local_only`，生成待人工补充的 OCR 草稿。任务到 `done` 且图件发布就绪后开放候选和配图。
+**轮询状态。** `blocked_pii` 对应 `IMAGE_GATE_BLOCKED_PII`，`awaiting_auth` 对应 `IMAGE_GATE_AWAITING_AUTH`，`revoked` 对应 `IMAGE_GATE_REVOKED`。入队成功后通过 `GET /jobs/{id}` 的 `error_code` 返回这些结果。预检拦截的尝试写出零请求数据。主模型切换、重试和视觉复核均按目标厂商重新过门槛。仅第二视觉复核受限且已有本地主结果时，留候选给待确认。无图片模型时走 `local_only`，生成待人工补充的 OCR 草稿。任务到 `done` 且图件发布就绪后开放候选和配图。P-P03 从 §6.3.1 的 `result_source` 识别草稿来源：`local_ocr` 显示“本地 OCR，待人工核对”，`vision_model` 按字段置信度显示后续处理。
 
 ### 6.4 识别确认、合并与拆分
 
@@ -465,7 +466,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - 错误 `CONFIRMATION_REQUIRED`（学生权限开关关闭、或字段仍需家长确认）、`RECOGNITION_INCOMPLETE`、`STATE_CONFLICT`、`CONFLICT_REVISION`。
 - 重输密码 否 · 审计 是 · 作业 否（证据和复习通知由事务 outbox 投递） · 幂等 `Idempotency-Key`，候选行修订与确认绑定防重复落库。
 
-确认时重读状态、关键字段、当前开关和来源。家长可确认已完整核对的 `ready_to_confirm` 与 `pending_review`。学生分支要求 `is_student_confirm_allowed=true`、本账号上传且处于 `ready_to_confirm`，字段达标、无红笔冲突、无待补配图。自动入库也只处理达标题。学生确认和自动入库均以 `is_parent_confirmed=false` 入库，打印前由家长补确认。人工认可和修改记入来源与审计，保留 AI 初值。写错题、错误事件、历史归属和候选确认指针后才生成下一题入口。重复题复用有效卡片并追加本次 `occurrence_no`，每个错误小问一行。证据只走 `MistakeConfirmed`、`MistakeCorrected`、`MistakeEvidenceWithdrawn`，卡片通知按 docs/07 §10.15 另行投递。
+确认时重读状态、关键字段、当前开关和来源。家长可确认已完整核对的 `ready_to_confirm` 与 `pending_review`。学生确认开关默认关闭（§12.1，家长可在 P-P19 设置）。学生分支要求 `is_student_confirm_allowed=true`、本账号上传且处于 `ready_to_confirm`，字段达标、无红笔冲突、无待补配图。自动入库也只处理达标题。学生确认和自动入库均以 `is_parent_confirmed=false` 入库，打印前由家长补确认。人工认可和修改记入来源与审计，保留 AI 初值。写错题、错误事件、历史归属和候选确认指针后才生成下一题入口。重复题复用有效卡片并追加本次 `occurrence_no`，每个错误小问一行。证据只走 `MistakeConfirmed`、`MistakeCorrected`、`MistakeEvidenceWithdrawn`。建卡及启停通知按 docs/07 §10.15 投递，重复拍入不产生额外复习事件。
 
 #### 6.4.4 `POST /students/{student_id}/recognition-items/{item_id}/discard`
 
@@ -478,7 +479,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 6.4.5 `POST /students/{student_id}/recognition-merges`
 
 - 权限 `guardian_of_student` · 页面 `P-P04`
-- 请求 `{item_refs: list[{id: UUID, revision: int}], anchor_item_id: UUID, fields: list[FieldEdit], parts: list[{upload_image_id: UUID, bbox_norm: Box}]}`，至少两条未确认候选。跨页合并仅限同一来源试卷，主条目及各页区域都要核验。
+- 请求 `{item_refs: list[{id: UUID, revision: int}], anchor_item_id: UUID, fields: list[FieldEdit], parts: list[{upload_image_id: UUID, bbox_norm: Box}]}`，至少两条未确认候选。跨页合并仅限同一来源试卷。主条目及各页区域须属于同生所选候选的已发布快照（docs/07 §5.6），第一个区域对应主条目。
 - 响应 `201 RecognitionItemDetail`，合并结果回到人工核对状态。原候选同事务标记 `discarded` 并通过 `merged_from_item_ids` 留痕。裁剪图可用后才交付。
 - 错误 `RECOGNITION_STRUCTURE_INVALID`、`STATE_CONFLICT`、`CONFLICT_REVISION`。
 - 重输密码 否 · 审计 是 · 作业 否（本地裁图） · 幂等 `Idempotency-Key`，一次按稳定顺序锁定并比对全部原候选修订。
@@ -486,7 +487,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 6.4.6 `POST /students/{student_id}/recognition-items/{item_id}/splits`
 
 - 权限 `guardian_of_student` · 页面 `P-P04`
-- 请求 `{revision: int, parts: list[{bbox_norm: Box, fields: list[FieldEdit]}]}`，至少两条，均在源图和原题区域内。
+- 请求 `{revision: int, parts: list[{source_region_id: UUID | None, bbox_norm: Box, fields: list[FieldEdit]}]}`，至少两条，各自位于原题的一个已发布源区块内。原题含多个源区块时必传 `source_region_id`，否则默认使用唯一源区块。
 - 响应 `201 {items: list[RecognitionItemDetail], discarded_item_id: UUID}`。新候选沿用试卷关联，以 `split_from_item_id` 保留来源。服务端按新区块保留或重新分配配图并进入人工核对。
 - 错误 `RECOGNITION_STRUCTURE_INVALID`、`STATE_CONFLICT`、`CONFLICT_REVISION`。
 - 重输密码 否 · 审计 是 · 作业 否（本地裁图） · 幂等 `Idempotency-Key`，原题修订与丢弃状态约束并发拆分。
@@ -498,7 +499,7 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 - `MistakeStatus = Literal["active", "mastered", "revoked"]`。`QuestionType = Literal["single_choice", "multiple_choice", "true_false", "fill_blank", "calculation", "word_problem", "short_answer", "reading_comp", "composite"]`。A 阶段使用数学六种小问题型和整题 `composite`。`Option = {id: str, text: str}`。`CauseCode` 采用 docs/07 §6.12 的 16 项枚举。`CauseInput = {cause_code: CauseCode, explanation: str | None, is_primary: bool}`。`CauseView` 再含 `{is_effective: bool, is_human_confirmed: bool, source: Source, confidence: float | None}`。
 - `KpLinkInput = {kp_code: str, kp_role: Literal["primary", "secondary"]}`。`KpLinkView` 再含 `{knowledge_point_version_id: UUID, kp_name: str, source: Source, confidence: float | None}`，`kp_name` 取绑定的知识点版本的名称，只读展示字段（T021 补，来自 T017 跨任务事项 2）。主/次关联以小问为单位，发布版本由服务端核验并写入。
 - `MistakeSummary = {id: UUID, status: MistakeStatus, source_type: Literal["recognition", "manual", "practice"], entry_mode: str, stem: str, question_type: QuestionType, difficulty: int, difficulty_source: Source, difficulty_confidence: float | None, exam_batch_id: UUID | None, exam_title_snapshot: str | None, mistake_group_id: UUID | None, occurrence_count: int, first_error_at: datetime, last_error_at: datetime, last_practiced_at: datetime | None, due_at: datetime | None, due_date: date | None, is_parent_confirmed: bool, revision: int, content_revision: int, history: MistakeHistory, source: Source, confidence: float | None}`。`MistakeHistory` 含 `hist_subject`、`hist_grade`、`hist_term_half`、`hist_textbook_edition_id`、`hist_textbook_edition_code`、`hist_term_id`、`hist_term_code`、`hist_unit_id`、`hist_unit_code` 各原列，另有只读展示字段 `hist_textbook_edition_name: str`、`hist_unit_name: str | None`，由服务端按已存的历史 ID 联表取名称，不新增存储列（docs/07 不变；T021 补，来自 T017 跨任务事项 2）。学科、年级、学期和教材册次为已存快照，单元可空。
-- `MistakeSubItem = {id: UUID, sub_index: int, stem: str | None, question_type: QuestionType, question_type_source: Source, question_type_confidence: float | None, options: list[Option], latest_student_answer: str | None, is_wrong_sub_item: bool, kp_links: list[KpLinkView], causes: list[CauseView], source: Source, confidence: float | None, revision: int}`。`MistakeDetail` 在 `MistakeSummary` 上增加 `{sub_items: list[MistakeSubItem], files: list[FileRef], figure_crops: list[FigureView], practice_count: int, correct_count: int, streak: int, answer_view_count: int, confirmed_content_revision: int | None, source_answer_record_id: UUID | None, source_practice_task_id: UUID | None, origin_mistake_id: UUID | None, has_ai_trace: bool}`。
+- `MistakeSubItem = {id: UUID, sub_index: int, stem: str | None, question_type: QuestionType, question_type_source: Source, question_type_confidence: float | None, options: list[Option], latest_student_answer: str | None, is_wrong_sub_item: bool, kp_links: list[KpLinkView], causes: list[CauseView], source: Source, confidence: float | None, revision: int}`。`MistakeDetail` 在 `MistakeSummary` 上增加 `{sub_items: list[MistakeSubItem], files: list[FileRef], figure_crops: list[FigureView], practice_count: int, correct_count: int, streak: int, answer_view_count: int, confirmed_content_revision: int | None, source_answer_record_id: UUID | None, source_practice_task_id: UUID | None, origin_mistake_id: UUID | None, has_ai_trace: bool}`。`answer_view_count` 从已提交的错题答案展开动作派生（§6.5.7、docs/07 §6.13）。
 - `MistakeAnswers = {solution_note: str | None, sub_items: list[{id: UUID, sub_index: int, correct_answer: str | None, solution: str | None, source: Source, confidence: float | None}], files: list[FileRef]}`。仅家长详情附 `answers: MistakeAnswers`，学生通过 §6.5.7 主动展开。答案结构化契约用于服务端判分。
 - `MistakeContentInput = {stem: str, question_type: QuestionType, difficulty: int, solution_note: str | None, primary_upload_image_id: UUID | None, figure_upload_image_ids: list[UUID], sub_items: list[{sub_index: int, stem: str | None, question_type: QuestionType, options: list[Option], latest_student_answer: str | None, correct_answer: str | None, answer_spec: AnswerSpec | None, solution: str | None, is_wrong_sub_item: bool, kp_links: list[KpLinkInput], causes: list[CauseInput]}]}`。`AnswerSpec` 使用 docs/12 §2.1 的精确答案类型。服务端核验选择项编号、来源和必要条件，裁剪及配图使用同生的允许图件。对练习回流题可修订其知识点或错因，对关联原题的题面问题进入对应题目处理流程。
 
@@ -551,10 +552,10 @@ docs/04 的 63 个页面全部对应到端点小节（含“同页复用”和�
 #### 6.5.7 `POST /students/{student_id}/mistakes/{mistake_id}/answer-views`
 
 - 权限 `student_self` · 页面 `P-S03`
-- 请求 `{client_event_id: UUID, content_revision: int, sub_index: int | None}`。核对当前答案版本，空小问编号表示展开整题。
-- 响应 `200 {answers: MistakeAnswers, answer_view_count: int}`。成功记录后才释放对应范围内的答案和含答案的图件。若本人正在重做同一确认版原错题，相关活动题位的小问须已有经二次确认的第 3 级提示，否则返回相应小问入口。读取和文件入口均核验当前内容修订与提示条件。错题查看本身按 docs/07 §6.6 更新查看计数。
+- 请求 `{client_event_id: UUID, content_revision: int, sub_index: int | None}`。核对当前答案版本。空小问编号表示展开整题。每次主动展开生成新的 `client_event_id`，同一动作的各范围请求及重试沿用它。
+- 响应 `200 {answers: MistakeAnswers, answer_view_count: int}`。成功记录后才释放对应范围内的答案和含答案的图件。若本人正在重做同一确认版原错题，相关活动题位的小问须已有经二次确认的第 3 级提示，否则返回相应小问入口。本人重做的题位内容版本以 `practice_slots.source_mistake_revision` 与错题 `content_revision` 比对。返回提交后从 `mistake_answer_views` 派生的历史展开次数，按同生错题的 `(viewer_user_id, content_revision, client_event_id)` 去重。整题展开计一次，同一动作覆盖多个小问时也只计一次（docs/07 §6.13）。
 - 错误 `CONFLICT_REVISION`、`ANSWER_VIEW_CONFIRMATION_REQUIRED`（正在作答时应从对应小问显式确认）、`STATE_CONFLICT`。
-- 重输密码 否 · 审计 否（记录查看事件） · 作业 否 · 幂等 同一 `client_event_id` 与版本只计一次，记录和发放同时完成。
+- 重输密码 否 · 审计 否（记录查看事件） · 作业 否 · 幂等 按同生错题、会话账号、`content_revision`、`client_event_id` 和小问范围防重（docs/07 §6.13）。重放同一范围复用事件，不增加查看次数或更新查看时间。事务提交后才释放答案。每次重放和文件读取仍核验当前版本、已登记范围和提示条件。
 
 #### 6.5.8 `POST /students/{student_id}/mistakes/{mistake_id}/parent-confirmation`
 
@@ -3449,7 +3450,7 @@ class AuditChainVerification(BaseModel):
 | `NOT_FOUND` | 404 | §12.5（T013） | 已有权限的资源视图内无请求条目 |
 | `FEATURE_UNAVAILABLE` | 404 | §12.5（T013） | 当前交付阶段尚未开放 |
 | `STATE_CONFLICT` | 409 | §12.5（T013） | 当前业务状态拒绝该动作 |
-| `CONFLICT_REVISION` | 409 | §12.5（T013） | 资源、内容或授权版本失配（§1 既有） |
+| `CONFLICT_REVISION` | 409 | §12.5（T013） | 资源、内容或授权版本失配（§1 既有）；识别重试区分任务 `revision` 与当前 `upload_revision`（§6.3.4） |
 | `IDEMPOTENCY_KEY_REQUIRED` | 400 | §12.5（T013） | 入口要求的请求头缺失 |
 | `IDEMPOTENCY_KEY_REUSED` | 409 | §12.5（T013） | 同键再次使用但内容或目标不同 |
 | `CONSENT_REQUIRED` | 409 | §12.5（T013） | 缺少生效的儿童隐私同意 |
