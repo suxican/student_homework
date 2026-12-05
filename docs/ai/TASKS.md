@@ -25,4 +25,4 @@
 | T018 | 第六阶段：家长端工作台、待办与审核、我的 | DONE（已合并 fcfa47c） | T016 | Codex / Claude | Codex | Claude |
 | T019 | 第六阶段：家长端学情、改判与打印 | DONE（已合并 053772a） | T016 | Claude | Antigravity | Claude |
 | T020 | 第六阶段：管理端与公共页面 | DONE（已合并 892f739） | T016 | Codex | Codex | Claude |
-| T021 | 第六阶段收口：原型索引、接口覆盖与跨任务事项 | READY | T016～T020 | Claude | | 用户 |
+| T021 | 第六阶段收口：原型索引、接口覆盖与跨任务事项 | DONE | T016～T020 | Claude | | 用户 |
