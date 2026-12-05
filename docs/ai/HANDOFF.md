@@ -1,40 +1,31 @@
 # HANDOFF — 当前状态
 
-> 每次会话结束时**覆盖写**本文件，只保留最新状态。历史看 git log 和任务记录。
+> 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
-- **更新时间**：2026-12-04
-- **更新者**：Claude（Opus 5.5，审核者）
-- **当前分支**：`main`。用户确认后已合入 `task/T006`，未推送远程。
+- **更新时间** 2026-12-04
+- **更新者** Codex（T007 审核）
+- **当前分支** `task/T007`，工作树 `D:/codespace/student_homework-T007`，基准 `2278f4c`，受审实现 `cb72e77`。
 
 ## 任务状态
 
-| ID | 标题 | 状态 | 位置 |
-|---|---|---|---|
-| T001～T004 | 第二、三阶段及知识点对照 | DONE | main |
-| T005 | 第四阶段：docs/06 技术选型与架构 | 以 task/T005 分支上的任务记录为准 | task/T005 |
-| T006 | 第四阶段：docs/09 AI 模型接入 | DONE（Codex 执行，Claude 审核，已合入 main） | main |
-| T007 | 第四阶段：docs/11 掌握度算法 | 以 task/T007 分支上的任务记录为准 | task/T007 |
-| T008 | 第四阶段：docs/12 AI 出题与校验 | 以 task/T008 分支上的任务记录为准 | task/T008 |
+| ID | 状态 | 位置 |
+| --- | --- | --- |
+| T001～T004 | DONE | `main` |
+| T005 | 以架构分支任务记录为准 | `task/T005` |
+| T006 | DONE，已合入 | `main` |
+| T007 | CHANGES_REQUESTED，3 项 P0、3 项 P1 | 实现和审核记录均在 `task/T007` |
+| T008 | 以出题分支任务记录为准 | `task/T008` |
 
 ## 下一步
 
-1. 审核 T005、T007、T008（按审核剧本，各在自己的 worktree 中进行）。每项合并时同步更新 DECISIONS.md、0001 索引、TASKS.md、PROGRESS.md，并与 docs/09 核对：场景名、`image_gate` 回调方向（recognition 提供、ai 调用）、`prompt_paused`、审题模型与出题模型不同。
-2. 合并其他分支时如果 HANDOFF、TASKS、PROGRESS 冲突，以 main 最新内容为基础，再补上本分支的变化。
-3. 可选：修订 docs/09 的 4 条 P2、1 条 P3（见 `docs/ai/tasks/T006.md` 审核记录）。
+1. 执行者先读 [T007 审核记录](tasks/T007.md#2026-12-04--codex--changes_requested)，修订 BKT 数值边界与错误更新、同日错误计分和 FSRS 更正重放。补齐错题状态、今日复习完成项和调用链校验，更新 docs/11、0004 与回归用例，再交 Codex 或其他独立工具复审。
+2. 第四阶段汇总时，T005 对齐拍照错题入库、更正、撤回事件与 `student_id + kp_code` 的增量/重放锁，T008 对齐题目版本、来源错题和下架后的小问证据及卡片重放。沿用 docs/09 的统一场景名、`image_gate` 回调方向、`prompt_paused` 和审题模型独立规则。
+3. 通过审核并取得用户合并确认后，以合并时的 `main` 为基础汇总 DECISIONS、0001 索引、TASKS、PROGRESS 与 HANDOFF。
 
-## 需要用户决定
+## 确认事项与风险
 
-- Embedding 选型（建议先测百炼 `text-embedding-v4`，对照本地 `bge-small-zh-v1.5`）。
-- FSRS Easy 是否使用耗时（T007）。
-- 学生是否可以确认自己上传的错题（T003 遗留）。
-
-## 风险与未解决问题
-
-- 审核环境无法访问 DeepSeek 文档站，docs/09 中 DeepSeek 两个引用未能重新核对；第九阶段接入前须以官方模型列表确认。
-- `docs/.obsidian/` 是本地未跟踪目录，不要提交；教材电子版放在 `docs/教材电子版/`（已忽略）。
-- 本地分支 `task/T003`、`task/T004`、`task/T006` 已合并但未删除；worktree `../student_homework-T006` 仍保留（删除需要用户授权）。
-
-## 先读这些
-
-- `PROGRESS.md`、`DECISIONS.md`（ADR-001～011）
-- `docs/ai/plans/第四阶段-技术选型与架构设计.md`、`docs/09-AI模型接入设计.md` v0.1
+- 据 T007 记录，用户已确认 Easy 采用方案 A（按卡片连续独立正确判定）、熟练门槛加连续独立正确 ≥ 2、未评估采用 docs/05 口径。
+- Embedding 选型与学生自行确认自传错题权限仍待用户决定，见 `main` 的 PROGRESS。
+- FSRS 已用 `fsrs 6.3.4` 在隔离脚本中复算 R21，依赖锁定由第八阶段完成。下架与改判的业务回归在 docs/11 修订后进一步固化。
+- docs/09 的 DeepSeek 两个引用在 T006 审核环境未能复核，第九阶段接入前核对官方模型列表。
+- `main` 的 `docs/.obsidian/` 是本地未跟踪目录，教材电子版目录已忽略。按各分支任务记录继续。

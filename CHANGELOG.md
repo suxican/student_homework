@@ -41,3 +41,4 @@
 - 2026-12-04 docs/03～docs/16 文档骨架，README、AGENTS.md、CLAUDE.md、PROGRESS.md、DECISIONS.md、CHANGELOG.md、.gitignore、.gitattributes、.editorconfig。
 - 2026-12-04 T006 完成模型接入设计 v0.1，定义八个场景的调用、逐次图片授权检查、字段置信度、调用追溯与计量口径。
 - 2026-12-04 T007 完成掌握度算法设计 docs/11 v0.1（参数版本 mastery-20261204-1）：加权 BKT 公式与分难度参数、主/次知识点分配、可信度、状态与熟练门槛、FSRS 映射、重放与快照规则、22 条回归用例；Easy 是否用耗时待用户确认。
+- 2026-12-04 T007 审核结论为 CHANGES_REQUESTED：复算发现 BKT 数值边界、同日错误计分和 FSRS 重放需修订。用户已确认 Easy 采用方案 A、熟练门槛加连续独立正确 ≥ 2、未评估采用 docs/05 口径。
