@@ -18,4 +18,4 @@
 | T011 | 第五阶段 docs/07-B：练习与作答、掌握度、复习 | DONE | 无 | Claude | Claude | Antigravity（初审，退回修改）/ Claude（复审） |
 | T012 | 第五阶段 docs/07-C：横切、AI、题库出题、报告、打印、运维 | DONE | T009 | Codex / Claude | Codex | Claude（审核通过，已合并到 main，合并提交 245bade） |
 | T013 | 第五阶段 docs/08-A：公共、学生端、家长端 API | DONE（已合并 cba927c） | T010、T011、T012 | Codex / Claude | | |
-| T014 | 第五阶段 docs/08-B：管理端 API | READY | T010、T011、T012 | Codex / Claude | | |
+| T014 | 第五阶段 docs/08-B：管理端 API | DONE（已合并 25b45c9；用户 2026-12-05 指示第 3 轮修订后不再复审） | T010、T011、T012 | Codex / Claude | Claude | Codex（三轮，用户定版） |
