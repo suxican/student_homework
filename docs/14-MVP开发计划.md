@@ -80,11 +80,15 @@
 
 > 状态：T022 已填写（49 张卡，D8-001～D8-049）。卡片依据写 docs 小节号，不抄表结构和接口定义；“实现要点”只写文档里没有、开发时容易做错的地方。
 
+**本节预期提供的能力**（供其他号段引用）：〈工程骨架与 CI〉D8-001 · 〈依赖锁定与发行物审查〉D8-003、D8-032 · 〈配置与密钥〉D8-004 · 〈数据库基座与迁移〉D8-006、D8-007 · 〈统一错误响应与错误码〉D8-008 · 〈会话认证与初始化〉D8-011、D8-013 · 〈重输密码〉D8-012 · 〈权限声明与 ScopedRepository〉D8-014、D8-015 · 〈越权测试生成器〉D8-016 · 〈审计日志〉D8-009、D8-010 · 〈outbox 与事件分发〉D8-017、D8-018 · 〈作业框架与租约〉D8-019、D8-020、D8-021、D8-022、D8-023 · 〈请求防重回执〉D8-025 · 〈维护屏障与 /ready〉D8-028、D8-029、D8-030 · 〈storage〉D8-026 · 〈文件下载与下载凭证〉D8-027 · 〈开发环境 compose〉D8-002（生产骨架 D8-031） · 〈备份与还原〉D8-035、D8-040～D8-044、D8-046 · 〈整档导出〉D8-036 · 〈整档删除与删除登记〉D8-028、D8-029、D8-033、D8-034、D8-037、D8-038、D8-039、D8-045 · 〈管理端审计与系统概览〉D8-047、D8-048
+
+新增能力（未改名、未删除上面任何一项）：〈结构化日志与脱敏〉D8-005 · 〈定时任务与清理框架〉D8-024 · 〈模块导出与清除约定〉D8-034 · 〈迁移静态校验〉D8-007 · 〈删除登记校验〉D8-028 · 〈全表级联演练〉D8-049 · 〈删除与还原演练套件〉D8-045、D8-046
+
 **约定**
 
 - 命令除注明外均在 `backend/` 下运行；“通用完成标准”见 §2.4，各卡不再重复。D8-001 落定的后端检查命令是 `uv run python scripts/check.py`（`--fast` 跳过需要数据库的集成测试）。
-- **并行组**：组号按本号段内依赖层次递增，同组的卡互不依赖、改不同文件，依赖满足后可同时开工。依赖了别号段能力的卡，组号只是下限，T027 按全局依赖图重排。
-- `pyproject.toml`、`uv.lock` 只由 D8-003 建立；之后任何卡需要新依赖，按 D8-003 写明的流程单独提交，不夹在功能提交里。
+- **并行组**：组号等于依赖层次（本号段内最长依赖链长度；别号段的依赖按估计层次计入），同组的卡互不依赖、改不同文件，依赖满足后可同时开工。T027 按全局依赖图复核。
+- `pyproject.toml`、`uv.lock`：D8-001 建立最小版（只含 Python 版本约束与工具链，并已生成锁文件，使第一张卡可在干净检出上冷启动验收）；D8-003 扩充运行依赖并成为唯一维护入口。之后任何卡需要新依赖，按 D8-003 写明的流程单独提交，不夹在功能提交里。
 - 学生数据表的外键写法、枚举写法、UUID v7 等遵守 docs/07 §1；卡片不重复。
 - 需要 Linux 语义（`flock`、`fsync`、`docker compose`）的测试，在 Windows 开发机上于 WSL2 内运行，CI 用 Linux。
 
@@ -102,13 +106,13 @@
 | 模块 | 仓库根、`backend/` |
 | 估算 | 1 人日 |
 | 依赖 | 无 |
-| 允许修改 | `backend/pyproject.toml`、`backend/.importlinter`、`backend/app/**`（`core` 与 12 个业务模块的空骨架，每个业务模块只含带 docstring 的 `service.py`、`contracts.py`）、`backend/app/main.py`、`backend/app/worker.py`、`backend/libs/{mathcheck,storage}/__init__.py`、`backend/tests/{unit,integration,authz,regression,ops}/`、`backend/scripts/check.py`、`backend/scripts/export_openapi.py`、CI 配置文件（平台见跨任务事项 2）、`docs/14-MVP开发计划.md` §2.4（写入具体命令）、`README.md` 的“开发命令”小节 |
+| 允许修改 | `backend/pyproject.toml`、`backend/.importlinter`、`backend/app/**`（`core` 与 12 个业务模块的空骨架，每个业务模块只含带 docstring 的 `service.py`、`contracts.py`）、`backend/app/main.py`、`backend/app/worker.py`（只含占位与 docstring，不 import 第三方运行库）、`backend/libs/{mathcheck,storage}/__init__.py`、`backend/tests/{unit,integration,authz,regression,ops}/`、`backend/scripts/check.py`、`backend/uv.lock`、CI 配置文件（平台见跨任务事项 2）、`docs/14-MVP开发计划.md` §2.4（写入具体命令）、`README.md` 的“开发命令”小节 |
 | 依据 | docs/06 §2.1、§2.2、§7“静态检查”；docs/14 §2.4；CLAUDE.md“代码约定” |
-| 实现要点 | 1. 目录与模块名严格按 docs/06 §2.1。空骨架也要让 import-linter 契约能跑通，所以每个业务模块先放 `service.py`、`contracts.py`。<br>2. `.importlinter` 落实 docs/06 §2.2 的五条规则：①跨模块只许 import 对方 `service`、`contracts`，禁 `models/repository/api/schemas/tasks/subscriptions`；②依赖方向按 §2.2 表（`contracts` 不计入），`mastery` 禁依赖 `ai`；③`core` 不得 import 业务模块，只有 `main.py`、`worker.py` 可同时 import 各模块 `api/tasks/subscriptions`；④`libs/mathcheck`、`libs/storage` 不得 import `app.*`，`mathcheck` 另禁网络库与数据库驱动；⑤`httpx` 与厂商 SDK 只许出现在 `app.ai`。<br>3. 每条规则配一个“故意违规”的负例测试：测试里往临时目录写违规文件，断言 `lint-imports` 失败。没有负例的契约容易悄悄失效。<br>4. `scripts/check.py` 依次跑 `ruff check`、`ruff format --check`、`mypy --strict`（`app`、`libs`、`tests` 全开）、`lint-imports`、`pytest`；`pytest` 配 `asyncio_mode=auto` 与 `integration` 标记。<br>5. `export_openapi.py` 输出键排序、确定性的 `openapi.json`，供前端 `api-client` 生成与 CI 比对（docs/06 §2.4）。<br>6. CI 平台文档没定：先交付与平台无关的 `check.py`，再给一份 GitHub Actions 示例（含 PostgreSQL service container）。 |
-| 验收标准 | 1. 干净检出上 `uv run python scripts/check.py --fast` 通过。<br>2. 负例：`app/core` 里 import `app.practice.service`、`practice` import `ai.models`、`mastery` import `ai.service`、`libs/mathcheck` import `app` 四种均使 `lint-imports` 失败。<br>3. `export_openapi.py` 连续运行两次，输出逐字节相同。<br>4. docs/14 §2.4 已写入后端检查命令。 |
-| 验证命令 | `uv run python scripts/check.py --fast`<br>`uv run lint-imports`<br>`uv run python scripts/export_openapi.py > /tmp/a.json && uv run python scripts/export_openapi.py \| diff - /tmp/a.json` |
+| 实现要点 | 1. 目录与模块名严格按 docs/06 §2.1。空骨架也要让 import-linter 契约能跑通，所以每个业务模块先放 `service.py`、`contracts.py`。<br>2. `.importlinter` 落实 docs/06 §2.2 的五条规则：①跨模块只许 import 对方 `service`、`contracts`，禁 `models/repository/api/schemas/tasks/subscriptions`；②依赖方向按 §2.2 表（`contracts` 不计入），`mastery` 禁依赖 `ai`；③`core` 不得 import 业务模块，只有 `main.py`、`worker.py` 可同时 import 各模块 `api/tasks/subscriptions`；④`libs/mathcheck`、`libs/storage` 不得 import `app.*`，`mathcheck` 另禁网络库与数据库驱动；⑤`httpx` 与厂商 SDK 只许出现在 `app.ai`。<br>3. 每条规则配一个“故意违规”的负例测试：测试里往临时目录写违规文件，断言 `lint-imports` 失败。没有负例的契约容易悄悄失效。<br>4. `scripts/check.py` 依次跑 `ruff check`、`ruff format --check`、`mypy --strict`（`app`、`libs`、`tests` 全开）、`lint-imports`、`pytest`；`pytest` 配 `asyncio_mode=auto` 与 `integration` 标记。<br>5. CI 平台文档没定：先交付与平台无关的 `check.py`，再给一份 GitHub Actions 示例（含 PostgreSQL service container）；用户已确认此做法（决策 0018 第 5 条）。<br>6. `pyproject.toml` 与 `uv.lock` 由本卡建立最小版：只含 Python 版本约束与 ruff、mypy、pytest、pytest-asyncio、import-linter，并提交已生成的 `uv.lock`。FastAPI 等运行依赖、`create_app()` 与 `export_openapi.py` 由 D8-003 加入。 |
+| 验收标准 | 1. 干净检出上 `uv run python scripts/check.py --fast` 通过。<br>2. 负例：`app/core` 里 import `app.practice.service`、`practice` import `ai.models`、`mastery` import `ai.service`、`libs/mathcheck` import `app` 四种均使 `lint-imports` 失败。<br>3. 干净检出上 `uv sync --frozen` 成功；`app.main`、`app.worker` 可 import 且不依赖第三方运行库。<br>4. docs/14 §2.4 已写入后端检查命令。 |
+| 验证命令 | `uv sync --frozen`<br>`uv run python scripts/check.py --fast`<br>`uv run lint-imports` |
 | 建议工具 | Codex |
-| 并行组 | 组-0（与 D8-002 并行） |
+| 并行组 | 组-0 |
 
 #### D8-002 开发环境 compose 与 `.env.example`
 
@@ -120,8 +124,8 @@
 | 允许修改 | `deploy/compose.dev.yaml`、`deploy/.env.example`、`deploy/dev/initdb/*.sql`、`.gitignore`（追加 `deploy/.env`） |
 | 依据 | docs/06 §5“开发环境”、§3.6、§3.9“数据库角色” |
 | 实现要点 | 1. 只起 `pgvector/pgvector:pg16`；镜像名走变量，便于换成国内同步地址；端口只绑 `127.0.0.1`。<br>2. 初始化脚本建 `app`、`migrator`、`restore` 三个角色（口令来自变量）。**权限授予不在这里**，由 D8-006 的迁移负责，避免两处维护。<br>3. 数据放命名卷而不是 Windows 目录挂载：备份还原演练依赖 Linux 的 `fsync` 与权限语义。<br>4. `.env.example` 只含占位符，列出 docs/06 §3.6、§9 已知的全部变量；后续卡新增变量时同步追加。 |
-| 验收标准 | 1. `docker compose -f deploy/compose.dev.yaml up -d` 后 `pg_isready` 通过，`CREATE EXTENSION vector` 成功。<br>2. 三个角色存在，且 `app` 不是超级用户。<br>3. `git grep -nE "(PASSWORD\|KEY)=[^<$\{]" -- deploy/.env.example` 无真实值。 |
-| 验证命令 | `docker compose -f deploy/compose.dev.yaml up -d`<br>`docker compose -f deploy/compose.dev.yaml exec postgres pg_isready` |
+| 验收标准 | 1. `docker compose -f deploy/compose.dev.yaml up -d` 后 `pg_isready` 通过。<br>2. 以 `migrator` 连接执行 `CREATE EXTENSION IF NOT EXISTS vector` 成功，`SELECT extname FROM pg_extension WHERE extname='vector'` 有一行。<br>3. 三个角色存在：`SELECT rolname, rolsuper FROM pg_roles WHERE rolname IN ('app','migrator','restore')` 返回 3 行且 `rolsuper` 全为 false；`app` 无建库、建角色权限。<br>4. `git grep -nE "(PASSWORD\|KEY)=[^<$\{]" -- deploy/.env.example` 无真实值。 |
+| 验证命令 | `docker compose -f deploy/compose.dev.yaml up -d`<br>`docker compose -f deploy/compose.dev.yaml exec postgres pg_isready`<br>`docker compose -f deploy/compose.dev.yaml exec postgres psql -U migrator -c "CREATE EXTENSION IF NOT EXISTS vector"`<br>`docker compose -f deploy/compose.dev.yaml exec postgres psql -U migrator -c "SELECT rolname, rolsuper, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname IN ('app','migrator','restore')"` |
 | 建议工具 | Codex |
 | 并行组 | 组-0 |
 
@@ -132,11 +136,11 @@
 | 模块 | `backend/` 依赖管理 |
 | 估算 | 1 人日 |
 | 依赖 | D8-001 |
-| 允许修改 | `backend/pyproject.toml`、`backend/uv.lock`、`backend/uv.toml`（镜像源）、`backend/scripts/license_scan.py`、`backend/dependency-review/`（审查记录，格式见要点 4）、CI 配置、`backend/README.md`（新增依赖流程） |
-| 依据 | docs/06 §6.1 第 1～3、5、6 条、§6.2 后端表；决策 0017 |
-| 实现要点 | 1. 本卡锁定的范围：§6.2 后端表中 T022 号段会用到的运行依赖（fastapi、uvicorn、pydantic、pydantic-settings、sqlalchemy、alembic、asyncpg、procrastinate、psycopg 与 psycopg-pool、argon2-cffi、cryptography、structlog、openpyxl）和开发工具（pytest 系、ruff、mypy、import-linter、pip-licenses、测试用 httpx）。paddleocr、opencv、pillow、sympy、fsrs、playwright 由首次用到它们的卡（T023、T024）走本卡建立的流程添加，不提前锁。<br>2. psycopg 3 已由决策 0017 接受；本卡决定用纯 Python 版加系统 libpq，还是二进制版，并写进审查记录。镜像里的系统包由 D8-032 审。<br>3. 镜像源写入项目级 `uv.toml`；`uv.lock` 的哈希不因换源而变。CI 跑 `uv lock --check` 与 `uv sync --frozen`。<br>4. 审查记录一条一行：来源 URL、版本、SHA-256、主许可证、捆绑组件许可证。格式固定，D8-032 的 SBOM 比对直接复用。<br>5. 许可证扫描：GPL/AGPL 即失败；LGPL 必须在审查记录里且已确认；lock 中出现 `litellm` 即失败（ADR-004）。<br>6. 把“新增依赖流程”写进 `backend/README.md`：改 `pyproject` → `uv lock` → 扫描 → 更新审查记录 → 单独提交。 |
-| 验收标准 | 1. 干净环境 `uv sync --frozen` 成功。<br>2. 许可证扫描通过；临时加入一个 GPL 许可的包，扫描失败（负例测试）。<br>3. 往 lock 里加 `litellm`，检查失败。<br>4. 审查记录覆盖 lock 中全部包，无遗漏。 |
-| 验证命令 | `uv sync --frozen`<br>`uv lock --check`<br>`uv run python scripts/license_scan.py` |
+| 允许修改 | `backend/pyproject.toml`、`backend/uv.lock`、`backend/uv.toml`（镜像源）、`backend/app/main.py`（加入 `create_app()` 空应用）、`backend/scripts/export_openapi.py`、`backend/scripts/license_scan.py`、`backend/dependency-review/`（审查记录，格式见要点 5）、`backend/tests/unit/test_openapi.py`、CI 配置、`backend/README.md`（新增依赖流程）、初始审查决策文件 `docs/ai/decisions/`（编号由规划者在开工时分配） |
+| 依据 | docs/06 §6.1 第 1～6 条（含第 4 条发行物审查）、§6.2 后端表、§2.4（OpenAPI 生成）；决策 0017 |
+| 实现要点 | 1. **先审后锁**（docs/06 §6.1 第 4 条）：首次写入锁文件前，对将要锁定的每个 wheel 与系统依赖，核验实际下载的发行物——来源 URL、版本、SHA-256、主许可证、wheel 内许可证文件与上游捆绑清单列出的捆绑组件许可证；不合规者先写替换方案并停下报告，不得自行锁定。初始审查结果写成新决策（编号开工时分配）。D8-032 再用镜像 SBOM 复核实际安装项。<br>2. 锁定范围：§6.2 后端表中 T022 号段会用到的运行依赖（fastapi、uvicorn、pydantic、pydantic-settings、sqlalchemy、alembic、asyncpg、procrastinate、psycopg 与 psycopg-pool、argon2-cffi、cryptography、structlog、openpyxl）和开发工具（pip-licenses、测试用 httpx 等）。paddleocr、opencv、pillow、sympy、fsrs、playwright 由首次用到它们的卡（T023、T024）走本卡建立的流程添加，不提前锁。<br>3. psycopg 3 已由决策 0017 接受；本卡决定用纯 Python 版加系统 libpq，还是二进制版，并写进审查记录。镜像里的系统包由 D8-032 审。<br>4. 镜像源写入项目级 `uv.toml`；`uv.lock` 的哈希不因换源而变。CI 跑 `uv lock --check` 与 `uv sync --frozen`。<br>5. 审查记录一条一行：来源 URL、版本、SHA-256、主许可证、捆绑组件许可证。格式固定，D8-032 的 SBOM 比对直接复用。<br>6. 许可证扫描：GPL/AGPL 即失败；LGPL 必须在审查记录里且已确认；lock 中出现 `litellm` 即失败（ADR-004）。<br>7. 在 D8-001 的占位 `main.py` 上加入 `create_app()` 空应用与 `export_openapi.py`：输出键排序、确定性的 `openapi.json`，供前端 `api-client` 生成与 CI 比对。<br>8. 把“新增依赖流程”写进 `backend/README.md`：改 `pyproject` → 先审后锁 → `uv lock` → 扫描 → 更新审查记录 → 单独提交。 |
+| 验收标准 | 1. 干净环境 `uv sync --frozen` 成功。<br>2. 初始审查决策存在，且审查记录覆盖 lock 中全部包、无遗漏；记录的 SHA-256 与 lock 中的哈希一致（脚本比对）。<br>3. 许可证扫描通过；临时加入一个 GPL 许可的包，扫描失败（负例测试）。<br>4. 往 lock 里加 `litellm`，检查失败。<br>5. `export_openapi.py` 连续运行两次，输出逐字节相同。 |
+| 验证命令 | `uv sync --frozen`<br>`uv lock --check`<br>`uv run python scripts/license_scan.py`<br>`uv run python scripts/export_openapi.py > /tmp/a.json && uv run python scripts/export_openapi.py \| diff - /tmp/a.json` |
 | 建议工具 | Codex |
 | 并行组 | 组-1 |
 
@@ -178,7 +182,7 @@
 | 估算 | 1.5 人日 |
 | 依赖 | D8-002、D8-004 |
 | 允许修改 | `backend/app/core/db.py`、`backend/app/core/ids.py`、`backend/migrations/`（含 `env.py`、首个迁移，新增 Alembic 迁移）、`backend/tests/conftest.py`、`backend/tests/integration/core/test_db.py` |
-| 依据 | docs/06 §3.9；docs/07 §1、§17 |
+| 依据 | docs/06 §3.9、§7“集成测试”（pytest + 真实 PostgreSQL，外部模型用桩）；docs/07 §1、§17 |
 | 实现要点 | 1. 异步引擎与会话；事务边界在 `service`，仓储层不 `commit`。约束命名用 `MetaData(naming_convention)`，保证迁移 diff 稳定、可回滚。<br>2. UUID v7 自写（约 20 行，不为此引依赖）；同一毫秒内也要有序，测试覆盖。<br>3. 基类 mixin：`id`、`created_at/updated_at`（`timestamptz`）、`revision`；枚举一律 `text` + `CHECK`（docs/07 §1.2），提供 `check_in(col, values)` 辅助。<br>4. Alembic 单一历史，`env.py` 用 `migrator` 角色连接。首个迁移只放扩展（`vector`）与角色权限骨架：`app` 默认读写、`restore` 角色。**审计表的“仅 INSERT/SELECT”授权写在 D8-009 的迁移里**，本卡提供“默认对新表授权、可显式排除”的辅助。<br>5. 每个迁移的 `downgrade` 必须可运行，CI 跑 `upgrade → downgrade base → upgrade` 往返。<br>6. 测试夹具：会话级建模板库、测试级事务隔离；`TEST_DATABASE_URL` 指向 D8-002 的 postgres，未设置则集成测试 skip 并给出明确提示。 |
 | 验收标准 | 1. `alembic upgrade head`、`downgrade base`、`upgrade head` 往返成功。<br>2. 用 `app` 角色执行 DDL 失败。<br>3. UUID v7 生成 10 万个，严格有序且无重复。<br>4. 无 `TEST_DATABASE_URL` 时集成测试被跳过且提示清晰。 |
 | 验证命令 | `uv run alembic upgrade head && uv run alembic downgrade base && uv run alembic upgrade head`<br>`uv run pytest tests/integration/core/test_db.py` |
@@ -283,14 +287,14 @@
 | --- | --- |
 | 模块 | `core/setup` |
 | 估算 | 1 人日 |
-| 依赖 | D8-009、D8-011、T023 的〈学生档案与监护〉（根表） |
-| 允许修改 | `backend/app/core/setup/{models,service,api}.py`、`backend/app/core/cli.py`（`init-token` 子命令）、`deploy/scripts/init-token`、新增 Alembic 迁移（`system_state`、`init_tokens`，迁移里插入单例行）、`backend/tests/integration/core/test_setup.py` |
+| 依赖 | D8-009、D8-011、D8-016、T023 的〈学生档案与监护〉（根表） |
+| 允许修改 | `backend/app/core/setup/{models,service,api}.py`、`backend/app/core/cli.py`（`init-token` 子命令）、`deploy/scripts/init-token`、新增 Alembic 迁移（`system_state`、`init_tokens`，迁移里插入单例行）、`backend/tests/integration/core/test_setup.py`、`backend/tests/authz/test_scenarios.py`（只关闭本卡负责的 skip） |
 | 依据 | docs/06 §3.1“初始化令牌”“初始化向导”；docs/07 §10.4、§10.5；docs/08 §3.3.5；docs/03 §3 第 1 条 |
 | 实现要点 | 1. `init-token` 命令：令牌**只打印到该终端**，库中只存 SHA-256 和 24 小时过期时间；不经应用日志；日志脱敏器另对 `init_token` 字段二次过滤。重签在单例行锁下替换原哈希。<br>2. `POST /setup/initialization`：同一事务内锁 `system_state` 单例、校验令牌、通过账号端口建**同时具有 `admin` 与 `parent` 角色的首个账号**、写 `initialized_at/by`、删除令牌哈希，成功后签发会话。<br>3. 初始化完成后一律拒绝（令牌未过期也不行）`SETUP_CLOSED`；无令牌、错误、过期统一 `SETUP_TOKEN_INVALID`，响应不区分原因。<br>4. 并发两次初始化只成功一次（单例行锁）。<br>5. `system_state.ai_math_first_verified_count` 本卡只建列，递增由 T024 的发布事务负责。 |
 | 验收标准 | docs/06 §3.2 测试表“初始化”一行：无令牌、过期令牌、已用令牌、初始化完成后再次访问均被拒绝；首个账号角色集合恰为 {admin, parent}；两个并发初始化请求只有一个成功。 |
 | 验证命令 | `uv run pytest tests/integration/core/test_setup.py` |
 | 建议工具 | Claude |
-| 并行组 | 组-6 |
+| 并行组 | 组-10 |
 
 #### D8-014 权限声明与路由自检
 
@@ -316,8 +320,8 @@
 | 依赖 | D8-006、D8-008、D8-009、D8-014、T023 的〈学生档案与监护〉（根表） |
 | 允许修改 | `backend/app/core/scope.py`、`backend/app/core/db_scoped.py`、`backend/tests/integration/core/test_scoped_repository.py`、`backend/tests/authz/test_scope_static.py` |
 | 依据 | docs/06 §3.2 第 2 层、“后台作业的作用域来源”、“作用域能力按动作限定”、“403 审计的持久化”；docs/07 §1.1、§16.4 ① |
-| 实现要点 | 1. `StudentScope`（学生本人，或家长监护的学生集合）按请求实时构造；`JobStudentScope` 只能由作业记录的 `student_id` 构造。`ScopedRepository` 构造必须传作用域，缺失在运行时抛错；读查询自动追加 `student_id IN (...)`，写入校验目标 `student_id` 在范围内。<br>2. 基类提供 `select_scoped()`，仓储里**禁止裸 `select(Model)`**，静态测试扫描仓储文件。原生 SQL 同样要经基类带范围条件。<br>3. 作用域带 `action`（普通 / export / purge），接口按类别标记（读、写、清除）；类别不符一律拒绝并在独立事务写安全审计。`AdminStudentScope`、`SystemPurgeScope` 的构造函数在 D8-033，本卡只定义 `ScopeAction`、校验入口和基类。<br>4. 学生处于 `purging`：普通作用域构造即抛 `STUDENT_PURGING`；只有清除作用域可进入。<br>5. 同学生记录之间的跨表引用依赖复合外键（docs/07 §1.1），提供测试夹具：两个学生的数据互相引用时数据库层拒绝。<br>6. 作业记录与资源 `student_id` 不一致时中止：提供 `assert_same_student(job, resource)`，失败写安全审计。<br>7. 静态检查：所有含 `student_id` 列的模型，其仓储必须继承 `ScopedRepository`（docs/06 §3.2 表末行），与 D8-007 的表清单联动。 |
-| 验收标准 | 1. 不传作用域构造仓储抛错；学生 A 的作用域读不到学生 B 的行；写入他生 `student_id` 被拒。<br>2. 裸 `select(Model)` 出现在仓储里，静态测试失败。<br>3. 学生为 `purging` 时普通作用域返回 `STUDENT_PURGING`。<br>4. 动作与接口类别不符被拒且审计已提交。 |
+| 实现要点 | 1. `StudentScope`（学生本人，或家长监护的学生集合）按请求实时构造；`JobStudentScope` 只能由作业记录的 `student_id` 构造。`ScopedRepository` 构造必须传作用域，缺失在运行时抛错；读查询自动追加 `student_id IN (...)`，写入校验目标 `student_id` 在范围内。<br>2. 基类提供 `select_scoped()`，仓储里**禁止裸 `select(Model)`**，静态测试扫描仓储文件。原生 SQL 同样要经基类带范围条件。<br>3. 作用域带 `action`（普通 / export / purge），接口按类别标记（读、写、清除）；类别不符一律拒绝并在独立事务写安全审计。`AdminStudentScope`、`SystemPurgeScope` 的构造函数在 D8-033，本卡只定义 `ScopeAction`、校验入口和基类。<br>4. 学生处于 `purging`：普通作用域构造即抛 `STUDENT_PURGING`；只有清除作用域可进入。**学生根行被删除之后控制记录仍须继续阻断**（D8-038 在清库事务里删除 `students` 行，docs/07 §15.6）：`core` 提供 `PurgeBlockRegistry`（由 `ops` 注册“该 `student_id` 是否有未完成的清除控制记录”），构造作用域时 `students.status='purging'` 或注册表命中任一即抛 `STUDENT_PURGING`，不依赖 `students` 行还在。<br>5. 同学生记录之间的跨表引用依赖复合外键（docs/07 §1.1），提供测试夹具：两个学生的数据互相引用时数据库层拒绝。<br>6. 作业记录与资源 `student_id` 不一致时中止：提供 `assert_same_student(job, resource)`，失败写安全审计。<br>7. 静态检查：所有含 `student_id` 列的模型，其仓储必须继承 `ScopedRepository`（docs/06 §3.2 表末行），与 D8-007 的表清单联动。 |
+| 验收标准 | 1. 不传作用域构造仓储抛错；学生 A 的作用域读不到学生 B 的行；写入他生 `student_id` 被拒。<br>2. 裸 `select(Model)` 出现在仓储里，静态测试失败。<br>3. 学生为 `purging` 时普通作用域返回 `STUDENT_PURGING`；注册表命中而 `students` 行已不存在时同样返回 `STUDENT_PURGING`（用桩注册表验证）。<br>4. 动作与接口类别不符被拒且审计已提交。 |
 | 验证命令 | `uv run pytest tests/integration/core/test_scoped_repository.py tests/authz/test_scope_static.py` |
 | 建议工具 | Claude |
 | 并行组 | 组-7 |
@@ -329,10 +333,10 @@
 | 模块 | `tests/authz` |
 | 估算 | 1.5 人日 |
 | 依赖 | D8-012、D8-014、D8-015、D8-019 |
-| 允许修改 | `backend/tests/authz/{conftest.py,test_generated_routes.py,test_scenarios.py}`、`backend/app/core/testing/authz_matrix.py` |
+| 允许修改 | `backend/tests/authz/{conftest.py,test_generated_routes.py,test_scenarios.py,skips.toml}`、`backend/app/core/testing/authz_matrix.py` |
 | 依据 | docs/06 §3.2“测试”表 12 行、§7“越权与身份验证”；docs/07 §16.4 ① |
-| 实现要点 | 1. 用例由 `iter_route_permissions`（D8-014）和作业类型注册表（D8-019）**自动生成**：新增路由、新增作业类型不用手写就进入测试。学生资源路由至少生成四类：学生 A 访问 B、家长访问非监护学生、非管理员访问 `admin`、未登录访问。<br>2. docs/06 §3.2 表的 12 个场景各写成一个测试函数，名称带场景序号，卡片验收可直接引用。尚未实现的场景（`purging`、AdminGrant、SystemPurgeScope、五类重输密码矩阵、初始化）用 `pytest.skip("等待 D8-0xx")` **显式标出而不是省略**；CI 汇总跳过数，T022 号段全部完成后必须为 0。<br>3. 审计断言一律在**新连接**里查，验证它不随请求事务回滚。<br>4. 学生表的“读写他生行被拒绝并写审计”按 docs/07 §16.1 清单逐表参数化，表未落地则登记为 skip。<br>5. `public` 路由白名单写死在测试里，新增 `public` 路由必须改测试，这是有意的摩擦。 |
-| 验收标准 | 1. 新增一个声明了权限的测试路由，不改测试代码即出现对应的越权用例。<br>2. 12 个场景各有一个测试；跳过项都带“等待 D8-0xx”，且汇总输出跳过数。<br>3. 把某路由的权限改宽（如 `student_self` 改 `public`），白名单测试失败。 |
+| 实现要点 | 1. 用例由 `iter_route_permissions`（D8-014）和作业类型注册表（D8-019）**自动生成**：新增路由、新增作业类型不用手写就进入测试。学生资源路由至少生成四类：学生 A 访问 B、家长访问非监护学生、非管理员访问 `admin`、未登录访问。<br>2. **合法请求样本**：每个路由必须在元数据里提供 `sample_request` 工厂（构造能通过校验的路径参数、查询与请求体）。生成器先用有权限主体发样本请求，断言不是 422；再换成越权主体，断言**恰为** 401 或 403，且 403 的审计行存在。没有样本工厂的路由使测试失败，避免把 422 当成越权被拒。<br>3. docs/06 §3.2 表的 12 个场景各写成一个测试函数，名称带场景序号。尚未实现的场景用 `pytest.skip(...)` **显式标出**，并在 `skips.toml` 登记 `{场景或表, 负责卡, 关闭条件}`；没有登记的 skip、登记里负责卡为 T022 且该卡已完成的 skip，都使测试失败。<br>4. **分两层门禁**：①核心矩阵（T022 号段负责）：未登录、跨学生、家长越权、admin 前缀、重输密码五类、初始化、`purging`、AdminGrant 与作用域——随 D8-012、D8-013、D8-033、D8-037 逐步关闭，T022 号段全部完成时这一层跳过数必须为 0；②跨号段门禁：T023、T024 的学生表与敏感路由，按 docs/07 §16.1 逐表参数化，表不存在则 skip 并登记负责卡。第二层在 T027 规划的第十阶段联调卡里把 `AUTHZ_FINAL=1` 设为 CI 必选项，此时任何剩余 skip 即失败。<br>5. 审计断言一律在**新连接**里查，验证它不随请求事务回滚。<br>6. `public` 路由白名单写死在测试里，新增 `public` 路由必须改测试，这是有意的摩擦。 |
+| 验收标准 | 1. 新增一个声明了权限并带 `sample_request` 的测试路由，不改测试代码即出现对应的越权用例；缺样本工厂时测试失败。<br>2. 把请求体弄成不合法，有权限主体得到 422 时用例失败，不会被当作“越权被拒”。<br>3. 12 个场景各有一个测试；每个 skip 都在 `skips.toml` 有负责卡与关闭条件，汇总输出各层跳过数。<br>4. 设 `AUTHZ_FINAL=1` 且存在剩余 skip 时失败；T022 层跳过数为 0 的检查在 D8-037 完成后可通过。<br>5. 把某路由的权限改宽（如 `student_self` 改 `public`），白名单测试失败。 |
 | 验证命令 | `uv run pytest tests/authz -rs` |
 | 建议工具 | Claude |
 | 并行组 | 组-9 |
@@ -397,7 +401,7 @@
 | 验收标准 | 1. 两个作业竞争同一键，只有一个能提交。<br>2. 旧 `fence` 的提交失败；租约过期被接管后旧执行的提交失败。<br>3. 输入在读取后被更正，提交失败并留下重算入口。<br>4. 多键并发提交无死锁（固定锁序）。 |
 | 验证命令 | `uv run pytest tests/integration/core/test_job_leases.py` |
 | 建议工具 | Claude |
-| 并行组 | 组-10 |
+| 并行组 | 组-9 |
 
 #### D8-021 文件类作业两阶段发布与滞留回收
 
@@ -407,9 +411,9 @@
 | 估算 | 1.5 人日 |
 | 依赖 | D8-019、D8-026 |
 | 允许修改 | `backend/app/core/jobs/{publish,reaper}.py`、`backend/tests/integration/core/test_two_phase_publish.py` |
-| 依据 | docs/06 §3.4 第 7～8 条；docs/07 §14.4；docs/06 §7“作业可靠性”最后一项 |
-| 实现要点 | 1. `publish_artifact(job, attempt, tmp_path, final_key)`：①同一事务用栅栏条件写元数据和最终键，作业置 `publishing`、`artifact_ready=false`；②提交后把尝试目录里的文件 `rename` 到最终键（校验 SHA-256 与大小），再用栅栏条件置成功、`artifact_ready=true`。成功状态、可下载状态、下游事件**只在②之后**生效，`publishing` 对外显示“处理中”。<br>2. 栅栏落空（已被新尝试接管）：不发布，清理自己的尝试目录。<br>3. 滞留回收（每 10 分钟，由 D8-024 调度）：扫描租约过期的 `running` 作业，重新入队或按上限标失败；扫描租约过期的 `publishing`：最终键已存在则只补写 `artifact_ready=true`；最终键不存在而该 `attempt` 的尝试目录还在则继续 `rename` 并置成功；两者都没有则作业回到可执行状态，对应 `artifacts` 行置 `invalidated`（保留行以占住 `(student_id, print_job_id, attempt)`），导出作业则清空元数据重新排队（docs/07 §14.4 第 3 点）。<br>4. 暂存回收条件：只删“不被任何 `publishing` 作业引用且超过 `LEASE × 2`”的尝试目录，以及数据库未引用且同龄的最终文件。这样不会删掉发布中断时唯一的暂存文件。<br>5. 回收器通过 D8-019 的 `JobTable` 协议工作，具体表（识别、打印、导出）由各模块注册；本卡用测试表验证。 |
-| 验收标准 | 1. 在步骤①提交后、`rename` 前注入崩溃：回收后 `artifact_ready` 只补写一次，文件内容正确。<br>2. 最终键与暂存文件都不存在时作业回到可执行状态，旧元数据行被失效。<br>3. 旧尝试在新尝试之后恢复：它的写入落空，残留目录被回收，新结果不被覆盖。<br>4. 暂存目录在 `LEASE × 2` 内不被清理。 |
+| 依据 | docs/06 §3.4 第 7～8 条；docs/07 §14.4（含第 3 点）；docs/06 §7“作业可靠性”最后一项 |
+| 实现要点 | 1. `publish_artifact(job, attempt, tmp_path, final_key)`：①同一事务用栅栏条件写元数据和最终键，作业置 `publishing`、`artifact_ready=false`；②提交后把尝试目录里的文件 `rename` 到最终键（校验 SHA-256 与大小），再用栅栏条件置成功、`artifact_ready=true`。成功状态、可下载状态、下游事件**只在②之后**生效，`publishing` 对外显示“处理中”。<br>2. 栅栏落空（已被新尝试接管）：不发布，清理自己的尝试目录。<br>3. 滞留回收（每 10 分钟，由 D8-024 调度）：扫描租约过期的 `running` 作业，重新入队或按上限标失败。扫描租约过期的 `publishing` 时，**回收者先用新栅栏接管该发布步骤，保留原文件尝试号**，再判断：最终键已存在**且文件摘要与大小都与元数据一致**才补写就绪；只有匹配的暂存文件则继续 `rename` 后补写；最终键存在但摘要不符，或暂存与最终都没有匹配文件，则撤销该发布——对应 `artifacts` 行置 `invalidated`（保留行占住 `(student_id, print_job_id, attempt)`），作业回到可执行状态由新尝试用新尝试号重做，导出作业清空元数据重新排队。<br>3a. **补写就绪的第二事务必须重新核对资格**：学生仍非 `purging`、作业修订与题单指纹仍等于发布时的值、拥有者服务确认来源仍可用（通过 `JobTable` 协议的 `revalidate()` 回调）；任一不符则不置就绪，工件置 `invalidated` 并按作业状态机处理。接管者与迟到的旧持有者都不得覆盖不同内容，旧栅栏的状态提交无效。<br>4. 暂存回收条件：只删“不被任何 `publishing` 作业引用且超过 `LEASE × 2`”的尝试目录，以及数据库未引用且同龄的最终文件。这样不会删掉发布中断时唯一的暂存文件。<br>5. 回收器通过 D8-019 的 `JobTable` 协议工作，具体表（识别、打印、导出）由各模块注册；本卡用测试表验证。 |
+| 验收标准 | 1. 在步骤①提交后、`rename` 前注入崩溃：回收后 `artifact_ready` 只补写一次，文件内容正确。<br>2. 最终键与暂存文件都不存在时，作业回到可执行状态，旧元数据行被失效。<br>3. **最终文件存在但内容损坏（摘要不符）**：不置就绪，工件失效，作业重做。<br>4. **接管期间题单修订改变或学生进入 `purging`**：补写就绪的第二事务拒绝，工件失效。<br>5. **旧持有者在新尝试之后迟到**：其写入落空，残留目录被回收，新结果不被覆盖。<br>6. 暂存目录在 `LEASE × 2` 内不被清理。 |
 | 验证命令 | `uv run pytest tests/integration/core/test_two_phase_publish.py` |
 | 建议工具 | Claude |
 | 并行组 | 组-9 |
@@ -442,7 +446,7 @@
 | 验收标准 | 五类场景各有测试且通过；每个场景在“修复后的代码里去掉栅栏条件”时测试会失败（人工做一次变异验证并记入执行记录）。 |
 | 验证命令 | `uv run pytest tests/jobs -v` |
 | 建议工具 | Claude |
-| 并行组 | 组-11 |
+| 并行组 | 组-10 |
 
 #### D8-024 定时任务与清理框架
 
@@ -498,7 +502,7 @@
 | 依赖 | D8-008、D8-009、D8-014、D8-015、D8-026、T023 的〈学生档案与监护〉（根表） |
 | 允许修改 | `backend/app/core/files/{api,tokens,registry,models}.py`、新增 Alembic 迁移（`download_tokens`，先不含对 `artifacts`、`export_requests` 的外键）、`backend/tests/integration/core/test_files.py` |
 | 依据 | docs/06 §3.5“下载鉴权”；docs/07 §10.14；docs/08 §4.2 |
-| 实现要点 | 1. `FileKind` 注册表：每个 kind 由拥有者服务注册 `authorize_read(scope, file_id, variant, region_id)`，返回存储键或拒绝；`core` 不 import 业务模块。八种 `FileKind` 的拥有者在各模块卡注册，本卡用测试拥有者。<br>2. 鉴权通过后响应体为空，只返回 `X-Accel-Redirect: /_protected/<key>`；存储键不出现在任何响应；带正确 MIME、`Content-Disposition`、`Cache-Control: private, no-store`；Range 由 nginx 处理。<br>3. 限时凭证（`print_download`、`export_download`）：随机令牌、库存 SHA-256；令牌通过 `X-Download-Token` 请求头传入（链接形如 `…?kind=…#token=…`，片段不会到达服务器，前端取出后放头里）。校验用户、令牌摘要、有效期、撤销状态、学生非 `purging`，再回调拥有者核验工件**当前**资格（题单、修订、就绪），旧缓存或未过期令牌也要过这关。<br>4. 提供 `revoke_for_student()` 给整档删除排空步骤（D8-037）；限时 PDF 与导出包的下载写审计。<br>5. 迁移只建 `download_tokens`，用 `CHECK` 保证 `artifact_id` 与 `export_request_id` 恰一列非空。到 `artifacts`（T024 的〈组卷与 PDF 渲染〉）和 `export_requests`（D8-036）的复合外键，由这两张表所在卡的迁移补建（跨任务事项 10）。 |
+| 实现要点 | 1. `FileKind` 注册表：每个 kind 由拥有者服务注册 `authorize_read(scope, file_id, variant, region_id)`，返回存储键或拒绝；`core` 不 import 业务模块。八种 `FileKind` 的拥有者在各模块卡注册，本卡用测试拥有者。<br>2. 鉴权通过后响应体为空，只返回 `X-Accel-Redirect: /_protected/<key>`；存储键不出现在任何响应；带正确 MIME、`Content-Disposition`、`Cache-Control: private, no-store`；Range 由 nginx 处理。<br>3. 限时凭证（`print_download`、`export_download`）：随机令牌、库存 SHA-256；令牌通过 `X-Download-Token` 请求头传入（链接形如 `…?kind=…#token=…`，片段不会到达服务器，前端取出后放头里）。校验用户、令牌摘要、有效期、撤销状态、学生非 `purging`，再回调拥有者核验工件**当前**资格（题单、修订、就绪），旧缓存或未过期令牌也要过这关。<br>4. 提供 `revoke_for_student()`（整档删除排空步骤 D8-037 调用）与 `revoke_for_export(export_id)`（D8-036 重签链接时使该导出已有的有效令牌作废）；限时 PDF 与导出包的下载写审计。有效令牌在期内可重复使用，含 Range 断点续传，撤销与到期读时即时生效。<br>5. 迁移只建 `download_tokens`，用 `CHECK` 保证 `artifact_id` 与 `export_request_id` 恰一列非空。到 `artifacts`（T024 的〈组卷与 PDF 渲染〉）和 `export_requests`（D8-036）的复合外键，由这两张表所在卡的迁移补建（跨任务事项 10）。 |
 | 验收标准 | 1. 无权限用户访问返回 403 且审计已提交；`purging` 学生的文件返回 `STUDENT_PURGING`。<br>2. 他人的令牌、过期令牌、已撤销令牌均被拒；错误码分别为 `AUTH_FORBIDDEN`、`FILE_EXPIRED` 等 docs/08 §4.2 所列。<br>3. 响应体与头里找不到存储键。<br>4. 库里查不到令牌明文。 |
 | 验证命令 | `uv run pytest tests/integration/core/test_files.py` |
 | 建议工具 | Claude |
@@ -513,9 +517,9 @@
 | 模块 | `ops/registry`（纯逻辑，不访问数据库与文件系统） |
 | 估算 | 1.5 人日 |
 | 依赖 | D8-001、D8-004 |
-| 允许修改 | `backend/app/ops/registry/{format,chain,keys,verdict}.py`、`backend/tests/unit/ops/test_registry_chain.py`、`docs/ai/decisions/0018-*.md`（本卡写入文件格式约定，见要点 3） |
+| 允许修改 | `backend/app/ops/registry/{format,chain,keys,verdict}.py`、`backend/tests/unit/ops/test_registry_chain.py`、`docs/ai/decisions/0018-*.md`（决策 0018 已由用户确认；本卡把已定的规则落成规格，并补写实现时才能确定的字段表） |
 | 依据 | docs/06 §3.8.1“登记与独立镜像”“中断恢复与校验”表；docs/07 §15.6；docs/06 §7“单元测试”（删除登记链与锚点校验） |
-| 实现要点 | 1. 条目 `{seq, deleted_at, kv, subject_hash, prev_mac, mac}`；`subject_hash = HMAC-SHA256(REGISTRY_KEYS[kv], student_uuid)`；`mac` 覆盖本条其余字段并逐条成链；**校验与匹配始终用条目自带的 `kv`**。<br>2. `CURRENT` 签名覆盖 `{gen, count, last_mac, kv, parent_gen, source}`；版本按 `(gen, count)` 字典序比较；同版本必须比较完整 `CURRENT` 摘要（含 `last_mac` 与来源），才能识别不同的链。<br>3. docs/06 只写了语义，**没规定签名算法、签名所用密钥、`jsonl` 规范序列化、独立镜像/`mirror-verified.json`/开放结果的字段与文件名**。本卡先按“HMAC-SHA256、用最新 `kv` 对应密钥签名、规范 JSON 键排序”定下来，写成纯函数加规格测试，并以决策 0018（状态：提议，待用户确认）记录；D8-029、D8-030、D8-042 都依赖这份格式。<br>4. `verify_registry(...) -> Verdict`，`Verdict` 枚举对应 docs/06 §3.8.1 表的四行：匹配已提交且无 pending；有 pending（`CURRENT` 为旧或新）；`CURRENT` 早于镜像或同版本摘要不同或新版本无匹配 pending；不可读、缺失、签名或链校验失败（并带缺失的 `kv` 列表）。<br>5. `match_subject(student_uuid)`：按登记中出现的每个 `kv` 计算哈希后匹配，供补删使用。 |
+| 实现要点 | 1. 条目 `{seq, deleted_at, kv, subject_hash, prev_mac, mac}`；`subject_hash = HMAC-SHA256(REGISTRY_KEYS[kv], student_uuid)`；`mac` 覆盖本条其余字段并逐条成链；**校验与匹配始终用条目自带的 `kv`**。<br>2. `CURRENT` 签名覆盖 `{gen, count, last_mac, kv, parent_gen, source}`；版本按 `(gen, count)` 字典序比较；同版本必须比较完整 `CURRENT` 摘要（含 `last_mac` 与来源），才能识别不同的链。<br>3. docs/06 只写了语义，**没规定签名算法、签名所用密钥、`jsonl` 规范序列化、独立镜像/`mirror-verified.json`/开放结果的字段与文件名**。按决策 0018（已采纳）：HMAC-SHA256、用最新 `kv` 对应密钥签名、规范 JSON 键排序。**已定的是上述规则与文件名；各文件的字段表是实现时才填的规格**，本卡写成纯函数加规格测试，并回填到 0018 附录；D8-029、D8-030、D8-042 都依赖这份格式。<br>4. `verify_registry(...) -> Verdict`，`Verdict` 枚举对应 docs/06 §3.8.1 表的四行：匹配已提交且无 pending；有 pending（`CURRENT` 为旧或新）；`CURRENT` 早于镜像或同版本摘要不同或新版本无匹配 pending；不可读、缺失、签名或链校验失败（并带缺失的 `kv` 列表）。<br>5. `match_subject(student_uuid)`：按登记中出现的每个 `kv` 计算哈希后匹配，供补删使用。 |
 | 验收标准 | 单元测试覆盖：条目被篡改、链断裂、尾部截断（`count` 小于 `CURRENT`）、`CURRENT` 小于镜像、缺 `kv`、同版本摘要不同，各得到对应 `Verdict`；密钥轮换（新增 `kv`）后旧条目仍按旧 `kv` 匹配（docs/06 §3.8.5“登记密钥轮换”一行）；`Verdict` 四种取值都有用例。 |
 | 验证命令 | `uv run pytest tests/unit/ops/test_registry_chain.py` |
 | 建议工具 | Claude |
@@ -530,8 +534,8 @@
 | 依赖 | D8-028 |
 | 允许修改 | `backend/app/ops/registry/{store,commit,recover,faults}.py`、`backend/tests/ops/test_registry_commit.py` |
 | 依据 | docs/06 §3.8.1“提交协议”三步与“中断恢复”表；docs/06 §3.8.5 中“清理后 CURRENT 已切换，独立镜像仍为 pending”“合并/清理在提交点前中断”“CURRENT 与镜像都不可用”“新 CURRENT 提交后、镜像确认前登记卷又回退”“备份副本有独有条目，合并后崩溃”“清理与合并分别在提交点前后中断”六行 |
-| 实现要点 | 1. 在独占的 `control/registry.lock`（文件锁）内执行。追加：先写并 `fsync` 条目，保留 `gen`、增加 `count`。清理与合并：先写并 `fsync` 新代目录（更大 `gen`、重算链、**原样保留每条 `subject_hash` 与 `kv`**），`CURRENT` 带 `parent_gen` 与 `source`（`cleanup{removed}` 或 `merge{merge_input_sha256, added}`）；合并输入先持久化到 `control/restore-<id>/merge-input/`，旧代与合并输入保留到新代校验、镜像确认和对应流程结束。<br>2. 三步顺序不可颠倒：①把新 `CURRENT` 写为独立镜像（`backups/registry-anchor.json`）的 `pending`，保留旧 `committed`，**持久化后才允许切换**；②原子替换 `CURRENT` 并 `fsync` 目录项，确认链与转换同 `pending` 一致，再把 `pending` 升为 `committed`、清空 `pending`；③同一次持锁刷新 `mirror-verified.json`。三者都同步后才可让删除作业进入 `registered` 或让服务开放。<br>3. 所有签名文件写入统一：临时文件 `fsync` → 原子重命名 → 父目录 `fsync`。<br>4. `recover()` 按 `Verdict` 续跑或拒绝；只允许丢弃“未提交的不完整尾写”和“未被引用的新代”。清理的新集合必须等于旧集合减去 `removed` 条且满足清理条件；合并的新集合必须等于旧集合与经摘要验证的合并输入的并集，新增数等于 `added`。父代或所需合并输入缺失则保持维护。<br>5. 清理条件：只有早于该条删除时间的备份都已超过 `BACKUP_TTL` 且已删除才可清理；备份状态由 D8-035 提供查询函数，本卡把它做成参数。<br>6. 每一步都有具名故障注入点（如 `registry.after_mirror_pending`、`registry.after_current_switch`），测试逐点崩溃再 `recover()`。 |
-| 验收标准 | 逐崩溃点用例：镜像 pending 写入后、`CURRENT` 切换后、镜像确认前、`mirror-verified` 刷新前各崩溃一次，`recover()` 的结果与 docs/06 §3.8.1 表一致；清理与合并分别在提交点前后中断，结果一致；`CURRENT` 与镜像都不可用时保持维护；追加时只丢弃未提交的不完整尾写，不丢已提交前缀。 |
+| 实现要点 | 1. 在独占的 `control/registry.lock`（文件锁）内执行。追加：先写并 `fsync` 条目，保留 `gen`、增加 `count`。清理与合并：先写并 `fsync` 新代目录（更大 `gen`、重算链、**原样保留每条 `subject_hash` 与 `kv`**），`CURRENT` 带 `parent_gen` 与 `source`（`cleanup{removed}` 或 `merge{merge_input_sha256, added}`）；合并输入先持久化到 `control/restore-<id>/merge-input/`，旧代与合并输入保留到新代校验、镜像确认和对应流程结束。<br>2. 三步顺序不可颠倒：①把新 `CURRENT` 写为独立镜像（`backups/registry-anchor.json`）的 `pending`，保留旧 `committed`，**持久化后才允许切换**；②原子替换 `CURRENT` 并 `fsync` 目录项，确认链与转换同 `pending` 一致，再把 `pending` 升为 `committed`、清空 `pending`；③同一次持锁刷新 `mirror-verified.json`。三者都同步后才可让删除作业进入 `registered` 或让服务开放。<br>3. 所有签名文件写入统一：临时文件 `fsync` → 原子重命名 → 父目录 `fsync`。<br>4. `recover()` 按 `Verdict` 续跑或拒绝；只允许丢弃“未提交的不完整尾写”和“未被引用的新代”。清理的新集合必须等于旧集合减去 `removed` 条且满足清理条件；合并的新集合必须等于旧集合与经摘要验证的合并输入的并集，新增数等于 `added`。父代或所需合并输入缺失则保持维护。<br>5. 清理条件：只有早于该条删除时间的备份都已超过 `BACKUP_TTL` 且已删除才可清理；备份状态由 D8-035 提供查询函数，本卡把它做成参数。<br>6. 空白安装与缺失的区分：`bootstrap_registry(installation_initialized)` ——系统未初始化且登记卷、独立镜像都不存在时，初始化 `gen-0`、`count=0` 与独立镜像；已初始化（`system_state.initialized_at` 非空）的安装若登记或镜像文件缺失，**保持维护并告警**，绝不重新初始化（docs/06 §3.8.1）。是否已初始化由调用方传入，本卡不读数据库。<br>7. 每一步都有具名故障注入点（如 `registry.after_mirror_pending`、`registry.after_current_switch`），测试逐点崩溃再 `recover()`。 |
+| 验收标准 | 空卷首次部署可初始化并开放；已初始化安装缺失登记或镜像保持维护；逐崩溃点用例：镜像 pending 写入后、`CURRENT` 切换后、镜像确认前、`mirror-verified` 刷新前各崩溃一次，`recover()` 的结果与 docs/06 §3.8.1 表一致；清理与合并分别在提交点前后中断，结果一致；`CURRENT` 与镜像都不可用时保持维护；追加时只丢弃未提交的不完整尾写，不丢已提交前缀。 |
 | 验证命令 | `uv run pytest tests/ops/test_registry_commit.py` |
 | 建议工具 | Claude |
 | 并行组 | 组-4 |
@@ -543,10 +547,10 @@
 | 模块 | `core`、`ops/control_loop` |
 | 估算 | 2 人日 |
 | 依赖 | D8-007、D8-008、D8-019、D8-029 |
-| 允许修改 | `backend/app/core/maintenance.py`、`backend/app/core/health_api.py`、`backend/app/ops/control_loop.py`、`backend/app/main.py`（中间件）、`backend/app/worker.py`（启动自检）、`backend/tests/integration/core/test_maintenance.py`、`backend/tests/ops/test_open_challenge.py` |
+| 允许修改 | `backend/app/core/maintenance.py`、`backend/app/core/startup_gate.py`、`backend/app/core/health_api.py`、`backend/app/ops/control_loop.py`、`backend/app/main.py`（中间件）、`backend/app/worker.py`（启动自检）、`backend/tests/integration/core/test_maintenance.py`、`backend/tests/ops/test_open_challenge.py` |
 | 依据 | docs/06 §3.7“健康检查”；§3.8.1“每次开放的独立校验”；§3.8.4“应用层兜底”“启动自检”；docs/08 §3.3.1、§13.1“维护期行为”；docs/06 §3.8.5 中“登记与 mirror-verified.json 一起回退并带回旧启动结果”“mirror-verified.json 落后于已提交的删除记录”“独立镜像不可读或 worker-ops 无法答复本次启动”“还原过程中有人重启 api/worker”四行 |
-| 实现要点 | 1. 中间件在**路由与鉴权之前**判断：`maintenance.flag` 存在、登记自检失败或本次开放校验未通过，返回 `503 MAINTENANCE`（带 `Retry-After` 与 `detail`），此时进程**不连接业务表**，只放行 `/api/v1/health` 与 `/api/v1/ready`。<br>2. 进程启动：在 `control/procs/<进程ID>.lock` 持有操作系统文件锁直到退出（`ops-restore` 靠它判断进程已停）；在 `control/open/` 写入内存里保存的一次性 `nonce`，等 `worker-ops` 答复。<br>3. `worker-ops` 的控制循环（`MAINT_POLL_INTERVAL`）：读独立镜像 → 在登记锁内重读 → 确认 `CURRENT`、镜像与“已补删版本”精确一致 → 签发绑定 `nonce`、`current_sha256`、登记版本的结果（签名带 `kv`）。api 与 worker 在登记锁保护下比对结果签名、内存 `nonce`、本地 `CURRENT`、`mirror-verified.json` 与维护标记，**全部满足才开放**；结果过期或登记版本变化重新挑战。`worker-ops` 自身直接核对独立卷。<br>4. 运行中轮询维护标记与本地凭据，记录上次接受的登记版本，版本回退或凭据失配即进入维护；读到还原标记则停止接收新请求与新作业并退出。含 `restore_id` 的标记由还原流程管理；登记故障触发的标记在修复并重新核验后由 `worker-ops` 解除。<br>5. `/ready`：`200 {state:"ready"}`，或 `503` 且 `detail` 只含 `maintenance_kind / phase / step_code / error_code / since` 的枚举与时间（无 UUID、路径、错误原文）；`/health` 只表示进程存活。<br>6. 启动自检汇总（路由权限 D8-014、登记校验、孤立行检查 D8-007/D8-039），任一失败保持维护。 |
-| 验收标准 | 1. 上述 docs/06 §3.8.5 四行各有自动化用例（登记、凭据、旧结果一起回退→拒绝开放；凭据落后→先同步再开放；镜像不可读→保持维护；维护标记存在时重启的进程只能健康检查）。<br>2. 维护期间对任意业务端点返回 503 且数据库连接数不增加。<br>3. `/ready` 响应字段白名单测试，且无需会话即可访问。 |
+| 实现要点 | 1. 中间件在**路由与鉴权之前**判断：`maintenance.flag` 存在、登记自检失败或本次开放校验未通过，返回 `503 MAINTENANCE`（带 `Retry-After` 与 `detail`），此时进程**不连接业务表**，只放行 `/api/v1/health` 与 `/api/v1/ready`。<br>2. 进程启动：在 `control/procs/<进程ID>.lock` 持有操作系统文件锁直到退出（`ops-restore` 靠它判断进程已停）；在 `control/open/` 写入内存里保存的一次性 `nonce`，等 `worker-ops` 答复。<br>3. `worker-ops` 的控制循环（`MAINT_POLL_INTERVAL`）：读独立镜像 → 在登记锁内重读 → 确认 `CURRENT`、镜像与“已补删版本”精确一致 → 签发绑定 `nonce`、`current_sha256`、登记版本的结果（签名带 `kv`）。api 与 worker 在登记锁保护下比对结果签名、内存 `nonce`、本地 `CURRENT`、`mirror-verified.json` 与维护标记，**全部满足才开放**；结果过期或登记版本变化重新挑战。`worker-ops` 自身直接核对独立卷。<br>4. 运行中轮询维护标记与本地凭据，记录上次接受的登记版本，版本回退或凭据失配即进入维护；读到还原标记则停止接收新请求与新作业并退出。含 `restore_id` 的标记由还原流程管理；登记故障触发的标记在修复并重新核验后由 `worker-ops` 解除。<br>5. `/ready`：`200 {state:"ready"}`，或 `503` 且 `detail` 只含 `maintenance_kind / phase / step_code / error_code / since` 的枚举与时间（无 UUID、路径、错误原文）；`/health` 只表示进程存活。<br>6. 启动自检汇总：路由权限（D8-014）、登记校验、孤立行检查（D8-007）。**补删不在本卡实现**：`core/startup_gate.py` 定义可注入的 `SweepGate` 接口（`swept_version()`、`run_sweep()`），签发开放结果时要求 `swept_version` 等于当前登记版本；本卡用桩实现验证“未补删则不签发”，真实补删与“补删完成后才签发”的接线由 D8-039 完成并验收，这样 D8-030 不依赖 D8-039。任一失败保持维护。<br>7. 启动时调用 D8-029 的 `bootstrap_registry`，区分空白安装与既有安装缺失。 |
+| 验收标准 | 1. 上述 docs/06 §3.8.5 四行各有自动化用例（登记、凭据、旧结果一起回退→拒绝开放；凭据落后→先同步再开放；镜像不可读→保持维护；维护标记存在时重启的进程只能健康检查）。<br>2. 维护期间对任意业务端点返回 503 且数据库连接数不增加。<br>3. `/ready` 响应字段白名单测试，且无需会话即可访问。<br>4. 空卷首次部署可开放；已初始化安装缺失登记保持维护；`SweepGate` 桩报告未补删时不签发开放结果。 |
 | 验证命令 | `uv run pytest tests/integration/core/test_maintenance.py tests/ops/test_open_challenge.py` |
 | 建议工具 | Claude |
 | 并行组 | 组-9 |
@@ -577,7 +581,7 @@
 | 依赖 | D8-003、D8-031 |
 | 允许修改 | `deploy/dependency-review/`、`backend/scripts/sbom_check.py`、CI 配置、`docs/06-技术选型与架构设计.md` §6.2（更新“捆绑/注意”列）、新决策文件（编号由规划者在开工时分配） |
 | 依据 | docs/06 §6.1 第 1、4、6 条、§6.2、§7“供应链”；决策 0017 |
-| 实现要点 | 1. 对**生产镜像里实际安装的每个** wheel、系统包、浏览器二进制与模型文件，记录来源 URL、版本、SHA-256、主许可证与捆绑组件许可证（读取 wheel 内许可证文件与上游捆绑清单），不是只看项目主许可证。前端 npm 包由 T025 的 CI 卡按同一格式补入。<br>2. SBOM 工具选型在本卡比较并写入决策（候选如 syft、cyclonedx 系；需先确认其自身许可证）；CI 把镜像 SBOM 与审查记录比对，出现未登记组件即失败。这条比对会**强制** T023、T024 在引入 paddleocr、opencv、pillow、playwright 时同步补审，本卡不提前审它们。<br>3. 只使用用户确认合规的产物。发现不合规的先写替换方案并停下报告，不自行换。`pillow-heif` 出现在镜像里即失败。<br>4. 结果写成新决策并更新 docs/06 §6.2。决策里逐项写明 psycopg、HEIC、Chromium、OpenCV 四项在**实际发行物**上的确认状态（已由 0017 接受，但仍要记录实际捆绑内容）。 |
+| 实现要点 | 0. 本卡**复核**而不是首次审查：D8-003 已在锁定前做过初始审查并写入决策，本卡用镜像 SBOM 核对实际安装项与该记录一致，并补审系统包、基础镜像与（引入后的）二进制。<br>1. 对**生产镜像里实际安装的每个** wheel、系统包、浏览器二进制与模型文件，记录来源 URL、版本、SHA-256、主许可证与捆绑组件许可证（读取 wheel 内许可证文件与上游捆绑清单），不是只看项目主许可证。前端 npm 包由 T025 的 CI 卡按同一格式补入。<br>2. SBOM 工具选型在本卡比较并写入决策（候选如 syft、cyclonedx 系；需先确认其自身许可证）；CI 把镜像 SBOM 与审查记录比对，出现未登记组件即失败。这条比对会**强制** T023、T024 在引入 paddleocr、opencv、pillow、playwright 时同步补审，本卡不提前审它们。<br>3. 只使用用户确认合规的产物。发现不合规的先写替换方案并停下报告，不自行换。`pillow-heif` 出现在镜像里即失败。<br>4. 结果写成新决策并更新 docs/06 §6.2。决策里逐项写明 psycopg、HEIC、Chromium、OpenCV 四项在**实际发行物**上的确认状态（已由 0017 接受，但仍要记录实际捆绑内容）。 |
 | 验收标准 | 1. SBOM 与审查记录一致时 CI 通过；向镜像里人为加入一个未登记包，CI 失败。<br>2. 审查记录覆盖镜像内全部 Python 包与系统包。<br>3. 决策文件写明工具选型、方法、四项确认状态。 |
 | 验证命令 | `docker build -f deploy/images/backend/Dockerfile -t sh-backend:review .`<br>`uv run python scripts/sbom_check.py --image sh-backend:review` |
 | 建议工具 | Claude |
@@ -591,14 +595,14 @@
 | --- | --- |
 | 模块 | `ops` |
 | 估算 | 1.5 人日 |
-| 依赖 | D8-009、D8-012、D8-015、D8-028 |
-| 允许修改 | `backend/app/ops/{models,grants,scopes,control_views}.py`、新增 Alembic 迁移（`admin_grants`、`purge_requests`）、`backend/.importlinter`（追加作用域构造规则）、`backend/tests/integration/ops/test_grants.py`、`backend/tests/authz/test_ops_scopes.py` |
+| 依赖 | D8-009、D8-012、D8-015、D8-016、D8-028 |
+| 允许修改 | `backend/app/ops/{models,grants,scopes,control_views}.py`、新增 Alembic 迁移（`admin_grants`、`purge_requests`）、`backend/.importlinter`（追加作用域构造规则）、`backend/tests/integration/ops/test_grants.py`、`backend/tests/authz/test_ops_scopes.py`、`backend/tests/authz/test_scenarios.py`（只关闭本卡负责的 skip） |
 | 依据 | docs/06 §3.2“管理员整档操作与系统补删的授权”；docs/07 §15.1、§15.2、§16.2；docs/08 §13.1“管理员读取学生侧表的边界”、§17.1 |
 | 实现要点 | 1. `AdminGrant`：在重输密码通过的管理员请求里，**同一事务**写 `admin_grants`（`bound_job_id`、`subject_hash` 加 `subject_key_ver`、`expires_at = issued_at + GRANT_TTL`）并创建绑定作业。一个授权只对应一个操作、一个学生、一个作业。首次开始时校验有效期并写 `consumed_by_job`、`consumed_at` 与作业 `started_at`；同一已开始作业的后续尝试沿用该授权。从未消费的授权允许同一作业重签（`WHERE consumed_at IS NULL`，覆盖 `admin_id/issued_at/expires_at`，与 `purge_requests.admin_id` 同事务，docs/07 §15.2、AO-18）。<br>2. 三种作用域：`AdminStudentScope(action=export)`、`AdminStudentScope(action=purge)`、`SystemPurgeScope`。**构造函数只在 `ops` 内**，用 import-linter 契约禁止其他模块引用。每次构造都校验操作、学生、授权绑定与 `consumed_by_job` 并写审计（含管理员 ID 与授权 ID）；失败即中止并写安全审计。`SystemPurgeScope` 只能由 `ops.registry_sweeper` 在**已校验通过的登记命中**后构造，审计操作者记 `system:registry` 与命中的条目序号。<br>3. 能力按动作限定：导出作用域只开放只读接口，清除作用域只开放清除接口且不可读取，三者都不能用于普通业务读取（测试：用导出作用域调用普通仓储读取被拒）。与 D8-015 的接口类别标记对接。<br>4. `purge_requests`：状态与步骤枚举用 `CHECK`；`student_uuid`、`admin_grants.student_id` 是**无外键**的临时目标字段，只在 `done` 事务里显式置空，模块的级联清除不得提前动它们；两列加入 D8-007 的白名单例外。<br>5. 控制记录视图（只读列白名单）供管理端使用，不含学生内容与文件路径，静态测试禁止 `SELECT *`。 |
-| 验收标准 | 把 D8-016 里相应的 skip 换成通过：docs/06 §3.2 表中“管理作业缺少授权、授权被其他作业使用、授权的操作或学生与作业不一致、授权在作业开始前过期”“登记驱动补删尝试执行导出或读取，或补删未命中登记的学生”“导出授权完成合法导出；导出授权尝试清除；清除授权尝试读取”三行全部通过；无法在 `ops` 之外构造三类作用域（`lint-imports` 负例）。 |
+| 验收标准 | 把 D8-016 `skips.toml` 里登记给本卡的 skip 换成通过：docs/06 §3.2 表中“管理作业缺少授权、授权被其他作业使用、授权的操作或学生与作业不一致、授权在作业开始前过期”“登记驱动补删尝试执行导出或读取，或补删未命中登记的学生”“导出授权完成合法导出；导出授权尝试清除；清除授权尝试读取”三行全部通过；无法在 `ops` 之外构造三类作用域（`lint-imports` 负例）。 |
 | 验证命令 | `uv run pytest tests/integration/ops/test_grants.py tests/authz/test_ops_scopes.py`<br>`uv run lint-imports` |
 | 建议工具 | Claude |
-| 并行组 | 组-8 |
+| 并行组 | 组-10 |
 
 #### D8-034 各模块 `export_student` / `purge_student` 约定与覆盖检查
 
@@ -609,11 +613,11 @@
 | 依赖 | D8-015、D8-033 |
 | 允许修改 | `backend/app/ops/module_contracts.py`、`backend/app/ops/module_registry.py`、`backend/tests/unit/ops/test_module_coverage.py` |
 | 依据 | docs/06 §2.2 `ops` 行、§3.8.2 第 4 步；docs/07 §15.6、§16.1；docs/08 §17.4 |
-| 实现要点 | 1. 约定：每个持有学生数据的模块在自己的 `service` 提供 `export_student(scope) -> ExportPart`（只读、流式写出，带模块名与清单条目）和 `purge_student(scope) -> PurgeReport`（幂等、可重复）。`ops` 通过组合根注册表调用，不 import 业务模块的实现（符合 docs/06 §2.2 `ops` 行）。<br>2. `purge_student` 与级联的关系要说清：数据库层靠到 `students` 的 `ON DELETE CASCADE` 清行（docs/07 §15.6，单事务内一次 `DELETE FROM students`），所以模块的 `purge_student` 只负责**级联覆盖不到的东西**：互引表的删除顺序、需要先于档案行清掉的子记录、向量、事件与消费状态、模块自己的文件前缀引用等。每个模块在 `PurgeReport` 里声明自己覆盖了哪些表。<br>3. 覆盖检查：D8-007 的 61 张学生表清单，每张必须被某模块的导出或清除声明覆盖；有学生表却没有注册 exporter/purger 的模块，启动自检失败。<br>4. 导出内容约定见 docs/08 §17.4：JSON、Excel、错题字段、作答、掌握度历史、原始与裁剪图；打包由 D8-036 完成。 |
+| 实现要点 | 1. 约定：每个持有学生数据的模块在自己的 `service` 提供 `export_student(scope) -> ExportPart`（只读、流式写出，带模块名与清单条目）和 `purge_student(scope) -> PurgeReport`（幂等、可重复）。`ops` 通过组合根注册表调用，不 import 业务模块的实现（符合 docs/06 §2.2 `ops` 行）。<br>2. `purge_student` 与级联的关系要说清：数据库层靠到 `students` 的 `ON DELETE CASCADE` 清行（docs/07 §15.6，单事务内一次 `DELETE FROM students`），所以模块的 `purge_student` 在 D8-038 的清库事务内、**先于**学生根行删除被调用，只负责**级联覆盖不到的东西**：互引表的删除顺序、需要先于档案行清掉的子记录、向量、事件与消费状态、模块自己的文件前缀引用等。每个模块在 `PurgeReport` 里声明自己覆盖了哪些表。<br>3. 覆盖检查：D8-007 的 61 张学生表清单，每张必须被某模块的导出或清除声明覆盖；有学生表却没有注册 exporter/purger 的模块，启动自检失败。<br>4. 导出内容约定见 docs/08 §17.4：JSON、Excel、错题字段、作答、掌握度历史、原始与裁剪图；打包由 D8-036 完成。 |
 | 验收标准 | 1. 用两个测试模块验证注册与调用；缺注册的模块使覆盖检查失败。<br>2. 声明覆盖的表集合与 D8-007 清单对不上时测试失败并指出缺哪张表。<br>3. `lint-imports` 通过：`ops` 没有 import 业务模块实现。 |
 | 验证命令 | `uv run pytest tests/unit/ops/test_module_coverage.py`<br>`uv run lint-imports` |
 | 建议工具 | Claude |
-| 并行组 | 组-9 |
+| 并行组 | 组-11 |
 
 #### D8-035 备份作业
 
@@ -636,14 +640,14 @@
 | --- | --- |
 | 模块 | `ops/export` |
 | 估算 | 1.5 人日 |
-| 依赖 | D8-012、D8-021、D8-024、D8-025、D8-027、D8-033、D8-034 |
-| 允许修改 | `backend/app/ops/export/{service,tasks,api,package}.py`、新增 Alembic 迁移（`export_requests`，并补建 `download_tokens` 到 `export_requests` 的复合外键）、`backend/tests/integration/ops/test_export.py` |
+| 依赖 | D8-012、D8-016、D8-021、D8-023、D8-024、D8-025、D8-027、D8-033、D8-034 |
+| 允许修改 | `backend/app/ops/export/{service,tasks,api,package}.py`、新增 Alembic 迁移（`export_requests`，并补建 `download_tokens` 到 `export_requests` 的复合外键）、`backend/tests/integration/ops/test_export.py`、`backend/tests/authz/test_scenarios.py`（只关闭本卡负责的 skip） |
 | 依据 | docs/06 §3.2（`AdminStudentScope` 导出）、§3.4 第 8 条、§3.5；docs/07 §15.4；docs/08 §17.4（AO-09～AO-13） |
-| 实现要点 | 1. AO-09：`current_password` 必填；同一事务写 `AdminGrant`、`export_requests(queued)` 与学生表回执（`api_request_replays`，随整档删除清除）；`Idempotency-Key` 必填；同一学生有进行中的导出返回 `EXPORT_IN_PROGRESS`；`purging` 学生拒绝。<br>2. 作业在 `render` 队列（`worker-render`）：用 `AdminStudentScope(export)` 调各模块 `export_student`，打包 zip（JSON 加 `openpyxl` 的 Excel 加原始与裁剪图），经 D8-021 两阶段发布到 `students/<uuid>/exports/<作业ID>-<attempt>.zip`。打包流式，不整体入内存。<br>3. 导出包**不得包含**回执、令牌、API Key、`password_hash`。<br>4. AO-12 签发下载链接：一次性令牌只在签发响应中出现一次（`Cache-Control: no-store`），库存哈希；只有 `artifact_ready` 且未到期的包可签发（就绪后 24 小时，到期标 `expired` 并清文件），下载经 D8-027，写审计。<br>5. 整档删除开始即撤销链接，清除记录与目录由 D8-037、D8-038 完成；AO-13 取消用条件更新，重复取消返回当前状态。 |
-| 验收标准 | 1. 伪造授权、换学生、授权被其他作业使用均被拒（D8-016 对应 skip 转为通过）。<br>2. 导出包清单与实际内容一致；包内搜索不到令牌、密码哈希、API Key。<br>3. 到期后下载返回 `EXPORT_EXPIRED`。<br>4. 用 D8-023 的故障注入在 `publishing` 阶段崩溃，恢复后包只发布一次。 |
+| 实现要点 | 1. AO-09：`current_password` 必填；同一事务写 `AdminGrant`、`export_requests(queued)` 与学生表回执（`api_request_replays`，随整档删除清除）；`Idempotency-Key` 必填。该生已有 `queued/running/publishing` 的导出时，在锁住该生 `students` 行后判断：**同一发起人**返回它并 `reused=true`，**其他发起人** `409 EXPORT_IN_PROGRESS`（`detail.export_id`、`detail.created_by_username`），不复用、不签发新授权；并发提交只有一个成功。`purging` 学生拒绝。<br>2. 作业在 `render` 队列（`worker-render`）：用 `AdminStudentScope(export)` 调各模块 `export_student`，打包 zip（JSON 加 `openpyxl` 的 Excel 加原始与裁剪图），经 D8-021 两阶段发布到 `students/<uuid>/exports/<作业ID>-<attempt>.zip`。打包流式，不整体入内存。<br>3. 导出包**不得包含**回执、令牌、API Key、`password_hash`。<br>4. AO-12 签发下载链接：**只有发起人能签发**——当前管理员不是 `created_by` 返回 403 `EXPORT_OWNER_MISMATCH` 并写审计 `export_link_denied`；就绪且未到期才可签发，签发时先调 D8-027 的 `revoke_for_export` 使该导出已有有效链接全部作废。明文令牌只在签发响应出现一次（`Cache-Control: no-store`），库存哈希；链接有效期取 `min(DOWNLOAD_TOKEN_TTL, expires_at - now)`；有效令牌在期内可重复使用并支持 Range 断点续传。<br>5. 到期标 `expired` 并清文件；整档删除开始即撤销链接、清除记录与目录（D8-037、D8-038）；AO-13 取消用条件更新，只允许 `queued`、`running`，重复取消返回当前状态。 |
+| 验收标准 | 1. 伪造授权、换学生、授权被其他作业使用均被拒（D8-016 登记给本卡的 skip 转为通过）。<br>2. 另一名管理员对同一学生创建导出得 `EXPORT_IN_PROGRESS`；同一发起人再次创建得 `reused=true`。<br>3. **另一名管理员签发链接被拒**（`EXPORT_OWNER_MISMATCH`，审计 `export_link_denied` 已提交）。<br>4. **重新签发后旧令牌立即失效**；有效令牌可连续多次下载，含 Range 请求。<br>5. 导出包清单与实际内容一致；包内搜索不到令牌、密码哈希、API Key。到期后下载返回 `EXPORT_EXPIRED`。<br>6. 用 D8-023 的故障注入在 `publishing` 阶段崩溃，恢复后包只发布一次。 |
 | 验证命令 | `uv run pytest tests/integration/ops/test_export.py` |
 | 建议工具 | Claude |
-| 并行组 | 组-11 |
+| 并行组 | 组-12 |
 
 #### D8-037 整档删除 I：记录意图、登记先行、阻断与排空
 
@@ -651,14 +655,14 @@
 | --- | --- |
 | 模块 | `ops/purge` |
 | 估算 | 1.5 人日 |
-| 依赖 | D8-011、D8-012、D8-019、D8-029、D8-033 |
-| 允许修改 | `backend/app/ops/purge/{service,tasks,api,drain}.py`、`backend/tests/ops/test_purge_prepare.py` |
+| 依赖 | D8-011、D8-012、D8-016、D8-019、D8-027、D8-029、D8-033 |
+| 允许修改 | `backend/app/ops/purge/{service,tasks,api,drain}.py`、`backend/tests/ops/test_purge_prepare.py`、`backend/tests/authz/test_scenarios.py`（只关闭本卡负责的 skip） |
 | 依据 | docs/06 §3.8.2 步骤 1～3；docs/07 §15.1、§15.6；docs/08 §17.5（AO-14～AO-17） |
 | 实现要点 | 1. AO-14 预览；AO-15：`current_password` 加昵称确认（不符 `PURGE_CONFIRMATION_MISMATCH`）。同一事务创建 `purge_requests(pending)`、服务端删除作业和 `AdminGrant`；同一目标已有进行中请求时返回已有记录（`reused: true`），不新建。<br>2. 登记先行：按 `student_uuid` 与登记中各 `kv` 匹配 `subject_hash`，无匹配则经 D8-029 追加。**必须等独立镜像确认和本地凭据刷新完成后才置 `registered`**，此后才可执行删除。<br>3. 阻断并排空：同一事务置 `students.status=purging`、`purge_requests.state=purging`，注销该生账号会话，撤销下载凭证（D8-027 的 `revoke_for_student`），取消其排队的业务作业；运行中的业务作业每次推进前重读学生状态遇 `purging` 中止（D8-019）。排空等待上限 `PURGE_DRAIN_TIMEOUT`，**只等该生的业务作业，不等删除控制作业自己**；超时则保持 `purging`、告警并重试。<br>4. 作业在 `ops` 队列，由 `worker-ops` 唯一执行；重试沿用同一持久作业 ID 与授权，只更新尝试号；`JOB_RETRY` 对删除是无限次、间隔 5 分钟并告警。<br>5. `purging` 提交后该生任何资源对普通访问返回 `STUDENT_PURGING`，控制记录保存终态。 |
-| 验收标准 | 1. docs/06 §3.8.5“删除在登记后、`purging` 前崩溃”与“删除作业运行时等待业务作业退出”两行的前半（到 `purging` 为止）通过；原作业重试后继续。<br>2. D8-016 的“访问 `purging` 状态学生的任何资源 → `STUDENT_PURGING`”转为通过。<br>3. 密码错误或昵称不符时无任何副作用（无登记条目、无状态变化）。<br>4. 重复提交 AO-15 返回 `reused: true`。 |
+| 验收标准 | 1. docs/06 §3.8.5“删除在登记后、`purging` 前崩溃”与“删除作业运行时等待业务作业退出”两行的前半（到 `purging` 为止）通过；原作业重试后继续。<br>2. D8-016 `skips.toml` 里登记给本卡的“访问 `purging` 状态学生的任何资源 → `STUDENT_PURGING`”转为通过；T022 层跳过数此时为 0。<br>3. 密码错误或昵称不符时无任何副作用（无登记条目、无状态变化）。<br>4. 重复提交 AO-15 返回 `reused: true`。 |
 | 验证命令 | `uv run pytest tests/ops/test_purge_prepare.py` |
 | 建议工具 | Claude |
-| 并行组 | 组-9 |
+| 并行组 | 组-11 |
 
 #### D8-038 整档删除 II：清除数据与文件、原子结束、续跑
 
@@ -669,11 +673,11 @@
 | 依赖 | D8-015、D8-026、D8-034、D8-037 |
 | 允许修改 | `backend/app/ops/purge/{clear,finalize,retry}.py`、`backend/tests/ops/test_purge_clear.py` |
 | 依据 | docs/06 §3.8.2 步骤 4～5、“失败与续跑”；docs/07 §15.1、§15.6；docs/08 §17.5（AO-16～AO-18） |
-| 实现要点 | 1. 步骤 4：用清除作用域依次调各模块 `purge_student`（同一事务内；互引时用同一次档案删除完成级联，学生账号在关联子记录清除后再由档案模块清理），再 `storage.delete_prefix("students/<uuid>/")`（覆盖 `prints / exports / tmp`）。两类清除都幂等可重复，确认后置 `data_cleared`。此阶段**保留** `admin_grants.student_id` 与 `purge_requests.student_uuid`，续跑要用。<br>2. 步骤 5 原子结束：同一事务再次确认 `data_cleared`，幂等删除学生档案行，写 `state=done`，置空该生全部 `admin_grants.student_id` 与本请求 `student_uuid`，写不含学生内容的审计。作业终态与置空同时可见。管理端仅在 `done` 时提示“备份中的数据将在保留期满后彻底清除”。<br>3. 续跑：按 `state/step` 从控制记录续；数据库已无档案时仍以控制记录阻断，并用**原授权**继续清文件；授权已超 `GRANT_TTL` 但已消费的作业仍可继续（P1-1）；`done` 之后重试直接返回终态并跳过作用域构造。<br>4. AO-18 重试：`current_password` 必填，条件更新 `state='failed'`；已消费的授权不改 `admin_id`；从未消费的授权允许同作业重签。<br>5. 测试要断言：级联清除不会提前把 `student_uuid` 置空（它无外键，本就碰不到），置空只发生在 `done` 事务里。 |
-| 验收标准 | 1. 每个步骤边界注入崩溃（`clear_db` 后、`clear_files` 前；文件已清但 `done` 事务未提交），原作业重试都能到达 `done`。<br>2. `GRANT_TTL` 过期后续跑仍成功。<br>3. `done` 后学生表、文件前缀、下载凭证、回执全部为空，控制记录终态保留且 `student_uuid` 为空。<br>4. 完整演练见 D8-045。 |
+| 实现要点 | 1. 步骤 4（**清库事务**）：同一个事务内，先用清除作用域依次调各模块 `purge_student`，再删除 `students` 根行，由 FK S 级联清除其余学生数据（互引表用同一次根行删除完成；学生账号在子记录清除后再由档案模块清理）；事务提交后 `students` 行已不存在。**此事务不碰** `admin_grants.student_id` 与 `purge_requests.student_uuid`（它们无外键，也不会被级联）。随后 `storage.delete_prefix("students/<uuid>/")`（覆盖 `prints / exports / tmp`）。两类清除都幂等可重复，确认后置 `data_cleared`。<br>2. 清库提交后到终态之前，**阻断与续跑靠控制记录**而不是学生行：D8-015 的 `PurgeBlockRegistry` 命中 `purge_requests` 未完成记录即返回 `STUDENT_PURGING`；原授权与 `student_uuid` 用来继续清文件。<br>3. 步骤 5 终态事务：再次确认 `data_cleared`，**幂等**确认学生根行已不存在（没有则不报错），写 `state=done`，置空该生全部 `admin_grants.student_id` 与本请求 `student_uuid`，写不含学生内容的审计。作业终态与置空同时可见。管理端仅在 `done` 时提示备份中的数据将在保留期满后才彻底清除。<br>4. 续跑：按 `state/step` 从控制记录续；授权已超 `GRANT_TTL` 但已消费的作业仍可继续（P1-1）；`done` 之后重试直接返回终态并跳过作用域构造。<br>5. AO-18 重试：`current_password` 必填，条件更新 `state='failed'`；已消费的授权不改 `admin_id`；从未消费的授权允许同作业重签。 |
+| 验收标准 | 1. 在清库事务提交后、文件清除前注入崩溃：断言 **学生业务数据与 `students` 行已清除**，而 `purge_requests.student_uuid`、授权仍在，访问该学生仍返回 `STUDENT_PURGING`（由控制记录阻断），原作业重试到达 `done`。<br>2. 文件已清但 `done` 事务未提交的崩溃：重试可幂等完成；提交后状态与置空同时可见。<br>3. `GRANT_TTL` 过期后续跑仍成功。<br>4. `done` 后学生表、文件前缀、下载凭证、回执全部为空，控制记录终态保留且 `student_uuid` 为空。<br>5. 完整演练见 D8-045。 |
 | 验证命令 | `uv run pytest tests/ops/test_purge_clear.py` |
 | 建议工具 | Claude |
-| 并行组 | 组-10 |
+| 并行组 | 组-12 |
 
 #### D8-039 登记驱动补删与孤立行检查
 
@@ -688,7 +692,7 @@
 | 验收标准 | 1. 档案已删但目录残留，启动时被补删。<br>2. 用旧备份带回已删学生的行与文件，补删后两者都不见。<br>3. 补删过程尝试导出被拒并写安全审计。<br>4. 存在孤立行时保持维护。 |
 | 验证命令 | `uv run pytest tests/ops/test_registry_sweeper.py` |
 | 建议工具 | Claude |
-| 并行组 | 组-11 |
+| 并行组 | 组-13 |
 
 ### 3.7 还原
 
@@ -697,12 +701,12 @@
 | 字段 | 内容 |
 | --- | --- |
 | 模块 | `ops/restore` |
-| 估算 | 1 人日 |
-| 依赖 | D8-009、D8-012、D8-033、D8-035 |
-| 允许修改 | `backend/app/ops/restore/{models,service,api}.py`、新增 Alembic 迁移（`restore_requests`）、`backend/tests/integration/ops/test_restore_requests.py` |
+| 估算 | 1.5 人日 |
+| 依赖 | D8-009、D8-012、D8-019、D8-033、D8-035 |
+| 允许修改 | `backend/app/ops/restore/{models,service,api,tombstone}.py`、新增 Alembic 迁移（`restore_requests`）、`backend/tests/integration/ops/test_restore_requests.py` |
 | 依据 | docs/07 §15.3；docs/08 §17.3（AO-05～AO-08）、§17.6；docs/06 §3.8.4 |
-| 实现要点 | 1. AO-05：`current_password` 必填；固定所选备份的 `backup_record_id` 与 `backup_manifest_sha256`；`BACKUP_NOT_RESTORABLE`、`RESTORE_REQUEST_OPEN`（同一时刻只能有一个进行中的请求）；创建 `approved` 请求，响应给出部署者要在宿主机执行的命令（`deploy/scripts/restore <请求ID>`）。<br>2. AO-08 取消：条件更新 `state='approved'` → `failed` 且 `error_code='cancelled_by_admin'`，接口把它派生展示为 `cancelled`，**不新增状态值**；与宿主机接管的条件更新互斥（D8-041），输的一方退出。<br>3. 进度投影：`phase / step_code / error_code / checked_registry_*` 由还原流程写入；业务库被还原覆盖后，由控制文件重建当前请求的投影（阶段 `projection_rebuilt`）。<br>4. 还原后的旧批准失效：提供 `supersede_others(current_id)`，把除当前请求外的 `approved/running` 全部置 `failed(superseded_by_restore)`，由 D8-043 调用。<br>5. 列表与详情的响应只含状态、阶段码、时间，不含路径与 UUID。 |
-| 验收标准 | 1. 取消与接管竞争只有一方成功。<br>2. 已有进行中请求时再创建返回 `RESTORE_REQUEST_OPEN`；备份不可还原返回 `BACKUP_NOT_RESTORABLE`。<br>3. 密码错误无副作用。<br>4. 响应字段白名单测试通过。 |
+| 实现要点 | 1. AO-05：`current_password` 必填；校验顺序为权限 → 重输密码 → `acknowledge_overwrite=true` → 备份存在且可还原（`BACKUP_NOT_RESTORABLE`）→ 无其他未结束请求。固定所选备份的 `backup_record_id` 与 `backup_manifest_sha256`，审计与记录同事务。**同一备份已有 `approved/running` 请求则返回它并 `reused=true`；已有指向其他备份的未结束请求才返回 409 `RESTORE_REQUEST_OPEN`**。响应的 `host_command` 固定为 `deploy/scripts/restore <restore_id>`。<br>2. AO-08 取消：条件更新 `state='approved'` → `failed` 且 `error_code='cancelled_by_admin'`，接口派生展示 `cancelled`；与宿主机接管的条件更新互斥，输的一方得 `409 RESTORE_NOT_CANCELLABLE`；已取消的请求不可复用。<br>3. **墓碑写入**（`tombstone.py`，D8-041、D8-044 共用）：墓碑是 `control/restore-host-<id>.json` 的终态记录（`cancelled/done/failed`），写入一律在宿主机锁 `control/restore-host.lock` 内、临时文件 `fsync` 后原子重命名，已存在终态墓碑则幂等不覆盖。**AO-08 取消成功后，由 `worker-ops` 的一个 `ops` 队列作业追加 `cancelled` 墓碑**（取锁失败则重试；墓碑缺失不影响取消的有效性，业务库条件更新仍是第一道关，但墓碑存在就一定拒绝执行）。`done` 墓碑由 D8-044 在开放提交点写，`failed` 墓碑见 D8-041。<br>4. 进度投影：`phase / step_code / error_code / checked_registry_*` 由还原流程写入；业务库被还原覆盖后，由控制文件重建当前请求的投影。<br>5. 还原后的旧批准失效：提供 `supersede_others(current_id)`，把除当前请求外的 `approved/running` 全部置 `failed(superseded_by_restore)`，由 D8-043 调用。<br>6. 列表与详情响应只含状态、阶段码、时间，不含路径与 UUID。 |
+| 验收标准 | 1. 取消与接管竞争只有一方成功。<br>2. 同一备份重复创建返回原请求且 `reused=true`；其他备份在有未结束请求时返回 `RESTORE_REQUEST_OPEN`；备份不可还原返回 `BACKUP_NOT_RESTORABLE`。<br>3. 取消成功后 `worker-ops` 写入 `cancelled` 墓碑；**把业务库回退到请求仍为 `approved` 的快照后**，宿主机脚本仍因墓碑拒绝接管（与 D8-041 联合用例）。<br>4. 已结束（`cancelled/done/failed`）的请求不可重新接管。<br>5. 密码错误无副作用；响应字段白名单测试通过。 |
 | 验证命令 | `uv run pytest tests/integration/ops/test_restore_requests.py` |
 | 建议工具 | Codex |
 | 并行组 | 组-12 |
@@ -716,8 +720,8 @@
 | 依赖 | D8-030、D8-031、D8-040 |
 | 允许修改 | `deploy/scripts/restore`、`deploy/scripts/lib/`（接管与控制文件函数）、`deploy/nginx/maintenance.conf`（如 D8-031 已建则复用）、`backend/tests/ops/test_restore_host.py` |
 | 依据 | docs/06 §3.8.4“物理屏障”步骤 1～4（含接管三步与重入规则）；docs/06 §3.8.5“还原期间持续有 API 请求、worker 有在途作业”；docs/07 §15.3 |
-| 实现要点 | 1. **文档没规定脚本语言和访问数据库的方式**（跨任务事项 5）。本卡建议：bash，运行在宿主机、不需要容器 Docker 权限；数据库校验与条件更新经 `docker compose exec -T postgres psql`（`restore` 角色）完成。该选择记入决策 0018（提议）。<br>2. 接管三步幂等、顺序固定：①取 `flock control/restore-host.lock`（早于首次写记录，取不到就退出）；校验 `<请求ID>` 对应已批准请求、其 `backup_manifest_sha256` 与备份卷上实际清单摘要一致、无墓碑；原子写 `control/restore-host-<请求ID>.json`（阶段 `taking_over`）。②`UPDATE restore_requests SET state='running' WHERE id=… AND state='approved'`，与管理端取消互斥，输的一方退出（只有“本次自己创建了记录”的进程才把记录写成 `abandoned`，不覆盖已是 `running` 及之后阶段的记录）。③写审计与 `control/maintenance.flag`（含 `restore_id`）。<br>3. 重入按“记录阶段 + 库内状态”判定，不是只看库内 `approved`：`taking_over`+`approved` 重新校验后从②继续；`taking_over/running`+`running` 补写维护标记后续跑；`db_restored` 依据本机记录与维护标记继续并重建投影；任一墓碑拒绝；记录缺失而库内为 `running` 则拒绝并输出原因。`running` 而长时间没有维护标记，管理端告警 `restore_takeover_incomplete`。<br>4. nginx 切到维护配置并 reload，**等旧工作进程全部退出**（含在途文件传输），上限 `NGINX_DRAIN_TIMEOUT`；`docker compose stop` 停止 api 与全部 `worker-*`（宽限 `STOP_TIMEOUT`）并确认均为 `exited`。任一步失败或超时：保持维护标记、不进入还原，输出原因。<br>5. 通过后执行 `docker compose run --rm ops-restore <请求ID>`（D8-042）。 |
-| 验收标准 | 1. 接管三步、每个重入点（`taking_over`、`running`、`db_restored`、墓碑、记录缺失）各有用例（用假 `docker`/`psql` 与临时控制目录）。<br>2. 两个脚本实例并发只有一个继续。<br>3. 备份清单摘要不符则拒绝。<br>4. 取消先赢时脚本退出，且不覆盖状态。<br>5. 旧 nginx 进程未退出时超时中止并保持维护。 |
+| 实现要点 | 1. **文档没规定脚本语言和访问数据库的方式**（跨任务事项 5）。本卡建议：bash，运行在宿主机、不需要容器 Docker 权限；数据库校验与条件更新经 `docker compose exec -T postgres psql`（`restore` 角色）完成。该选择已记入决策 0018（已采纳）。<br>2. 接管三步幂等、顺序固定：①取 `flock control/restore-host.lock`（早于首次写记录，取不到就退出）；校验 `<请求ID>` 对应已批准请求、其 `backup_manifest_sha256` 与备份卷上实际清单摘要一致、无墓碑；原子写 `control/restore-host-<请求ID>.json`（阶段 `taking_over`）。②`UPDATE restore_requests SET state='running' WHERE id=… AND state='approved'`，与管理端取消互斥，输的一方退出（只有“本次自己创建了记录”的进程才把记录写成 `abandoned`，不覆盖已是 `running` 及之后阶段的记录）。③写审计与 `control/maintenance.flag`（含 `restore_id`）。<br>3. 重入按“记录阶段 + 库内状态”判定，不是只看库内 `approved`：`taking_over`+`approved` 重新校验后从②继续；`taking_over/running`+`running` 补写维护标记后续跑；`db_restored` 依据本机记录与维护标记继续并重建投影；任一墓碑（`cancelled/done/failed`）拒绝，同一已结束请求不可重新接管；记录缺失而库内 `running` 则拒绝并输出原因。墓碑读写使用 D8-040 的 `tombstone.py`；`failed` 墓碑文档没有规定写入时机，本卡提供 `restore --abandon <请求ID>` 子命令（部署者明确放弃已无法续跑的请求时，持锁写入），并记入跨任务事项。`running` 而长时间没有维护标记，管理端告警 `restore_takeover_incomplete`。<br>4. nginx 切到维护配置并 reload，**等旧工作进程全部退出**（含在途文件传输），上限 `NGINX_DRAIN_TIMEOUT`；`docker compose stop` 停止 api 与全部 `worker-*`（宽限 `STOP_TIMEOUT`）并确认均为 `exited`。任一步失败或超时：保持维护标记、不进入还原，输出原因。<br>5. 通过后执行 `docker compose run --rm ops-restore <请求ID>`（D8-042）。 |
+| 验收标准 | 1. 接管三步、每个重入点（`taking_over`、`running`、`db_restored`、墓碑、记录缺失）各有用例（用假 `docker`/`psql` 与临时控制目录）。<br>2. 两个脚本实例并发只有一个继续。<br>3. 备份清单摘要不符则拒绝。<br>4. 取消先赢时脚本退出，且不覆盖状态；有 `cancelled/done/failed` 墓碑时，即使库内状态被还原回 `approved` 也拒绝。<br>5. 旧 nginx 进程未退出时超时中止并保持维护。 |
 | 验证命令 | `uv run pytest tests/ops/test_restore_host.py`（需 Linux 或 WSL2） |
 | 建议工具 | Claude |
 | 并行组 | 组-13 |
@@ -746,8 +750,8 @@
 | 依赖 | D8-029、D8-039、D8-040、D8-042 |
 | 允许修改 | `backend/app/ops/restore/{registry_merge,post_restore}.py`、`backend/tests/ops/test_restore_registry.py` |
 | 依据 | docs/06 §3.8.4 还原步骤 5～6；§3.8.1；docs/07 §15.6；docs/06 §3.8.5 对应各行 |
-| 实现要点 | 1. 先校验现有登记，**必须通过，否则中止并保持维护**。读备份 `manifest.json`：`registry_copy: present` → 校验副本（链、`CURRENT` 验签、各条 `kv` 对应密钥均在 `REGISTRY_KEYS` 中），失败（含旧密钥缺失）一律中止；`registry_copy: none` 且 `backup_format` 属登记机制上线前的已知历史格式 → 只用现有登记；其他情形（缺 manifest、格式未知）→ 中止。<br>2. 两份有效登记按 `subject_hash` 去重合并为新代（`gen = max + 1`），经 D8-029 的提交点切换并更新镜像；合并输入先持久化。<br>3. 补删：调 D8-039（`ops-restore` 独占，`worker-ops` 只等待 `verified` 阶段）。然后在还原出的作业表中把 `running` 作业置失败、清空租约和业务键拥有者（保留 `fence` 计数，由滞留回收按状态机重新处理）、处理过期密文与下载凭证，并调 D8-040 的 `supersede_others`。<br>4. “登记机制上线前的已知历史格式”文档没有列出名称（跨任务事项 8）：本卡把它做成带测试的常量，初始只含“尚无 `backup_format` 字段的备份”。 |
-| 验收标准 | docs/06 §3.8.5 中以下各行有通过的自动化用例：还原一份登记机制上线前格式、无副本的备份（不复活）；备份副本损坏，或其引用的旧 `kv` 缺失（中止、保持维护）；备份副本有独有条目，合并后补删对应学生；导出整档后删除该学生，再从含导出包的备份还原（导出包被补删，旧下载凭证不可用）。 |
+| 实现要点 | 1. 先校验现有登记，**必须通过，否则中止并保持维护**。读备份 `manifest.json`：`registry_copy: present` → 校验副本（链、`CURRENT` 验签、各条 `kv` 对应密钥均在 `REGISTRY_KEYS` 中），失败（含旧密钥缺失）一律中止；`registry_copy: none` 且 `backup_format` **明确等于**受信的历史格式标识 → 只用现有登记；其他情形（缺 manifest、`backup_format` 缺失或未知、清单损坏）一律中止并保持维护。<br>2. 两份有效登记按 `subject_hash` 去重合并为新代（`gen=max+1`），经 D8-029 的提交点切换并更新镜像；合并输入先持久化。<br>3. 补删：调 D8-039（`ops-restore` 独占，`worker-ops` 只等待 `verified` 阶段）。然后在还原出的作业表中把 `running` 作业置失败、清空租约和业务键拥有者（保留 `fence` 计数，由滞留回收按状态机重新处理）、处理过期密文与下载凭证，并调 D8-040 的 `supersede_others`。<br>4. **历史格式判据**：`KNOWN_LEGACY_BACKUP_FORMATS` 常量按“清单里 `backup_format` 字段的取值**正向命中**”判定，不以“缺字段”推断。本项目 V1 尚未发布，目前没有已知的历史格式，所以常量初始为空；测试里用一个仅测试可见的伪历史格式及受信样本验证放行路径，缺字段或未知取值的清单必须保持维护。真实历史格式一旦出现，由规划者补常量与样本（跨任务事项 8，交 T027 明确口径）。 |
+| 验收标准 | docs/06 §3.8.5 中以下各行有通过的自动化用例：还原登记机制上线前的受信历史格式、无副本的备份（不复活）；清单缺 `backup_format`、格式未知或损坏（保持维护）；备份副本损坏，或其引用的旧 `kv` 缺失（中止、保持维护）；备份副本有独有条目，合并后补删对应学生；导出整档后删除该学生，再从含导出包的备份还原（导出包被补删，旧下载凭证不可用）。 |
 | 验证命令 | `uv run pytest tests/ops/test_restore_registry.py`（需 Linux 或 WSL2） |
 | 建议工具 | Claude |
 | 并行组 | 组-15 |
@@ -761,8 +765,8 @@
 | 依赖 | D8-010、D8-019、D8-035、D8-043 |
 | 允许修改 | `backend/app/ops/restore/{audit_rebuild,open_phases}.py`、`backend/tests/ops/test_restore_open.py` |
 | 依据 | docs/06 §3.3“还原后的链重建”；§3.8.4 还原步骤 6 末与步骤 7；docs/07 §10.6、§10.7、§15.3 |
-| 实现要点 | 1. 审计重建：还原完成后开启新的 `chain_epoch`，先写 `restore_boundary`（引用旧链**最终锚点**，不是备份当时的锚点）→ 按原顺序重新追加携带记录（标 `restored_from_epoch/seq`）→ 追加还原审计。`audit_anchors` 由外部锚点重建投影，`backup_records` 由 D8-035 的 `rebuild_records()` 重建。<br>2. 分阶段开放，阶段写入 `restore-<id>.json` 的 `phase`：①`verified`：核对登记、独立镜像、密钥与孤立行检查，同步 `mirror-verified.json`，并把“已补删且精确校验”的 `current_sha256` 随该阶段持久化；②`services_up`：宿主机执行 `docker compose up -d`，`worker-ops` 答复启动挑战，`/ready` 报告“登记校验通过，等待解除维护”；③`ingress_ready`：nginx 恢复正常配置并 reload，探测 `/api/v1/health` 与静态页，业务接口仍返回 503 `MAINTENANCE`；④**开放提交点**：确认各进程本次结果仍绑定同一登记版本，最后清除 `maintenance.flag`，释放还原锁，写完成审计，`restore_requests` 置 `done`。<br>3. 开放提交前任一阶段失败或中断都保留维护标记；续跑重新确认独占条件并按已持久化的 `phase` 恢复。服务启动失败、nginx 切换失败、两步之间被中断，对外一律“维护中”。<br>4. 分工写清：`up` 与 nginx reload 在宿主机脚本（D8-041），`ops-restore` 只做阶段判定与控制文件；协议（谁在何时写哪个文件）写入本卡的模块 docstring，并补充到 docs/06 §3.8.4 的跨任务事项。 |
-| 验收标准 | 1. 备份之后仍有审计记录时还原：`restore_boundary` 引用旧链最终锚点，D8-010 的按 epoch 校验通过。<br>2. 开放阶段：服务启动失败、nginx 切换失败、两步之间中断，各自都保留维护标记，可从 `phase` 续跑，最后一步删除标记之前业务不开放。<br>3. 每个 `phase` 各有重入用例。 |
+| 实现要点 | 1. 审计重建：还原完成后开启新的 `chain_epoch`，先写 `restore_boundary`（引用旧链**最终锚点**，不是备份当时的锚点）→ 按原顺序重新追加携带记录（标 `restored_from_epoch/seq`）→ 追加还原审计。`audit_anchors` 由外部锚点重建投影，`backup_records` 由 D8-035 的 `rebuild_records()` 重建。<br>2. 分阶段开放，阶段写入 `restore-<id>.json` 的 `phase`：①`verified`：核对登记、独立镜像、密钥与孤立行检查，同步 `mirror-verified.json`，并把“已补删且精确校验”的 `current_sha256` 随该阶段持久化；②`services_up`：宿主机执行 `docker compose up -d`，`worker-ops` 答复启动挑战，`/ready` 报告“登记校验通过，等待解除维护”；③`ingress_ready`：nginx 恢复正常配置并 reload，探测 `/api/v1/health` 与静态页，业务接口仍返回 503 `MAINTENANCE`；④**开放提交点**：确认各进程本次结果仍绑定同一登记版本，最后清除 `maintenance.flag`，释放还原锁，写完成审计，`restore_requests` 置 `done`，并用 D8-040 的 `tombstone.py` 在宿主机锁内写 `done` 墓碑（先写墓碑再清标记前的顺序以验收为准：墓碑写入失败则不得清除维护标记）。<br>3. 开放提交前任一阶段失败或中断都保留维护标记；续跑重新确认独占条件并按已持久化的 `phase` 恢复。服务启动失败、nginx 切换失败、两步之间被中断，对外一律“维护中”。<br>4. 分工写清：`up` 与 nginx reload 在宿主机脚本（D8-041），`ops-restore` 只做阶段判定与控制文件；协议（谁在何时写哪个文件）写入本卡的模块 docstring，并补充到 docs/06 §3.8.4 的跨任务事项。 |
+| 验收标准 | 1. 备份之后仍有审计记录时还原：`restore_boundary` 引用旧链最终锚点，D8-010 的按 epoch 校验通过。<br>2. 开放阶段：服务启动失败、nginx 切换失败、两步之间中断，各自都保留维护标记，可从 `phase` 续跑，最后一步删除标记之前业务不开放。<br>3. 每个 `phase` 各有重入用例。<br>4. 开放提交后 `done` 墓碑存在；同一请求 ID 再次执行脚本被拒。 |
 | 验证命令 | `uv run pytest tests/ops/test_restore_open.py`（需 Linux 或 WSL2） |
 | 建议工具 | Claude |
 | 并行组 | 组-16 |
@@ -775,14 +779,14 @@
 | --- | --- |
 | 模块 | `tests/ops` |
 | 估算 | 1.5 人日 |
-| 依赖 | D8-038、D8-039 |
+| 依赖 | D8-023、D8-038、D8-039 |
 | 允许修改 | `backend/tests/ops/drills/{conftest.py,test_purge_drills.py}` |
 | 依据 | docs/06 §3.8.5（不涉及还原的各行）；docs/07 §15.6、§16.4 ③ |
-| 实现要点 | 逐行落地 docs/06 §3.8.5 里**不需要还原**的用例，每行一个测试，测试名带该行摘要：<br>1. 删除在登记后、`purging` 前崩溃，或在清除中途崩溃 → 原作业或登记驱动补删续跑到 `done`；`purging` 提交后该生资源返回 `STUDENT_PURGING`，控制记录保存终态。<br>2. 模块数据已清、文件尚未清，在旧设计的置空边界中断（P1-1）→ 以原作业 ID 重试，即使 `GRANT_TTL` 已过仍可清文件到 `done`。<br>3. 文件已清，提交 `done` 与置空的事务中断 → 事务未提交时保留目标与授权可幂等续跑，提交后状态与置空同时可见，重试直接返回 `done`。<br>4. 删除作业运行时等待业务作业退出 → 排空不等待删除作业自身。<br>5. 档案已删但 `files` 残留其目录 → 启动自检按登记删除该目录。<br>驱动方式是 D8-023 的故障注入点，不用 `sleep`。每个用例结束都断言：学生表、文件、导出包、PDF、下载凭证对该生均不可见，孤立行为零。 |
+| 实现要点 | 逐行落地 docs/06 §3.8.5 里**不需要还原**的用例，每行一个测试，测试名带该行摘要：<br>1. 删除在登记后、`purging` 前崩溃，或在清除中途崩溃 → 原作业或登记驱动补删续跑到 `done`；`purging` 提交后该生资源返回 `STUDENT_PURGING`，控制记录保存终态。<br>2. 模块数据已清、文件尚未清，在旧设计的置空边界中断（P1-1）→ 断言学生根行与业务数据已清、`student_uuid` 与授权仍在、访问返回 `STUDENT_PURGING`；以原作业 ID 重试，即使 `GRANT_TTL` 已过仍可清文件到 `done`。<br>3. 文件已清，提交 `done` 与置空的事务中断 → 事务未提交时保留目标与授权可幂等续跑，提交后状态与置空同时可见，重试直接返回 `done`。<br>4. 删除作业运行时等待业务作业退出 → 排空不等待删除作业自身。<br>5. 档案已删但 `files` 残留其目录 → 启动自检按登记删除该目录。<br>驱动方式是 D8-023 的故障注入点，不用 `sleep`。每个用例结束都断言：学生表、文件、导出包、PDF、下载凭证对该生均不可见，孤立行为零。 |
 | 验收标准 | 5 行各有测试且在 Linux CI 通过，跳过项为 0；每个崩溃点都至少被命名的故障注入点覆盖。 |
 | 验证命令 | `uv run pytest tests/ops/drills/test_purge_drills.py -v` |
 | 建议工具 | Claude |
-| 并行组 | 组-12 |
+| 并行组 | 组-14 |
 
 #### D8-046 还原演练套件
 
@@ -835,56 +839,50 @@
 | --- | --- |
 | 模块 | `tests/schema` |
 | 估算 | 1 人日 |
-| 依赖 | D8-007、D8-038、T023 的〈错题本〉、T023 的〈图片上传与预处理〉、T023 的〈AI 调用日志与追溯〉、T024 的〈作答与判分〉、T024 的〈掌握度引擎〉、T024 的〈FSRS 卡片与今日复习〉、T024 的〈出题与发布校验管线〉、T024 的〈周报〉、T024 的〈组卷与 PDF 渲染〉 |
+| 依赖 | D8-007、D8-038、D8-045、T023 的〈错题本〉、T023 的〈图片上传与预处理〉、T023 的〈AI 调用日志与追溯〉、T024 的〈作答与判分〉、T024 的〈掌握度引擎〉、T024 的〈FSRS 卡片与今日复习〉、T024 的〈出题与发布校验管线〉、T024 的〈周报〉、T024 的〈组卷与 PDF 渲染〉 |
 | 允许修改 | `backend/tests/schema/{sample_factories.py,test_cascade_drill.py}`，以及各模块为自己的表补样本工厂（只加工厂，不改业务代码） |
 | 依据 | docs/07 §16.4 ③④、§17“迁移验证”、§15.6 |
 | 实现要点 | 1. 以 D8-007 的学生表清单自动构造“互引样本”（题目与版本、错题与作答、事件与投递、工件与下载凭证）；每张学生表至少一行。样本工厂随各模块卡增量登记，**缺工厂的表使测试失败**，强制各卡随表补工厂。<br>2. 对该学生执行 `DELETE FROM students`，要在**单事务内成功**，各学生表对该生行数为零；再按 docs/07 §15.6 验证三种续跑（登记补删、数据已清但文件未清、`done` 事务中断），复用 D8-045 的夹具。<br>3. 孤立行检查（D8-007 的函数）在删除后为零。<br>4. 每次迁移后在 CI 里运行（docs/07 §17）。 |
 | 验收标准 | 清单中全部学生表都有样本且都被清除；人为让某张表缺少级联外键时测试失败并指出该表；孤立行检查为零。 |
 | 验证命令 | `uv run pytest tests/schema/test_cascade_drill.py` |
 | 建议工具 | Codex |
-| 并行组 | 组-19（待各模块表落地后） |
+| 并行组 | 组-15 |
 
 ### 3.9 本节收口
 
-#### 3.9.1 预期提供的能力与卡号
-
-**本节预期提供的能力**（供其他号段引用）：〈工程骨架与 CI〉D8-001 · 〈依赖锁定与发行物审查〉D8-003、D8-032 · 〈配置与密钥〉D8-004 · 〈数据库基座与迁移〉D8-006、D8-007 · 〈统一错误响应与错误码〉D8-008 · 〈会话认证与初始化〉D8-011、D8-013 · 〈重输密码〉D8-012 · 〈权限声明与 ScopedRepository〉D8-014、D8-015 · 〈越权测试生成器〉D8-016 · 〈审计日志〉D8-009、D8-010 · 〈outbox 与事件分发〉D8-017、D8-018 · 〈作业框架与租约〉D8-019、D8-020、D8-021、D8-022、D8-023 · 〈请求防重回执〉D8-025 · 〈维护屏障与 /ready〉D8-028、D8-029、D8-030 · 〈storage〉D8-026 · 〈文件下载与下载凭证〉D8-027 · 〈开发环境 compose〉D8-002（生产骨架 D8-031） · 〈备份与还原〉D8-035、D8-040～D8-044、D8-046 · 〈整档导出〉D8-036 · 〈整档删除与删除登记〉D8-028、D8-029、D8-033、D8-034、D8-037、D8-038、D8-039、D8-045 · 〈管理端审计与系统概览〉D8-047、D8-048
-
-新增能力（未改名、未删除上面任何一项）：〈结构化日志与脱敏〉D8-005 · 〈定时任务与清理框架〉D8-024 · 〈模块导出与清除约定〉D8-034 · 〈迁移静态校验〉D8-007 · 〈删除登记校验〉D8-028 · 〈全表级联演练〉D8-049 · 〈删除与还原演练套件〉D8-045、D8-046
-
-#### 3.9.2 依赖速查（本号段内）
+#### 3.9.1 依赖速查（本号段内）
 
 | 卡 | 依赖 | 卡 | 依赖 |
 | --- | --- | --- | --- |
 | D8-001 | — | D8-026 | 001、004 |
-| D8-002 | — | D8-027 | 008、009、014、015、026、T023 根表 |
+| D8-002 | — | D8-027 | 008、009、014、015、026、T023 的〈学生档案与监护〉（根表） |
 | D8-003 | 001 | D8-028 | 001、004 |
 | D8-004 | 001、003 | D8-029 | 028 |
 | D8-005 | 003、004 | D8-030 | 007、008、019、029 |
 | D8-006 | 002、004 | D8-031 | 003、019、027、030 |
 | D8-007 | 006 | D8-032 | 003、031 |
-| D8-008 | 001、003 | D8-033 | 009、012、015、028 |
+| D8-008 | 001、003 | D8-033 | 009、012、015、016、028 |
 | D8-009 | 004、006 | D8-034 | 015、033 |
 | D8-010 | 009 | D8-035 | 004、010、024、025、026、029、030 |
-| D8-011 | 004、006、008、009、T023 根表 | D8-036 | 012、021、024、025、027、033、034 |
-| D8-012 | 011 | D8-037 | 011、012、019、029、033 |
-| D8-013 | 009、011、T023 根表 | D8-038 | 015、026、034、037 |
+| D8-011 | 004、006、008、009、T023 的〈学生档案与监护〉（根表） | D8-036 | 012、016、021、023、024、025、027、033、034 |
+| D8-012 | 011 | D8-037 | 011、012、016、019、027、029、033 |
+| D8-013 | 009、011、016、T023 的〈学生档案与监护〉（根表） | D8-038 | 015、026、034、037 |
 | D8-014 | 008、009、011 | D8-039 | 007、029、030、038 |
-| D8-015 | 006、008、009、014、T023 根表 | D8-040 | 009、012、033、035 |
+| D8-015 | 006、008、009、014、T023 的〈学生档案与监护〉（根表） | D8-040 | 009、012、019、033、035 |
 | D8-016 | 012、014、015、019 | D8-041 | 030、031、040 |
 | D8-017 | 006、015 | D8-042 | 010、029、035、041 |
 | D8-018 | 017 | D8-043 | 029、039、040、042 |
 | D8-019 | 006、015 | D8-044 | 010、019、035、043 |
-| D8-020 | 019、T023 的〈教材目录与知识点查询〉、〈错题本〉 | D8-045 | 038、039 |
+| D8-020 | 019、T023 的〈教材目录与知识点查询〉、T023 的〈错题本〉 | D8-045 | 023、038、039 |
 | D8-021 | 019、026 | D8-046 | 035、044、045 |
 | D8-022 | 014、015、019 | D8-047 | 009、010、014 |
 | D8-023 | 018、019、020、021、026 | D8-048 | 018、019、030、035、040 |
-| D8-024 | 019 | D8-049 | 007、038 及 T023、T024 各表卡 |
-| D8-025 | 008、011、015、024 | | |
+| D8-024 | 019 | D8-049 | 007、038、045、T023、T024 各表卡 |
+| D8-025 | 008、011、015、024 |  |  |
 
-依赖无环：本表的边都指向编号更小的卡，唯一例外是 D8-016 → D8-019（019 编号较大），而 D8-019 只依赖 006、015，不依赖 016，所以不成环。
+依赖无环（脚本已检查）。D8-016 依赖 D8-019（编号较大）但 D8-019 不依赖 D8-016；D8-013、D8-033、D8-036、D8-037 依赖 D8-016，是因为它们负责关闭 D8-016 登记的 skip。
 
-#### 3.9.3 覆盖对照
+#### 3.9.2 覆盖对照
 
 | 对象 | 卡号 |
 | --- | --- |
@@ -941,21 +939,21 @@
 | §7 删除与还原演练 | D8-045、D8-046 |
 | §7 供应链 | D8-003、D8-032 |
 
-#### 3.9.4 估算合计
+#### 3.9.3 估算合计
 
-本号段 49 张卡，估算合计见下表（按“1 名全栈开发者 + AI 编程助手”）。合计明显偏大，原因在于 docs/02 的 66 人日粗估没有单列删除登记、还原与维护屏障（约 20 人日）和作业可靠性框架；T027 在 docs/14 §10 与 docs/02 对照并说明。
+本号段 49 张卡，估算合计 62 人日，见下表（按“1 名全栈开发者 + AI 编程助手”）。合计明显偏大，原因在于 docs/02 的 66 人日粗估没有单列删除登记、还原与维护屏障（约 20 人日）和作业可靠性框架；T027 在 docs/14 §10 与 docs/02 对照并说明。
 
 | 分区 | 卡 | 人日 |
 | --- | --- | --- |
 | 3.1 工程、配置、数据库、日志 | D8-001～008 | 7.5 |
-| 3.2 审计、认证、权限 | D8-009～016 | 10.0 |
-| 3.3 事件、作业、文件、存储 | D8-017～027 | 13.0 |
+| 3.2 审计、认证、权限 | D8-009～016 | 10 |
+| 3.3 事件、作业、文件、存储 | D8-017～027 | 13 |
 | 3.4 删除登记与维护屏障 | D8-028～030 | 5.5 |
 | 3.5 部署骨架与供应链 | D8-031～032 | 2.5 |
-| 3.6 授权、备份、导出、整档删除 | D8-033～039 | 9.0 |
-| 3.7 还原 | D8-040～044 | 7.5 |
+| 3.6 授权、备份、导出、整档删除 | D8-033～039 | 9 |
+| 3.7 还原 | D8-040～044 | 8 |
 | 3.8 演练、管理端接口、全表校验 | D8-045～049 | 6.5 |
-| 合计 | 49 张 | 61.5 |
+| 合计 | 49 张 | 62 |
 
 ## 4. 第八阶段：后端 A（D8-101～199）— T023
 
@@ -1001,4 +999,3 @@
 | --- | --- | --- |
 | v0.1 | 2026-12-04 | 骨架：交付批次。 |
 | v0.2 | 2026-12-05 | 第七阶段规划：阶段划界（决策 0015）、开发卡编号/粒度/模板/通用完成标准、§3～§11 章节骨架与负责任务。 |
-| v0.3-T022 | 2026-12-05 | T022 填写 §3：49 张开发卡 D8-001～D8-049（工程基础、横切、运维），估算合计 61.5 人日。 |
