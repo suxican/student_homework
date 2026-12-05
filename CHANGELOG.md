@@ -40,3 +40,4 @@
 - 2026-12-04 第一阶段成果：docs/01 开源项目调研报告、docs/02 项目可行性分析。
 - 2026-12-04 docs/03～docs/16 文档骨架，README、AGENTS.md、CLAUDE.md、PROGRESS.md、DECISIONS.md、CHANGELOG.md、.gitignore、.gitattributes、.editorconfig。
 - 2026-12-04 T006 完成模型接入设计 v0.1，定义八个场景的调用、逐次图片授权检查、字段置信度、调用追溯与计量口径。
+- 2026-12-04 T008 完成 AI 出题与质量校验设计 v0.1，定义最终版本校验、五上数学重算边界、等价答案判分、题库优先、发布抽检及 Prompt 暂停和恢复。

@@ -12,4 +12,4 @@
 | T005 | 第四阶段：技术选型与架构设计（docs/06） | TODO | T003 | Claude / Codex | | |
 | T006 | 第四阶段：AI 模型接入设计（docs/09） | DONE | T003 | Codex / Claude | Codex | Claude |
 | T007 | 第四阶段：知识掌握度算法设计（docs/11） | TODO | T003 | Claude | | |
-| T008 | 第四阶段：AI 出题与质量校验设计（docs/12） | TODO | T003 | Codex / Claude | | |
+| T008 | 第四阶段：AI 出题与质量校验设计（docs/12） | DONE | T003 | Codex / Claude | Codex | Claude |
