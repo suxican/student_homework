@@ -25,7 +25,7 @@
    - 「读 AGENTS.md，按执行剧本做任务 T010（目录 D:\codespace\student_homework-T010，分支 task/T010）」
    - 「读 AGENTS.md，按执行剧本做任务 T011（目录 D:\codespace\student_homework-T011，分支 task/T011）」
    建议：T009 给 Claude 或 Codex，T010 给 Codex，T011 给 Claude；审核换另一个工具。
-2. **T009 已合并，T012 已设 READY**（用户确认；worktree `D:despacestudent_homework-T012`，分支 `task/T012`，提示词：「读 AGENTS.md，按执行剧本做任务 T012（目录 D:despacestudent_homework-T012，分支 task/T012）」，建议给 Codex）。T010、T011 已到 REVIEW 阶段的话，先审核。合并者另需：0006 状态改“已采纳”、DECISIONS.md 与 0001 索引、对齐 docs/11 §2.2/§7.5/§8.3（见 T009 跨任务事项）。T009 的 P2 意见（docs/16 挂载划分、维护标记类型等）留给 docs/16。
+2. **T009 已合并，T012 已设 READY**（用户确认；worktree `D:\codespace\student_homework-T012`，分支 `task/T012`，提示词：「读 AGENTS.md，按执行剧本做任务 T012（目录 D:\codespace\student_homework-T012，分支 task/T012）」，建议给 Codex）。T010、T011 已到 REVIEW 阶段的话，先审核。合并者另需：0006 状态改“已采纳”、DECISIONS.md 与 0001 索引、对齐 docs/11 §2.2/§7.5/§8.3（见 T009 跨任务事项）。T009 的 P2 意见（docs/16 挂载划分、维护标记类型等）留给 docs/16。
 3. docs/07 三部分（T010～T012）合并后，T013、T014 设 READY 并行执行。
 4. 合并者职责：更新 docs/07 §2/§16、docs/08 §2/§19 汇总，处理各任务“跨任务事项”，追加 DECISIONS.md 与 0001 索引（0006～0011），更新 PROGRESS/HANDOFF/TASKS。
 
