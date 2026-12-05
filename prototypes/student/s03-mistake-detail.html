@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-S03 错题详情</title>
+<meta name="proto-states" content="default=默认折叠;answer-shown=已展开答案;mastered=已掌握;active-attempt=重做中防剧透;loading=加载中;empty=无练习记录;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-S03" data-page-title="错题详情" data-doc="docs/13 §7.3" data-device="phone" data-audience="student">
+<div class="app">
+  <header class="navbar">
+    <a class="navbar__back" href="s01-home.html" aria-label="返回">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">错题详情</h1>
+    <span class="navbar__spacer"></span>
+  </header>
+
+  <main class="page page--with-actionbar">
+    <!-- 正常态（默认折叠答案） / 已展开答案 / 已掌握 / 重做中防剧透 / 无练习记录 -->
+    <section data-state="default answer-shown mastered active-attempt empty" class="stack">
+      <div class="row">
+        <span class="tag tag--primary" data-state="default answer-shown active-attempt empty">复习中</span>
+        <span class="tag tag--success" data-state="mastered">已掌握</span>
+        <span class="tag tag--fact">五上数学 · 人教版</span>
+        <span class="tag tag--outline">第六单元</span>
+        <span class="t-hint">出错 2 次</span>
+      </div>
+
+      <div class="alert alert--success" data-state="mastered">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div class="alert__body">这道题已经掌握啦，真棒！之后会偶尔抽查帮你记住。</div>
+      </div>
+
+      <!-- 原图裁剪与配图 -->
+      <article class="card stack stack--sm">
+        <div class="row row--between">
+          <span class="t-caption">原图裁剪与配图（可缩放）</span>
+          <span class="t-hint">下次复习：明天</span>
+        </div>
+        <div class="viewer" data-viewer aria-label="错题原图裁剪预览">
+          <div class="viewer__img">
+            <div class="viewer__paper">
+              <p>3. 一块平行四边形菜地，底是 6.4 米，高是 2.5 米，这块菜地的面积是多少平方米？</p>
+              <p class="t-hint">［配图：平行四边形示意图，底标 6.4 m，高标 2.5 m］</p>
+            </div>
+            <div class="viewer__hl" style="left: 10%; top: 18%; width: 80%; height: 40%;" aria-hidden="true"></div>
+          </div>
+          <span class="viewer__hint">裁剪图</span>
+          <div class="viewer__controls">
+            <button type="button" class="btn btn--icon" data-zoom="in" aria-label="放大">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-in"></use></svg>
+            </button>
+            <button type="button" class="btn btn--icon" data-zoom="out" aria-label="缩小">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-out"></use></svg>
+            </button>
+            <button type="button" class="btn btn--icon" data-zoom="reset" aria-label="重置缩放">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-refresh"></use></svg>
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 题干与我的答案 -->
+      <article class="card stack stack--sm">
+        <h2 class="card__title">题目</h2>
+        <p class="question-stem">一块平行四边形菜地，底是 <span class="math">6.4</span> 米，高是 <span class="math">2.5</span> 米，这块菜地的面积是多少平方米？</p>
+        <hr class="divider">
+        <div class="row row--between">
+          <span class="t-caption">我当时的答案</span>
+          <span class="tag tag--pending">8 m²</span>
+        </div>
+      </article>
+
+      <!-- 答案与解析：默认折叠 -->
+      <article class="card stack stack--sm" data-state="default mastered empty">
+        <div class="row row--between">
+          <h2 class="card__title">答案与解析</h2>
+          <span class="tag tag--fact">默认折叠</span>
+        </div>
+        <div class="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-eye"></use></svg>
+          <div class="alert__body">先自己再想一想吧，展开后会记作“看答案”哦。</div>
+        </div>
+        <button type="button" class="btn btn--secondary btn--block" onclick="Proto.applyState('answer-shown'); Proto.toast('已记录本次查看答案');">查看答案与解析</button>
+      </article>
+
+      <!-- 答案与解析：重做中防剧透 -->
+      <article class="card card--warning stack stack--sm" data-state="active-attempt">
+        <h2 class="card__title">答案与解析</h2>
+        <div class="alert alert--warning">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg>
+          <div class="alert__body">你正在重做这道题，需要先在答题页确认第 3 级“看答案”提示才能展开哦。</div>
+        </div>
+        <a class="btn btn--primary btn--block" href="s11-answer.html?state=hint-confirm">回到答题页</a>
+      </article>
+
+      <!-- 答案与解析：已展开 -->
+      <article class="card card--highlight stack stack--sm" data-state="answer-shown">
+        <div class="row row--between">
+          <h2 class="card__title">答案与解析</h2>
+          <span class="tag tag--fact">已查看 1 次</span>
+        </div>
+        <p><strong>参考答案：</strong><span class="math">16 m²</span></p>
+        <div class="formula formula--block">S = a × h = 6.4 × 2.5 = 16（m²）</div>
+        <p class="t-caption">解析：平行四边形面积 = 底 × 高，不需要再除以 2（三角形面积才除以 2）。可以把 6.4 拆成 1.6 × 4，先算 4 × 2.5 = 10，再算 1.6 × 10 = 16。</p>
+      </article>
+
+      <!-- 知识点与错因 -->
+      <article class="card stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">知识点与错因</h2>
+          <button type="button" class="btn btn--text" data-open="s03-cause-drawer">补充错因</button>
+        </div>
+        <div class="row">
+          <span class="t-caption">知识点：</span>
+          <button type="button" class="chip" data-toast="进入知识点详情：平行四边形的面积（P-S07）">平行四边形的面积</button>
+        </div>
+        <div class="row">
+          <span class="t-caption">错因：</span>
+          <span class="tag tag--pending">待确认</span>
+          <span class="t-caption">公式混淆（多除以了 2）</span>
+        </div>
+      </article>
+
+      <!-- 历次练习记录 -->
+      <article class="card stack stack--sm" data-state="default answer-shown mastered active-attempt">
+        <div class="row row--between">
+          <h2 class="card__title">历次练习记录</h2>
+          <span class="t-hint">最近练习：昨天</span>
+        </div>
+        <ul class="list">
+          <li>
+            <a class="list-item" href="s12-result.html">
+              <div class="list-item__main">
+                <div class="list-item__title">12-04 今日复习</div>
+                <div class="list-item__desc">用时 1 分 15 秒</div>
+              </div>
+              <span class="tag tag--pending">再想想</span>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+          <li>
+            <a class="list-item" href="s12-result.html">
+              <div class="list-item__main">
+                <div class="list-item__title">12-01 首次拍照入库</div>
+                <div class="list-item__desc">五上单元测试 · 第 3 题</div>
+              </div>
+              <span class="tag tag--fact">原错题</span>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+        </ul>
+      </article>
+
+      <!-- 空练习记录 -->
+      <article class="card" data-state="empty">
+        <div class="empty">
+          <div class="empty__icon" aria-hidden="true"><svg class="icon"><use href="#i-clock"></use></svg></div>
+          <h2 class="empty__title">还没有重做记录</h2>
+          <p class="empty__desc">这道题刚放进错题本，点下面试试举一反三，马上就能掌握啦。</p>
+        </div>
+      </article>
+
+      <div class="actionbar actionbar--static">
+        <button type="button" class="btn btn--primary btn--lg" data-open="s03-similar-drawer">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-sparkle"></use></svg>
+          举一反三（默认 2 题）
+        </button>
+      </div>
+    </section>
+
+    <!-- 加载中 -->
+    <section data-state="loading" class="stack">
+      <span class="skeleton skeleton--block"></span>
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+      </div>
+    </section>
+
+    <!-- 请求失败 -->
+    <section data-state="error">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></div>
+        <h2 class="error-block__title">错题详情没加载出来</h2>
+        <p class="error-block__desc">网络有点慢，点下面再试一次就好。</p>
+        <p class="error-block__code">请求编号：REQ-20261205-017C</p>
+        <div class="error-block__action">
+          <button type="button" class="btn btn--primary" onclick="Proto.applyState('default')">重新加载</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 离线 -->
+    <section data-state="offline" class="stack">
+      <div class="offline-bar" style="position: static" role="status">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>网络已断开，暂不能展开答案或发起举一反三</span>
+        <button type="button" class="btn btn--text" data-toast="正在检查网络">重试</button>
+      </div>
+      <article class="card stack stack--sm">
+        <h2 class="card__title">题目（已缓存）</h2>
+        <p class="question-stem">一块平行四边形菜地，底是 6.4 米，高是 2.5 米，这块菜地的面积是多少平方米？</p>
+        <button type="button" class="btn btn--secondary btn--block" disabled>查看答案（需联网）</button>
+        <button type="button" class="btn btn--primary btn--block" disabled>举一反三（需联网）</button>
+      </article>
+    </section>
+
+    <!-- 无权限 -->
+    <section data-state="forbidden">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></div>
+        <h2 class="error-block__title">暂时打不开这道错题</h2>
+        <p class="error-block__desc">这道错题可能已被撤销或不属于当前账号。</p>
+        <div class="error-block__action">
+          <a class="btn btn--primary" href="s01-home.html">返回首页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 补充错因抽屉 -->
+  <div id="s03-cause-drawer" hidden>
+    <div class="drawer-mask" data-close="s03-cause-drawer"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="s03-cause-title">
+      <div class="drawer__header">
+        <h2 id="s03-cause-title" class="drawer__title">补充错因</h2>
+        <button type="button" class="btn btn--icon btn--text" data-close="s03-cause-drawer" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="drawer__body stack">
+        <p class="t-caption">选一个你觉得最接近的原因，提交后会留给家长一起确认。</p>
+        <label class="check"><input type="checkbox" checked> <span>公式混淆（和三角形面积弄混了）</span></label>
+        <label class="check"><input type="checkbox"> <span>小数乘法算错了</span></label>
+        <label class="check"><input type="checkbox"> <span>单位换算没注意</span></label>
+        <label class="check"><input type="checkbox"> <span>原因暂不明确</span></label>
+        <button type="button" class="btn btn--primary btn--block" data-close="s03-cause-drawer" data-toast="错因补充已提交">保存补充</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 举一反三配置抽屉 -->
+  <div id="s03-similar-drawer" hidden>
+    <div class="drawer-mask" data-close="s03-similar-drawer"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="s03-sim-title">
+      <div class="drawer__header">
+        <h2 id="s03-sim-title" class="drawer__title">举一反三</h2>
+        <button type="button" class="btn btn--icon btn--text" data-close="s03-similar-drawer" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="drawer__body stack">
+        <div class="stack stack--sm">
+          <p class="field__label">练习题量（最多 5 题）</p>
+          <div class="chips" data-single-select>
+            <button type="button" class="chip">1 题</button>
+            <button type="button" class="chip is-active">2 题（推荐）</button>
+            <button type="button" class="chip">3 题</button>
+            <button type="button" class="chip">5 题</button>
+          </div>
+        </div>
+        <div class="stack stack--sm">
+          <p class="field__label">出题方式</p>
+          <div class="chips" data-single-select>
+            <button type="button" class="chip is-active">换数值</button>
+            <button type="button" class="chip">换场景</button>
+            <button type="button" class="chip">同类型</button>
+            <button type="button" class="chip">变式巩固</button>
+            <button type="button" class="chip">稍微简单点</button>
+          </div>
+        </div>
+        <p class="t-hint">优先从题库里挑选已验证好题，不够时会在后台现出并重算校验。</p>
+        <a class="btn btn--primary btn--block btn--lg" href="s11-answer.html">开始举一反三</a>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

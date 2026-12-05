@@ -21,7 +21,7 @@
 | T014 | 第五阶段 docs/08-B：管理端 API | DONE（已合并 25b45c9；用户 2026-12-05 指示第 3 轮修订后不再复审） | T010、T011、T012 | Codex / Claude | Claude | Codex（三轮，用户定版） |
 | T015 | 第五阶段收口：docs/08 §2/§19 汇总与 docs/06、07、09 对接 | DONE（已合并 534dad2；未独立复审，待用户验收第五阶段） | T013、T014 | Claude | Claude | |
 | T016 | 第六阶段：视觉与组件规范、公式与分数输入、原型共用样式 | DONE（已合并 8a60bf1） | 无 | Claude | Claude | Antigravity |
-| T017 | 第六阶段：学生端页面线框与原型 | READY | T016 | Antigravity / Claude | | Codex |
+| T017 | 第六阶段：学生端页面线框与原型 | DONE | T016 | Antigravity / Claude | | Codex |
 | T018 | 第六阶段：家长端工作台、待办与审核、我的 | READY | T016 | Codex / Claude | | Claude |
 | T019 | 第六阶段：家长端学情、改判与打印 | READY | T016 | Claude | | Codex |
 | T020 | 第六阶段：管理端与公共页面 | READY | T016 | Codex | | Claude |

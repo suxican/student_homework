@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-S04 拍错题与纠偏涂抹</title>
+<meta name="proto-states" content="default=第1步取景;step2=第2步预处理;step3=第3步已提交;manual=手工录题;writing=写作资料保存;pii-remask=拦截重涂黑;duplicate=重复图片提示;loading=加载中;empty=空资料;error=单张上传失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-S04" data-page-title="拍错题" data-doc="docs/13 §7.2" data-device="phone" data-audience="student">
+<div class="app">
+  <header class="navbar">
+    <a class="navbar__back" href="s01-home.html" aria-label="返回学习工作台">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">拍错题</h1>
+    <span class="navbar__spacer"></span>
+  </header>
+
+  <main class="page page--with-actionbar">
+    <!-- 第 1 步：取景 / 选图 -->
+    <section data-state="default" class="stack">
+      <div class="alert alert--warning" role="note">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">请避开试卷姓名栏、班级和学校</div>
+          <p>只拍题目和作答区域就可以，下一屏也可以手动涂抹遮挡哦。</p>
+        </div>
+      </div>
+
+      <div class="viewer" aria-label="拍照取景预览">
+        <div class="viewer__img">
+          <div class="viewer__paper">
+            <p class="t-hint">（对准题目，保持平整与清晰）</p>
+            <p>3. 一个长方形花坛长 4.5 米，宽 2.4 米，它的面积是多少平方米？</p>
+            <p>我的解答：4.5 × 2.4 = 10.08（平方米）</p>
+          </div>
+          <div class="viewer__hl" style="left: 10%; top: 24%; width: 80%; height: 52%;" aria-hidden="true"></div>
+        </div>
+        <span class="viewer__hint">第 1 / 3 步 · 取景</span>
+      </div>
+
+      <div class="row row--between">
+        <button type="button" class="btn btn--secondary" onclick="Proto.applyState('step2')" data-toast="已从相册选择 2 张图片（含 HEIC 自动转换）">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-image"></use></svg>
+          相册多选
+        </button>
+        <button type="button" class="btn btn--primary btn--lg" onclick="Proto.applyState('step2')">
+          <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+          拍照
+        </button>
+      </div>
+
+      <section class="section">
+        <p class="t-caption">也可以切换其他记录方式</p>
+        <div class="segmented" style="width: 100%; margin-top: 8px;" role="tablist" aria-label="记录模式">
+          <button type="button" class="segmented__item is-active grow" role="tab" aria-selected="true" onclick="Proto.applyState('default')">拍错题</button>
+          <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('manual')">手工录题</button>
+          <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('writing')">写作资料</button>
+        </div>
+      </section>
+    </section>
+
+    <!-- 第 2 步：预处理确认（自动框选与纠偏、调四角、旋转、关闭纠偏、涂抹遮挡） -->
+    <section data-state="step2" class="stack">
+      <div class="row row--between">
+        <span class="t-subtitle">第 1 / 2 张 · 调整与遮挡</span>
+        <span class="tag tag--primary" id="s04-deskew-tag">已自动纠偏</span>
+      </div>
+
+      <div class="viewer" data-viewer aria-label="预处理预览图">
+        <div class="viewer__img" id="s04-preview-img">
+          <div class="viewer__paper">
+            <p><span class="viewer__mask-block" id="s04-mask-sample">姓名：已遮挡</span>　日期：12 月 4 日</p>
+            <p>3. 一个长方形花坛长 4.5 米，宽 2.4 米，它的面积是多少平方米？</p>
+            <p>答：4.5 × 2.4 = 10.08（平方米）</p>
+          </div>
+          <div class="viewer__hl" style="left: 10%; top: 26%; width: 80%; height: 54%;" aria-hidden="true"></div>
+        </div>
+        <span class="viewer__hint">第 2 / 3 步 · 预处理</span>
+        <div class="viewer__controls">
+          <button type="button" class="btn btn--icon" data-zoom="in" aria-label="放大">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-in"></use></svg>
+          </button>
+          <button type="button" class="btn btn--icon" data-zoom="out" aria-label="缩小">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-out"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="chips" role="toolbar" aria-label="图片预处理工具">
+        <button type="button" class="chip" data-toast="拖动四角可微调题目框选范围">调四角</button>
+        <button type="button" class="chip" id="s04-rotate-btn">旋转 90°</button>
+        <button type="button" class="chip is-active" id="s04-deskew-btn">关闭纠偏</button>
+        <button type="button" class="chip is-active" data-toast="在照片上涂抹可遮挡姓名和班级">涂抹遮挡</button>
+      </div>
+
+      <div class="card card--flat">
+        <button type="button" class="btn btn--text btn--block row--between" id="s04-meta-toggle" aria-expanded="false" aria-controls="s04-meta-panel">
+          <span>来源试卷与学科（可跳过）</span>
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-down"></use></svg>
+        </button>
+        <p class="t-hint">默认：五上数学 · 不指定来源试卷</p>
+        <div id="s04-meta-panel" class="stack" style="margin-top: 12px;" hidden>
+          <div class="field">
+            <label class="field__label" for="s04-subject">学科</label>
+            <select class="select" id="s04-subject">
+              <option selected>数学（默认）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="s04-batch">来源试卷（多页归同一份）</label>
+            <select class="select" id="s04-batch">
+              <option selected>不指定（单题上传）</option>
+              <option>五上第四单元测试（已有 2 页）</option>
+              <option>新建来源试卷：12-05 数学练习</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="actionbar actionbar--static">
+        <button type="button" class="btn btn--secondary" onclick="Proto.applyState('default')">重拍</button>
+        <button type="button" class="btn btn--primary" onclick="Proto.applyState('step3'); Proto.toast('已提交 2 张，正在后台识别');">提交识别（2 张）</button>
+      </div>
+    </section>
+
+    <!-- 第 3 步：提交后轻提示与返回原页 -->
+    <section data-state="step3" class="stack">
+      <div class="toast toast--inline" role="status">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-check"></use></svg>
+        <span>已提交 2 张，正在后台识别</span>
+      </div>
+
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">已加入后台识别队列（2 张独立处理）</div>
+          <p class="t-caption">单张失败不影响其他图片，现在可以返回首页继续学习啦。</p>
+          <div class="progress"><span class="progress__bar progress__bar--indeterminate"></span></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <a class="btn btn--primary grow" href="s01-home.html">返回学习工作台</a>
+        <button type="button" class="btn btn--secondary" onclick="Proto.applyState('default')">继续拍一题</button>
+      </div>
+    </section>
+
+    <!-- 手工录题 -->
+    <section data-state="manual" class="stack">
+      <div class="segmented" style="width: 100%;" role="tablist" aria-label="记录模式">
+        <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('default')">拍错题</button>
+        <button type="button" class="segmented__item is-active grow" role="tab" aria-selected="true" onclick="Proto.applyState('manual')">手工录题</button>
+        <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('writing')">写作资料</button>
+      </div>
+
+      <div class="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">手工录好的错题会先加入复习本，打印前由家长帮忙核对一下。</div>
+      </div>
+
+      <div class="card stack">
+        <div class="field">
+          <label class="field__label" for="s04-m-type">题型</label>
+          <select class="select" id="s04-m-type">
+            <option>计算题</option>
+            <option selected>应用题</option>
+            <option>填空题</option>
+            <option>选择题</option>
+            <option>判断题</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s04-m-stem">题目内容 <span class="req">*</span></label>
+          <textarea class="textarea" id="s04-m-stem" placeholder="输入或粘贴题目文字">一箱牛奶 12 盒，共重 3.6 千克，平均每盒牛奶重多少千克？</textarea>
+        </div>
+        <div class="field">
+          <label class="field__label" for="s04-m-ans">我的答案（选填）</label>
+          <input class="input" id="s04-m-ans" value="3 千克" placeholder="写下你当时算出的答案">
+        </div>
+        <button type="button" class="btn btn--secondary" data-toast="可附加一张几何图或表格裁剪图（仅保存）">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-image"></use></svg>
+          添加配图（选填）
+        </button>
+      </div>
+
+      <button type="button" class="btn btn--primary btn--block" data-toast="已保存到错题本，家长后续可补确认">保存错题</button>
+    </section>
+
+    <!-- 写作资料保存 -->
+    <section data-state="writing" class="stack">
+      <div class="segmented" style="width: 100%;" role="tablist" aria-label="记录模式">
+        <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('default')">拍错题</button>
+        <button type="button" class="segmented__item grow" role="tab" aria-selected="false" onclick="Proto.applyState('manual')">手工录题</button>
+        <button type="button" class="segmented__item is-active grow" role="tab" aria-selected="true" onclick="Proto.applyState('writing')">写作资料</button>
+      </div>
+
+      <div class="alert alert--neutral">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">仅保存为学习资料</div>
+          <p>写作成果拍照后只存在本机档案里，不会识别，也不会发给外部模型。</p>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn--primary btn--block btn--lg" data-toast="已保存写作资料（不识别不外发）">
+        <svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg>
+        拍照保存写作资料
+      </button>
+
+      <section class="section">
+        <div class="section__title"><h2>已保存的写作资料</h2></div>
+        <ul class="list">
+          <li class="list-item">
+            <svg class="icon list-item__icon" aria-hidden="true"><use href="#i-image"></use></svg>
+            <div class="list-item__main">
+              <div class="list-item__title">周末观察日记（2 页）</div>
+              <div class="list-item__desc">12-03 保存 · 仅本地资料</div>
+            </div>
+            <span class="tag tag--fact">已保存</span>
+          </li>
+        </ul>
+      </section>
+    </section>
+
+    <!-- 隐私拦截重涂黑 -->
+    <section data-state="pii-remask" class="stack">
+      <div class="alert alert--warning" role="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">请遮挡个人信息后再提交</div>
+          <p>图中检测到疑似姓名或班级栏（黄框处），已自动拦截且未发送给外部模型。</p>
+        </div>
+      </div>
+
+      <div class="viewer" data-viewer aria-label="拦截重涂黑画布">
+        <div class="viewer__img">
+          <div class="viewer__paper">
+            <p>姓名：［待涂黑区域］　班级：［待涂黑区域］</p>
+            <p>4. 计算 7.2 ÷ 0.18 = ______</p>
+          </div>
+          <div class="viewer__hl" style="left: 12%; top: 14%; width: 76%; height: 22%;" aria-hidden="true"></div>
+        </div>
+        <span class="viewer__hint">涂抹黄框区域</span>
+      </div>
+
+      <div class="actionbar actionbar--static">
+        <button type="button" class="btn btn--secondary" onclick="Proto.applyState('manual')">改手工录题</button>
+        <button type="button" class="btn btn--primary" onclick="Proto.applyState('step3'); Proto.toast('已重新遮挡并提交识别');">遮挡好了，重传</button>
+      </div>
+    </section>
+
+    <!-- 重复图片提示 -->
+    <section data-state="duplicate" class="stack">
+      <div class="alert alert--warning">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">这张图好像已经上传过啦</div>
+          <p>如果是同一张作业，可以直接取消；如果是重新拍的错题，也可以继续提交。</p>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" class="btn btn--secondary grow" onclick="Proto.applyState('default')">取消这张</button>
+        <button type="button" class="btn btn--primary grow" onclick="Proto.applyState('step3')">继续提交</button>
+      </div>
+    </section>
+
+    <!-- 加载中 -->
+    <section data-state="loading" class="stack">
+      <span class="skeleton skeleton--block"></span>
+      <span class="skeleton skeleton--text skeleton--w80"></span>
+      <button type="button" class="btn btn--primary btn--block is-loading">正在处理图片…</button>
+    </section>
+
+    <!-- 空状态（写作资料为空） -->
+    <section data-state="empty">
+      <div class="empty">
+        <div class="empty__icon" aria-hidden="true"><svg class="icon"><use href="#i-image"></use></svg></div>
+        <h2 class="empty__title">还没有保存的写作资料</h2>
+        <p class="empty__desc">写完作文或日记后可以拍下来留作纪念，只保存不发往外部模型。</p>
+        <div class="empty__action">
+          <button type="button" class="btn btn--primary" onclick="Proto.applyState('writing')">拍一张保存</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 单张上传失败 -->
+    <section data-state="error" class="stack">
+      <div class="alert alert--success">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div class="alert__body">第 1 张已成功加入后台识别队列。</div>
+      </div>
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></div>
+        <h2 class="error-block__title">第 2 张上传没成功</h2>
+        <p class="error-block__desc">网络波动了一下，已裁剪和涂抹好的图片还保留着，不会丢失。</p>
+        <p class="error-block__code">错误码：IMAGE_UPLOAD_TIMEOUT</p>
+        <div class="error-block__action">
+          <button type="button" class="btn btn--primary" onclick="Proto.applyState('step3')" data-toast="第 2 张已重新提交">重试第 2 张</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 离线 -->
+    <section data-state="offline" class="stack">
+      <div class="offline-bar" style="position: static" role="status">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>网络已断开，已选图片已暂存本机</span>
+        <button type="button" class="btn btn--text" data-toast="正在检查网络">重试</button>
+      </div>
+      <article class="card">
+        <p class="t-caption">你可以先完成裁剪和涂抹遮挡，联网后再点提交，图片不会丢哦。</p>
+        <div class="card__footer">
+          <button type="button" class="btn btn--primary btn--block" disabled>提交识别（需联网）</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- 无权限 -->
+    <section data-state="forbidden">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></div>
+        <h2 class="error-block__title">暂时不能使用拍错题</h2>
+        <p class="error-block__desc">当前账号没有上传权限，请返回首页检查登录状态。</p>
+        <div class="error-block__action">
+          <a class="btn btn--primary" href="s01-home.html">返回首页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var rot = 0;
+  var img = document.getElementById("s04-preview-img");
+  var rotBtn = document.getElementById("s04-rotate-btn");
+  if (rotBtn && img) {
+    rotBtn.addEventListener("click", function () {
+      rot = (rot + 90) % 360;
+      img.style.transform = "rotate(" + rot + "deg)";
+      Proto.toast("已顺时针旋转至 " + rot + "°");
+    });
+  }
+  var deskewBtn = document.getElementById("s04-deskew-btn");
+  var deskewTag = document.getElementById("s04-deskew-tag");
+  if (deskewBtn && deskewTag) {
+    var on = true;
+    deskewBtn.addEventListener("click", function () {
+      on = !on;
+      deskewBtn.classList.toggle("is-active", on);
+      deskewBtn.textContent = on ? "关闭纠偏" : "开启自动纠偏";
+      deskewTag.textContent = on ? "已自动纠偏" : "已退回原图";
+      Proto.toast(on ? "已恢复自动纠偏" : "已关闭纠偏，退回原图");
+    });
+  }
+  var toggle = document.getElementById("s04-meta-toggle");
+  var panel = document.getElementById("s04-meta-panel");
+  if (toggle && panel) {
+    toggle.addEventListener("click", function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+});
+</script>
+</body>
+</html>

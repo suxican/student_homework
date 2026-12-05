@@ -3,8 +3,8 @@
 > 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-05
-- **更新者**：Claude（Opus 5.5，T016 执行者；按用户指示合并）
-- **当前分支**：`main`。用户 2026-12-05 指示将 `task/T016` 合并到 `main`（`--no-ff`，合并提交 `8a60bf1`）。未推送远程。
+- **更新者**：Claude（Sonnet 5.5，审核 T017）
+- **当前分支**：T017 实现与审核记录均在 `task/T017`（worktree `D:\codespace\student_homework-T017`），**尚未合并到 `main`，待用户决定**。`main` 上 T018～T020 仍为 READY，互相独立。
 
 ## 任务状态
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | T001～T015 | 第二～五阶段 | DONE（第五阶段用户 2026-12-05 验收） | — |
 | T016 | 视觉与组件规范、公式与分数输入、原型共用样式 | DONE（Antigravity 审核通过，已合并 8a60bf1） | 无 |
-| T017 | 学生端页面线框与原型 | READY | T016 |
+| T017 | 学生端页面线框与原型 | DONE（已审核通过，在 task/T017，待合并） | T016 |
 | T018 | 家长端工作台、待办与审核、我的 | READY | T016 |
 | T019 | 家长端学情、改判与打印 | READY | T016 |
 | T020 | 管理端与公共页面 | READY | T016 |
@@ -20,13 +20,13 @@
 
 ## 本次完成
 
-- T016 合并到 `main`：docs/13 §5～§6、决策 0013、`prototypes/assets/{tokens.css,components.css,proto.js}`、`prototypes/style-guide.html`。
-- 用户已定（2026-12-05）：配色“青绿 · 冷灰”；V1 不做在线竖式；家长修改识别公式用结构化按钮 + 源码模式。
-- 按已确认的方案 §2，T017～T020 设为 READY；同步 TASKS.md、PROGRESS.md、各任务记录状态。
+- 独立审核 T017：11 条验收全部通过，无 P0/P1；P2 ×3（学生结果页“正确率 83%”与 docs/13 §1.7 的张力、`slots[]` 缺题干、`.segmented` 内联宽度）、P3 ×1。详见 `docs/ai/tasks/T017.md` 审核记录。
+- 验证：diff 检查与范围、两条正则、禁用词、类与变量对照、32 个接口路径对 docs/08、50 个状态 375 px 无横向滚动、3 步主路径点通。
 
 ## 下一步
 
-1. T017～T020 并行开始（建议：T017 Antigravity、T018 Codex、T019 Claude、T020 Codex；审核者与执行者错开）。每个任务在主目录 `ai-kit task new <ID>` 建 worktree，只改自己的 docs/13 章节和原型文件，只引用 `prototypes/assets/` 与 docs/13 §5.7 的类。
+0. 待用户决定是否将 `task/T017` 合并到 `main`；合并后 T021 需裁定 P2-1（学生端是否显示正确率百分比）并汇总 T017 “跨任务事项”4 项接口缺口到 docs/08。
+1. T018～T020 并行开始（建议：T017 Antigravity、T018 Codex、T019 Claude、T020 Codex；审核者与执行者错开）。每个任务在主目录 `ai-kit task new <ID>` 建 worktree，只改自己的 docs/13 章节和原型文件，只引用 `prototypes/assets/` 与 docs/13 §5.7 的类。
 2. 写页面前先读 docs/13 §5.8（页面模板、`data-state` 状态写法）和 `docs/ai/tasks/T016.md` 审核记录。
 3. 全部合并后做 T021 收口。
 

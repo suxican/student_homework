@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-S12 练习结果（学生视角）</title>
+<meta name="proto-states" content="default=已判分;grading=判分中;awaiting-manual=等家长确认;abandoned=超时结束;loading=加载中;empty=空;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-S12" data-page-title="练习结果" data-doc="docs/13 §7.5" data-device="phone" data-audience="student">
+<div class="app">
+  <header class="navbar">
+    <a class="navbar__back" href="s01-home.html" aria-label="返回学习工作台">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">练习结果</h1>
+    <span class="navbar__spacer"></span>
+  </header>
+
+  <main class="page page--with-actionbar">
+    <!-- 正常已判分 -->
+    <section data-state="default" class="stack">
+      <article class="card card--highlight stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">做得很认真，继续加油！</h2>
+          <span class="tag band--good">还不错</span>
+        </div>
+        <p class="t-body">答对 <strong>5 / 6</strong> 小问（正确率 83%）</p>
+        <p class="t-caption">用时 6 分 20 秒 · 独立完成 4 小问 · 有 1 小问已放进错题本</p>
+      </article>
+
+      <section class="section stack">
+        <div class="section__title"><h2>按小问查看</h2></div>
+
+        <!-- 小问 1：独立正确 -->
+        <article class="card stack stack--sm">
+          <div class="row row--between">
+            <span class="t-subtitle">第 1 题（1）</span>
+            <span class="tag tag--success">独立正确</span>
+          </div>
+          <p class="t-caption">买苹果一共花了多少元？</p>
+          <div class="row row--between">
+            <span>你的答案：<span class="math">16 元</span></span>
+            <button type="button" class="btn btn--text" data-open="s12-sol-1">查看解析</button>
+          </div>
+          <div id="s12-sol-1" class="alert alert--neutral" hidden>
+            <div class="alert__body">解析：6.4 × 2.5 = 16（元）。方法很清楚，太棒啦！</div>
+          </div>
+        </article>
+
+        <!-- 小问 2：答错（橙色温和提示 + 已加入错题本） -->
+        <article class="card card--warning stack stack--sm">
+          <div class="row row--between">
+            <span class="t-subtitle">第 1 题（2）</span>
+            <div class="row">
+              <span class="tag tag--pending">再想想</span>
+              <span class="tag tag--outline">已加入错题本</span>
+            </div>
+          </div>
+          <p class="t-caption">应找回多少元？</p>
+          <p class="t-body">你的答案：<span class="math">3.6 元</span>　·　参考答案：<span class="math">4 元</span></p>
+          <div class="row">
+            <span class="tag tag--pending">待确认</span>
+            <span class="t-caption">错因候选：小数减法退位疏忽</span>
+          </div>
+          <div class="alert alert--neutral">
+            <div class="alert__body">解析：付给收银员 20 元，花了 16 元，应找回 20 − 16 = 4（元）。已经帮你收进错题本啦，明天再练一次就能拿下！</div>
+          </div>
+          <div class="card__footer">
+            <button type="button" class="btn btn--text" data-open="s12-photo-drawer">看我的过程照</button>
+            <a class="btn btn--secondary" href="s03-mistake-detail.html">查看错题详情</a>
+          </div>
+        </article>
+
+        <!-- 小问 3：看答案完成 -->
+        <article class="card stack stack--sm">
+          <div class="row row--between">
+            <span class="t-subtitle">第 2 题（1）</span>
+            <span class="tag tag--info">看答案完成</span>
+          </div>
+          <p class="t-caption">已记录本次练习，下次试着不看答案独立完成一次吧。</p>
+        </article>
+      </section>
+
+      <div class="actionbar actionbar--static">
+        <a class="btn btn--secondary" href="s01-home.html">返回首页</a>
+        <a class="btn btn--primary" href="s11-answer.html">再练一组</a>
+      </div>
+    </section>
+
+    <!-- 判分中 -->
+    <section data-state="grading" class="stack">
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">正在批改答案…</div>
+          <p class="t-caption">可以先回首页，批改好后随时能在“练习历史”里查看。</p>
+          <div class="progress"><span class="progress__bar progress__bar--indeterminate"></span></div>
+        </div>
+      </div>
+      <a class="btn btn--secondary btn--block" href="s01-home.html">先回首页</a>
+    </section>
+
+    <!-- 等家长确认 -->
+    <section data-state="awaiting-manual" class="stack">
+      <div class="alert alert--warning">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">有 1 小问正在等家长确认</div>
+          <p>你已经顺利交卷啦，家长核对完就会更新这份结果。</p>
+        </div>
+      </div>
+      <article class="card stack stack--sm">
+        <div class="row row--between">
+          <span class="t-subtitle">第 3 题（1）</span>
+          <span class="tag tag--pending">等家长确认</span>
+        </div>
+        <p class="t-caption">你的作答内容已保存，等待家长核对。</p>
+      </article>
+      <a class="btn btn--primary btn--block" href="s01-home.html">返回首页</a>
+    </section>
+
+    <!-- 超时结束 -->
+    <section data-state="abandoned" class="stack">
+      <div class="alert alert--neutral">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">这份练习已超时结束</div>
+          <p>你已经做完的 3 小问都已保存并完成批改，未作答的 2 小问不会扣影响。</p>
+        </div>
+      </div>
+      <article class="card stack stack--sm">
+        <div class="row row--between">
+          <span class="t-subtitle">第 1 题（1）</span>
+          <span class="tag tag--success">独立正确</span>
+        </div>
+        <hr class="divider">
+        <div class="row row--between">
+          <span class="t-subtitle">第 4 题（1）</span>
+          <span class="tag tag--fact">未作答</span>
+        </div>
+      </article>
+      <a class="btn btn--primary btn--block" href="s01-home.html">返回首页</a>
+    </section>
+
+    <!-- 加载中 -->
+    <section data-state="loading" class="stack">
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+      </div>
+      <div class="card stack">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--block"></span>
+      </div>
+    </section>
+
+    <!-- 空状态 -->
+    <section data-state="empty">
+      <div class="empty">
+        <div class="empty__icon" aria-hidden="true"><svg class="icon"><use href="#i-report"></use></svg></div>
+        <h2 class="empty__title">还没有可查看的作答记录</h2>
+        <p class="empty__desc">回首页选一份新练习试试看吧。</p>
+        <div class="empty__action">
+          <a class="btn btn--primary" href="s01-home.html">返回首页</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 请求失败 -->
+    <section data-state="error">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-alert"></use></svg></div>
+        <h2 class="error-block__title">结果页暂时没加载出来</h2>
+        <p class="error-block__desc">你的练习记录已经安全保存，点下面重试就能看到。</p>
+        <p class="error-block__code">请求编号：REQ-20261205-017E</p>
+        <div class="error-block__action">
+          <button type="button" class="btn btn--primary" onclick="Proto.applyState('default')">重新加载</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 离线 -->
+    <section data-state="offline" class="stack">
+      <div class="offline-bar" style="position: static" role="status">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>网络已断开，暂不能开始新练习</span>
+        <button type="button" class="btn btn--text" data-toast="正在检查网络">重试</button>
+      </div>
+      <article class="card stack stack--sm">
+        <h2 class="card__title">练习结果（已缓存）</h2>
+        <p class="t-caption">答对 5 / 6 小问 · 用时 6 分 20 秒</p>
+        <button type="button" class="btn btn--primary btn--block" disabled>再练一组（需联网）</button>
+      </article>
+    </section>
+
+    <!-- 无权限 -->
+    <section data-state="forbidden">
+      <div class="error-block">
+        <div class="error-block__icon" aria-hidden="true"><svg class="icon"><use href="#i-lock"></use></svg></div>
+        <h2 class="error-block__title">暂时不能查看这份结果</h2>
+        <p class="error-block__desc">这份练习记录不属于当前学生账号，请返回首页。</p>
+        <div class="error-block__action">
+          <a class="btn btn--primary" href="s01-home.html">返回首页</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 本人过程照查看抽屉 -->
+  <div id="s12-photo-drawer" hidden>
+    <div class="drawer-mask" data-close="s12-photo-drawer"></div>
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="s12-photo-title">
+      <div class="drawer__header">
+        <h2 id="s12-photo-title" class="drawer__title">我的作答过程照片</h2>
+        <button type="button" class="btn btn--icon btn--text" data-close="s12-photo-drawer" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="drawer__body stack">
+        <div class="viewer" data-viewer aria-label="过程照片预览">
+          <div class="viewer__img">
+            <div class="viewer__paper">
+              <p>草稿过程：</p>
+              <p>6.4 × 2.5 = 16（元）</p>
+              <p>20 − 16 = 3.6（元）← 这里退位算错了</p>
+            </div>
+          </div>
+          <span class="viewer__hint">本地保存</span>
+        </div>
+        <p class="t-hint">A 阶段仅保存供自己和家长查看，不调用 AI 诊断。</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
