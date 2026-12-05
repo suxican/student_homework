@@ -3,8 +3,8 @@
 > 每次会话结束时覆盖写本文件。历史看 git log 和任务记录。
 
 - **更新时间**：2026-12-04
-- **更新者**：Claude（Sonnet 5.5，按用户授权接手完成 T010）
-- **当前分支**：`task/T010`（worktree `D:\codespace\student_homework-T010`）。**T010 已 DONE，实现与审核记录都在 `task/T010`，尚未合并到 `main`，待用户决定是否合并**；`main` 上的 HANDOFF 仍显示 T010 为 READY，以本文件为准。
+- **更新者**：Claude（Sonnet 5.5，按用户指示把 T010 合并到 main）
+- **当前分支**：`main`（未推送远程）。T010 已合并（合并提交 `73d9989`）；worktree `D:\codespace\student_homework-T010` 与分支 `task/T010` 仍保留，删除需用户授权。
 
 ## 任务状态
 
@@ -12,7 +12,7 @@
 |---|---|---|---|
 | T001～T008 | 第二～四阶段 | DONE（第四阶段用户 2026-12-04 验收） | — |
 | T009 | 第四阶段遗留对齐：docs/06 v0.5、docs/05 v0.4、docs/09 | DONE（Claude 审核通过，已合并到 main，合并提交 5b3c5c2；无 P0/P1，P2/P3 意见见任务记录） | 无 |
-| T010 | docs/07-A：profile、curriculum、recognition、mistakes | DONE（Claude 两轮复审，用户授权接手完成并终审；分支 `task/T010`，待合并；遗留事项见任务记录末节） | 无 |
+| T010 | docs/07-A：profile、curriculum、recognition、mistakes | DONE（Claude 两轮复审，用户授权接手完成并终审；已合并到 main，合并提交 73d9989；遗留事项见任务记录末节） | 无 |
 | T011 | docs/07-B：practice、mastery、review | DONE（Antigravity 初审退回，修订后 Claude 复审通过，已合并到 main，合并提交 335364e；跨任务事项见任务记录） | 无 |
 | T012 | docs/07-C：core、ai、generation、report、printing、ops | READY | T009 |
 | T013 | docs/08-A：公共、学生端、家长端 API | TODO | T010～T012 |
@@ -20,8 +20,8 @@
 
 ## 下一步
 
-1. **用户决定是否把 `task/T010` 合并到 `main`**（合并提交需用户确认；已合入 main 至 `d1bb30d`，应无冲突）。
-2. **合并时须拍板或处理**（详见 `docs/ai/tasks/T010.md` 跨任务事项第 2 条与末节）：重复拍入同一错题是否在 `derive_card` 里按 `Again` 入卡片（main 上 T011 §9.8 已按“是”写，用 `event_seq ≥ 2`，T010 对应字段是 `occurrence_no`；需 docs/11 §7.5 版本号与回归，docs/05 §1.2 决定 `mastered → active`）；回流引用 `answer_records`、`practice_slots` 用外键（T011 两表补 `UNIQUE (id, student_id)`）还是弱引用（T010 去掉这些外键）；docs/05 §1.2 补 `mastered → revoked`；统一 `evidence_id` 写法与事件名。
+1. **T010 已合并到 main。**
+2. **须拍板或处理（尚未处理）**（详见 `docs/ai/tasks/T010.md` 跨任务事项第 2 条与末节）：重复拍入同一错题是否在 `derive_card` 里按 `Again` 入卡片（main 上 T011 §9.8 已按“是”写，用 `event_seq ≥ 2`，T010 对应字段是 `occurrence_no`；需 docs/11 §7.5 版本号与回归，docs/05 §1.2 决定 `mastered → active`）；回流引用 `answer_records`、`practice_slots` 用外键（T011 两表补 `UNIQUE (id, student_id)`）还是弱引用（T010 去掉这些外键）；docs/05 §1.2 补 `mastered → revoked`；统一 `evidence_id` 写法与事件名。
 3. **T012**：已 READY，可由 Codex 在 `D:\codespace\student_homework-T012` 执行（与 T010 无文件冲突）。
 4. docs/07 三部分（T010～T012）合并后，T013、T014 设 READY 并行执行。
 5. 合并者职责：更新 docs/07 §2/§16、docs/08 §2/§19 汇总，处理各任务“跨任务事项”，追加 DECISIONS.md 与 0001 索引（0006～0011），更新 PROGRESS/HANDOFF/TASKS。

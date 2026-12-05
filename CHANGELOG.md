@@ -67,3 +67,4 @@
 - 2026-12-04 T011 按初审意见修订完毕并回到 REVIEW：对齐 T010 三层错题模型（证据绑错误事件、回流用 `mistakes.source_answer_record_id`），新增原错题题位、`practice.TaskCancelled`，修正更正幂等键、摘要与快照口径
 - 2026-12-04 T011 复审通过（DONE）：6 项 P1 与 P2/P3 均已关闭，待用户决定是否合并。
 - 2026-12-04 T010 经用户授权由 Claude 接手完成并终审通过（DONE）：回流规则与 PRD、docs/05、T011 §7.9 对齐，跨任务事项改为给合并者的对接清单，补触发器分支、`ai_calls` 先后与错因事件一致性说明；待用户决定是否合并，合并时须拍板重复拍入入卡片、回流外键取舍。
+- 2026-12-04 合并 T010 到 main：docs/07 §3～§6（profile、curriculum、recognition、mistakes 共 32 张表）与决策 0007 入库；重复拍入入卡片、回流外键取舍、docs/05 补 mastered → revoked 三项待拍板，见任务记录跨任务事项。
