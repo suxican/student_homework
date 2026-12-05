@@ -1,0 +1,169 @@
+/*
+ * tokens.css — 第六阶段原型的设计变量（T016）
+ *
+ * 规则：
+ * 1. 本文件是 prototypes/ 中唯一允许出现颜色值的文件；页面与 components.css 只用 var(--…)。
+ * 2. 名称与 docs/13 §5 一致；第八阶段可直接转成 Vant / Element Plus 主题变量。
+ * 3. 断点不能用变量写进媒体查询，取值见 docs/13 §5.4：375 手机、768 平板、1280 管理端。
+ *
+ * 配色：青绿 · 冷灰（用户 2026-12-05 从两套方案中选定；未选的靛蓝 · 暖灰方案取值记在 docs/ai/tasks/T016.md）。
+ * 对比度计算见 docs/ai/tasks/T016.md 执行记录。
+ */
+
+/* ---------- 配色：青绿 · 冷灰（用户 2026-12-05 选定，决策 0013） ---------- */
+:root {
+  /* 中性色 */
+  --c-bg: #F4F7F7;            /* 页面底色 */
+  --c-surface: #FFFFFF;       /* 卡片、弹窗、导航底色 */
+  --c-surface-2: #EDF2F2;     /* 次级底色：输入框、代码块、分组 */
+  --c-border: #D3DCDC;        /* 边框 */
+  --c-divider: #E6ECEC;       /* 分割线 */
+  --c-text: #18262A;          /* 正文、标题 */
+  --c-text-2: #45555A;        /* 次要文字 */
+  --c-text-3: #5C6C71;        /* 辅助文字、占位、未选中导航 */
+  --c-text-disabled: #9AA6A9; /* 禁用文字（WCAG 不要求对比度） */
+
+  /* 主色 */
+  --c-primary: #0B7A69;
+  --c-primary-pressed: #08604F;
+  --c-primary-soft: #DFF2EE;
+  --c-primary-text: #075A4C;  /* 主色浅底上的文字 */
+
+  /* 点缀色：只用于图标与插画，不承载文字 */
+  --c-accent: #F4B740;
+}
+
+/* ---------- 功能色、诊断标签、掌握度 ---------- */
+:root {
+  --c-inverse: #FFFFFF;        /* 深色底上的文字 */
+
+  /* 功能色：solid 用于图标与实心按钮，-soft 为浅底，-text 为浅底上的文字 */
+  --c-success: #1B7A3E;
+  --c-success-soft: #E4F3E8;
+  --c-success-text: #16653A;
+  --c-warning: #B65300;
+  --c-warning-soft: #FFF0E0;
+  --c-warning-text: #8F4300;
+  --c-warning-border: #F2B27A;
+  --c-danger: #B3261E;         /* 只用于危险按钮、错误文字，不做大面积底色 */
+  --c-danger-soft: #FCEAE8;
+  --c-danger-text: #9C2019;
+  --c-info: #1D63B5;
+  --c-info-soft: #E6EFFA;
+  --c-info-text: #17549C;
+
+  /* 诊断三标签（docs/13 §1 第 6 条）：事实灰、推测蓝、待确认橙 */
+  --c-fact-soft: #ECEFF0;
+  --c-fact-text: #475357;
+  --c-guess-soft: var(--c-info-soft);
+  --c-guess-text: var(--c-info-text);
+  --c-pending-soft: var(--c-warning-soft);
+  --c-pending-text: var(--c-warning-text);
+
+  /* 掌握度六种状态（家长端/管理端），fg 用于文字与图表，bg 为标签底色 */
+  --c-m-unlearned: #58636A;    --c-m-unlearned-bg: #ECEFF1;    /* 未学习 */
+  --c-m-unassessed: #4C5A72;   --c-m-unassessed-bg: #E9EDF4;   /* 待评估 */
+  --c-m-not-mastered: #A1392A; --c-m-not-mastered-bg: #FBE9E5; /* 未掌握 */
+  --c-m-weak: #8A4F00;         --c-m-weak-bg: #FDF1D8;         /* 薄弱 */
+  --c-m-basic: #3A6B1E;        --c-m-basic-bg: #EAF4DF;        /* 基本掌握 */
+  --c-m-proficient: #136939;   --c-m-proficient-bg: #DDF2E5;   /* 熟练 */
+
+  /* 学生端三档：不用红色 */
+  --c-band-needs: #875000;  --c-band-needs-bg: #FFF3D6;   /* 需要加油 */
+  --c-band-good: #1D6A5B;   --c-band-good-bg: #E0F3EE;    /* 还不错 */
+  --c-band-strong: #1F692E; --c-band-strong-bg: #E3F3E1;  /* 很棒 */
+
+  /* 深色浮层 */
+  --c-toast-bg: #22292D;
+  --c-offline-bg: #3B4347;
+  --c-mask: rgba(15, 20, 22, 0.55);
+  --c-viewer-bg: #101416;
+  --c-highlight: rgba(244, 183, 64, 0.28); /* 图片框选高亮填充 */
+  --c-skeleton: #E3E8EA;
+  --c-skeleton-shine: #F1F4F5;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 28, 0.08);
+  --shadow-md: 0 4px 12px rgba(16, 24, 28, 0.10);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 28, 0.18);
+  --focus-ring: 0 0 0 3px var(--c-primary-soft), 0 0 0 5px var(--c-primary);
+
+  /* 字体：只用系统字体，不引网络字体 */
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", "Source Han Sans SC", "Helvetica Neue", Arial, sans-serif;
+  --font-math: "Cambria Math", "STIX Two Math", "Latin Modern Math", "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Courier New", monospace;
+
+  /* 字号（家长端基准 16） */
+  --fs-xs: 12px;   /* 角标、图表注释（最小字号） */
+  --fs-sm: 14px;   /* 辅助说明、标签 */
+  --fs-md: 16px;   /* 正文 */
+  --fs-lg: 18px;   /* 卡片标题、学生端正文 */
+  --fs-xl: 20px;   /* 页面标题 */
+  --fs-2xl: 24px;  /* 数字指标 */
+  --fs-3xl: 30px;  /* 大数字、空状态插画旁标题 */
+  --fs-math: 20px; /* 题干公式 */
+  --fs-body: var(--fs-md);
+
+  --lh-tight: 1.3;
+  --lh-normal: 1.5;
+  --lh-loose: 1.7;   /* 题干、解析 */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 600;
+
+  /* 间距（4 的倍数） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --page-gutter: var(--sp-4);
+
+  /* 圆角 */
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+  --r-pill: 999px;
+
+  /* 尺寸 */
+  --tap-min: 44px;        /* 点击热区下限（docs/13 §1 第 1 条） */
+  --btn-h: 44px;
+  --btn-h-lg: 52px;
+  --navbar-h: 48px;
+  --tabbar-h: 56px;
+  --tabbar-fab: 60px;     /* 底部中间大按钮直径 */
+  --numpad-key-h: 48px;
+  --phone-w: 375px;
+  --phone-h: 812px;
+  --admin-sidebar-w: 220px;
+
+  /* 层级 */
+  --z-sticky: 10;
+  --z-tabbar: 20;
+  --z-drawer: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-proto: 100;
+
+  --dur-fast: 120ms;
+  --dur-normal: 220ms;
+}
+
+/* ---------- 端的密度差异（docs/13 §5.6） ---------- */
+[data-audience="student"] {
+  --fs-body: 17px;
+  --btn-h: 48px;
+  --btn-h-lg: 56px;
+  --numpad-key-h: 52px;
+}
+
+[data-audience="admin"] {
+  --fs-body: 14px;
+  --page-gutter: var(--sp-6);
+}
