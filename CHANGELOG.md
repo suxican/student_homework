@@ -62,3 +62,7 @@
 - 2026-12-04 T010 经 Claude 第一轮审核：CHANGES_REQUESTED（3 项 P1：错题内容版本与并发版本混用、错误事件粒度、`image_dispatches` 无法表示传输失败；另 9 项 P2），意见在 `docs/ai/tasks/T010.md`，待返工。
 - 2026-12-04 T010 按第一轮审核意见完成修订并提交第二轮复审：拆分 `mistakes.content_revision` 与 `revision` 解耦打印确认与状态联动，引入 `occurrence_no` 与 `occurrence_count` 修正多小问重复出错计数，扩展 `image_dispatches.handoff_state` 区分零字节预检拦截与持锁传输故障，统一学生表间复合外键与可延迟级联约束并逐项关闭全部 3 项 P1、9 项 P2 与 6 项 P3。
 - 2026-12-04 T010 经 Claude 第二轮复审：第一轮 3 项 P1 全部关闭，新增 1 项 P1（§6.4 回流规则与 PRD、docs/05 及已合并的 T011 §7.9 不一致），仍为 CHANGES_REQUESTED；另需把给 T011 的跨任务事项改为给合并者的对接清单，意见在 `docs/ai/tasks/T010.md`。
+- 2026-12-04 T011 完成 docs/07 §7～§9（练习与作答、掌握度、复习）共 16 张表的结构、状态机对照与 docs/11 证据快照字段对照，答复 T007 两条 P2，新增决策 0008，待审核。
+- 2026-12-04 T011 初审退回修改（CHANGES_REQUESTED）：记录 6 项 P1（多知识点更正唯一键、回流与停排期约束、原错题入题位、卡片输入摘要、看答案超时结算时间、快照摘要与改版标注）、4 项 P2、3 项 P3。
+- 2026-12-04 T011 按初审意见修订完毕并回到 REVIEW：对齐 T010 三层错题模型（证据绑错误事件、回流用 `mistakes.source_answer_record_id`），新增原错题题位、`practice.TaskCancelled`，修正更正幂等键、摘要与快照口径
+- 2026-12-04 T011 复审通过（DONE）：6 项 P1 与 P2/P3 均已关闭，待用户决定是否合并。
