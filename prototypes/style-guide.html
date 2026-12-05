@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>样式指南 · 第六阶段原型</title>
+<meta name="proto-states" content="default=正常;loading=加载中;empty=空;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/components.css">
+<script src="assets/proto.js" defer></script>
+</head>
+<body data-page="样式指南" data-page-title="" data-doc="docs/13 §5～§6" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar">
+    <a class="navbar__back" href="index.html" aria-label="返回原型索引"><svg class="icon"><use href="#i-chevron-left"></use></svg></a>
+    <h1 class="navbar__title">样式指南</h1>
+    <span class="navbar__spacer"></span>
+  </header>
+
+  <main class="page">
+
+    <!-- ============ 已定事项 ============ -->
+    <section class="section alert alert--success" id="sg-decided">
+      <svg class="icon"><use href="#i-check"></use></svg>
+      <div class="alert__body">
+        <div class="alert__title">用户已定（2026-12-05，决策 0013）</div>
+        配色“青绿 · 冷灰”；V1 不做在线竖式，计算题填最终答案 + 拍作答过程；家长改识别公式用结构化按钮 + 源码模式。
+      </div>
+    </section>
+
+    <nav class="section chips" aria-label="目录">
+      <a class="chip" href="#sg-palette">配色</a>
+      <a class="chip" href="#sg-semantic">功能色</a>
+      <a class="chip" href="#sg-type">字号</a>
+      <a class="chip" href="#sg-space">间距</a>
+      <a class="chip" href="#sg-icons">图标</a>
+      <a class="chip" href="#sg-components">组件</a>
+      <a class="chip" href="#sg-overlays">弹窗</a>
+      <a class="chip" href="#sg-status">反馈</a>
+      <a class="chip" href="#sg-math">公式</a>
+      <a class="chip" href="#sg-numpad">键盘</a>
+      <a class="chip" href="#sg-states">状态</a>
+    </nav>
+
+    <!-- ============ 1. 配色 ============ -->
+    <section class="section" id="sg-palette">
+      <h2 class="section__title">1. 配色：青绿 · 冷灰</h2>
+      <div class="sg-demo">
+        <p class="sg-label">主色（点缀色只用于图标与插画，不承载文字）</p>
+        <div class="sg-swatches" data-swatches="--c-primary,--c-primary-pressed,--c-primary-soft,--c-primary-text,--c-accent"></div>
+        <p class="sg-label">中性色</p>
+        <div class="sg-swatches" data-swatches="--c-bg,--c-surface,--c-surface-2,--c-border,--c-divider,--c-text,--c-text-2,--c-text-3,--c-text-disabled"></div>
+        <p class="sg-label">深色浮层</p>
+        <div class="sg-swatches" data-swatches="--c-toast-bg,--c-offline-bg,--c-viewer-bg"></div>
+      </div>
+    </section>
+
+    <!-- ============ 2. 功能色、诊断标签、掌握度 ============ -->
+    <section class="section" id="sg-semantic">
+      <h2 class="section__title">2. 功能色与状态色</h2>
+      <div class="sg-demo stack">
+        <div>
+          <p class="sg-label">功能色（solid 用于图标与按钮；浅底配 -text 文字）</p>
+          <div class="sg-swatches" data-swatches="--c-success,--c-warning,--c-danger,--c-info,--c-success-soft,--c-warning-soft,--c-danger-soft,--c-info-soft"></div>
+        </div>
+        <div>
+          <p class="sg-label">诊断三标签：事实（灰）、推测（蓝）、待确认（橙）</p>
+          <div class="row"><span class="tag tag--fact">事实</span><span class="tag tag--guess">推测</span><span class="tag tag--pending">待确认</span></div>
+        </div>
+        <div>
+          <p class="sg-label">掌握度六种状态（家长端/管理端）</p>
+          <div class="row">
+            <span class="tag mastery--unlearned">未学习</span>
+            <span class="tag mastery--unassessed">待评估</span>
+            <span class="tag mastery--not-mastered">未掌握</span>
+            <span class="tag mastery--weak">薄弱</span>
+            <span class="tag mastery--basic">基本掌握</span>
+            <span class="tag mastery--proficient">熟练</span>
+          </div>
+          <div class="stack stack--sm" style="margin-top: var(--sp-3)">
+            <div class="row row--nowrap"><span class="t-caption" style="width: 72px">未掌握 32</span><div class="meter grow"><span class="meter__bar meter__bar--not-mastered" style="width: 32%"></span></div></div>
+            <div class="row row--nowrap"><span class="t-caption" style="width: 72px">薄弱 58</span><div class="meter grow"><span class="meter__bar meter__bar--weak" style="width: 58%"></span></div></div>
+            <div class="row row--nowrap"><span class="t-caption" style="width: 72px">基本 76</span><div class="meter grow"><span class="meter__bar meter__bar--basic" style="width: 76%"></span></div></div>
+            <div class="row row--nowrap"><span class="t-caption" style="width: 72px">熟练 92</span><div class="meter grow"><span class="meter__bar meter__bar--proficient" style="width: 92%"></span></div></div>
+          </div>
+        </div>
+        <div>
+          <p class="sg-label">学生端三档（不显示分数，不用红色）</p>
+          <div class="row"><span class="tag band--needs">需要加油</span><span class="tag band--good">还不错</span><span class="tag band--strong">很棒</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 3. 字号 ============ -->
+    <section class="section" id="sg-type">
+      <h2 class="section__title">3. 字号与行高</h2>
+      <div class="sg-demo stack stack--sm">
+        <div style="font-size: var(--fs-3xl); font-weight: var(--fw-bold); line-height: var(--lh-tight)">30 大数字 86%</div>
+        <div style="font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: var(--lh-tight)">24 指标数字</div>
+        <div class="t-title">20 页面标题</div>
+        <div class="t-subtitle">18 卡片标题 / 学生题干</div>
+        <div style="font-size: var(--fs-md)">16 家长端正文：识别结果待你确认。</div>
+        <div data-audience="student" class="t-body">17 学生端正文：今天再练 3 题就完成啦。</div>
+        <div class="t-caption">14 辅助说明、标签</div>
+        <div style="font-size: var(--fs-xs); color: var(--c-text-3)">12 角标、图表注释（最小字号）</div>
+        <p class="sg-label">行高：标题 1.3 / 正文 1.5 / 题干与解析 1.7。字体只用系统字体栈。</p>
+      </div>
+    </section>
+
+    <!-- ============ 4. 间距、圆角、阴影 ============ -->
+    <section class="section" id="sg-space">
+      <h2 class="section__title">4. 间距、圆角、阴影</h2>
+      <div class="sg-demo">
+        <p class="sg-label">间距 4 / 8 / 12 / 16 / 20 / 24 / 32 / 40</p>
+        <div class="stack stack--sm">
+          <div class="sg-box" style="width: var(--sp-1)"></div>
+          <div class="sg-box" style="width: var(--sp-2)"></div>
+          <div class="sg-box" style="width: var(--sp-3)"></div>
+          <div class="sg-box" style="width: var(--sp-4)"></div>
+          <div class="sg-box" style="width: var(--sp-5)"></div>
+          <div class="sg-box" style="width: var(--sp-6)"></div>
+          <div class="sg-box" style="width: var(--sp-8)"></div>
+          <div class="sg-box" style="width: var(--sp-10)"></div>
+        </div>
+        <p class="sg-label">圆角 4 / 8 / 12 / 16 / 胶囊</p>
+        <div class="row">
+          <div class="sg-box" style="width: 48px; height: 48px; border-radius: var(--r-sm)"></div>
+          <div class="sg-box" style="width: 48px; height: 48px; border-radius: var(--r-md)"></div>
+          <div class="sg-box" style="width: 48px; height: 48px; border-radius: var(--r-lg)"></div>
+          <div class="sg-box" style="width: 48px; height: 48px; border-radius: var(--r-xl)"></div>
+          <div class="sg-box" style="width: 72px; height: 32px; border-radius: var(--r-pill)"></div>
+        </div>
+        <p class="sg-label">阴影 sm / md / lg</p>
+        <div class="grid-2" style="grid-template-columns: repeat(3, minmax(0, 1fr))">
+          <div class="sg-shadow" style="box-shadow: var(--shadow-sm)">sm 卡片</div>
+          <div class="sg-shadow" style="box-shadow: var(--shadow-md)">md 底栏</div>
+          <div class="sg-shadow" style="box-shadow: var(--shadow-lg)">lg 弹窗</div>
+        </div>
+        <p class="sg-label">断点：375 手机（默认）/ 768 平板（内容限宽 720）/ 1280 管理端。点击热区 ≥ 44 px。</p>
+      </div>
+    </section>
+
+    <!-- ============ 5. 图标 ============ -->
+    <section class="section" id="sg-icons">
+      <h2 class="section__title">5. 图标（自绘线框，24 px，描边 2）</h2>
+      <div class="sg-demo sg-icons" id="sg-icon-grid"></div>
+    </section>
+
+    <!-- ============ 6. 基础组件 ============ -->
+    <section class="section" id="sg-components">
+      <h2 class="section__title">6. 基础组件</h2>
+
+      <div class="sg-demo stack">
+        <p class="sg-label">按钮：主 / 次 / 危险 / 文字 / 中性 / 禁用 / 加载</p>
+        <div class="row">
+          <button class="btn btn--primary">确认，下一题</button>
+          <button class="btn btn--secondary">稍后再说</button>
+        </div>
+        <div class="row">
+          <button class="btn btn--danger">删除档案</button>
+          <button class="btn btn--danger-ghost">下架</button>
+          <button class="btn btn--text">查看依据</button>
+        </div>
+        <div class="row">
+          <button class="btn btn--neutral">丢弃</button>
+          <button class="btn btn--primary" disabled>提交</button>
+          <button class="btn btn--primary is-loading">提交中</button>
+          <button class="btn btn--secondary btn--icon" aria-label="更多"><svg class="icon"><use href="#i-more"></use></svg></button>
+        </div>
+        <button class="btn btn--primary btn--lg btn--block"><svg class="icon"><use href="#i-camera"></use></svg>拍错题</button>
+      </div>
+
+      <p class="sg-label">卡片</p>
+      <div class="stack">
+        <a class="card card--tappable card--highlight" href="#sg-components">
+          <div class="card__header"><span class="card__title">识别确认 5 题</span><span class="badge">5</span></div>
+          <p class="t-caption">最近一批：周三数学练习卷，2 题与红笔批改不一致</p>
+        </a>
+        <div class="card card--warning">
+          <div class="card__header"><span class="card__title">待授权 1 张</span><span class="tag tag--pending">待授权</span></div>
+          <p class="t-caption">该厂商未开启图片授权，可去授权或改手动录入。</p>
+          <div class="card__footer"><button class="btn btn--text">手动录入</button><button class="btn btn--secondary">去授权</button></div>
+        </div>
+        <div class="grid-2">
+          <div class="card stat"><span class="stat__label">本周练习</span><span class="stat__value">42 题</span><span class="stat__hint">比上周多 6 题</span></div>
+          <div class="card stat"><span class="stat__label">任务完成率</span><span class="stat__value">86%</span><span class="stat__hint">近 7 天</span></div>
+        </div>
+      </div>
+
+      <p class="sg-label">列表项</p>
+      <ul class="list">
+        <li><a class="list-item" href="#sg-components">
+          <svg class="icon list-item__icon"><use href="#i-book"></use></svg>
+          <div class="list-item__main"><div class="list-item__title">异分母分数加法</div><div class="list-item__desc">错 3 次 · 下次复习 12 月 8 日</div></div>
+          <span class="tag mastery--weak">薄弱</span>
+          <svg class="icon list-item__arrow"><use href="#i-chevron-right"></use></svg>
+        </a></li>
+        <li><a class="list-item" href="#sg-components">
+          <svg class="icon list-item__icon"><use href="#i-book"></use></svg>
+          <div class="list-item__main"><div class="list-item__title">小数乘整数</div><div class="list-item__desc">错 1 次 · 已掌握</div></div>
+          <span class="tag mastery--proficient">熟练</span>
+          <svg class="icon list-item__arrow"><use href="#i-chevron-right"></use></svg>
+        </a></li>
+        <li><div class="list-item">
+          <div class="list-item__main"><div class="list-item__title">高置信度自动入库</div><div class="list-item__desc">自动入库的题仍需确认后才能打印</div></div>
+          <label class="switch"><input type="checkbox" role="switch" checked aria-label="高置信度自动入库"><span class="switch__track"></span></label>
+        </div></li>
+      </ul>
+
+      <p class="sg-label">角标与筛选胶囊</p>
+      <div class="sg-demo stack">
+        <div class="row"><span class="t-body">待办</span><span class="badge">12</span><span class="t-body">消息</span><span class="badge badge--dot" aria-label="有新消息"></span><span class="badge badge--muted">3</span></div>
+        <div class="chips" data-single-select>
+          <button class="chip is-active">全部</button><button class="chip">待确认</button><button class="chip">待授权</button><button class="chip">隐私拦截</button><button class="chip">识别失败</button>
+        </div>
+      </div>
+
+      <p class="sg-label">顶部栏</p>
+      <div class="sg-demo sg-demo--bare">
+        <div class="navbar" style="position: static">
+          <button class="navbar__back" aria-label="返回"><svg class="icon"><use href="#i-chevron-left"></use></svg></button>
+          <span class="navbar__title">单题确认（3/8）</span>
+          <button class="navbar__action" aria-label="查看 AI 原始输出" data-open="sg-drawer"><svg class="icon"><use href="#i-code"></use></svg></button>
+        </div>
+      </div>
+
+      <p class="sg-label">底部导航与中间大按钮（学生端：首页 · 错题 · 拍错题 · 学习 · 我的）</p>
+      <div class="sg-demo sg-demo--bare" style="padding-top: var(--sp-8)">
+        <nav class="tabbar tabbar--static" aria-label="学生端底部导航">
+          <a class="tabbar__item is-active" href="#sg-components" aria-current="page"><svg class="icon"><use href="#i-home"></use></svg>首页</a>
+          <a class="tabbar__item" href="#sg-components"><svg class="icon"><use href="#i-book"></use></svg>错题</a>
+          <a class="tabbar__fab" href="#sg-components"><span class="tabbar__fab-circle"><svg class="icon icon--lg"><use href="#i-camera"></use></svg></span>拍错题</a>
+          <a class="tabbar__item" href="#sg-components"><svg class="icon"><use href="#i-pencil"></use></svg>学习</a>
+          <a class="tabbar__item" href="#sg-components"><svg class="icon"><use href="#i-user"></use></svg>我的</a>
+        </nav>
+      </div>
+      <p class="sg-label">家长端：首页 · 待办（红点）· 拍错题 · 学情 · 报告</p>
+      <div class="sg-demo sg-demo--bare" style="padding-top: var(--sp-8)">
+        <nav class="tabbar tabbar--static" aria-label="家长端底部导航">
+          <a class="tabbar__item" href="#sg-components"><svg class="icon"><use href="#i-home"></use></svg>首页</a>
+          <a class="tabbar__item is-active" href="#sg-components" aria-current="page"><svg class="icon"><use href="#i-todo"></use></svg>待办<span class="badge">8</span></a>
+          <a class="tabbar__fab" href="#sg-components"><span class="tabbar__fab-circle"><svg class="icon icon--lg"><use href="#i-camera"></use></svg></span>拍错题</a>
+          <a class="tabbar__item" href="#sg-components"><svg class="icon"><use href="#i-chart"></use></svg>学情</a>
+          <a class="tabbar__item" href="#sg-components"><svg class="icon"><use href="#i-report"></use></svg>报告</a>
+        </nav>
+      </div>
+
+      <p class="sg-label">标签页与分段控件</p>
+      <div class="sg-demo sg-demo--bare">
+        <div class="tabs" role="tablist" data-single-select>
+          <button class="tabs__item is-active" role="tab" aria-selected="true" data-panel="sg-tab1">待审核 <span class="tabs__count">4</span></button>
+          <button class="tabs__item" role="tab" aria-selected="false" data-panel="sg-tab2">已发布抽检 <span class="tabs__count">12</span></button>
+        </div>
+        <div style="padding: var(--sp-4)">
+          <p id="sg-tab1" class="t-caption">待审核：校验失败或 Prompt 暂停滞留的题目。</p>
+          <p id="sg-tab2" class="t-caption" hidden>已发布抽检：核对题干与重算答案。</p>
+          <div class="segmented" data-single-select style="margin-top: var(--sp-3)">
+            <button class="segmented__item is-active">原图</button><button class="segmented__item">重排</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="sg-label">表单项、选项、开关</p>
+      <div class="sg-demo stack">
+        <div class="field">
+          <label class="field__label" for="sg-nick">学生昵称<span class="req">*</span></label>
+          <input class="input" id="sg-nick" placeholder="例如：小明" value="小明">
+          <span class="field__hint">只填昵称，不填真实姓名、学校、班级。</span>
+        </div>
+        <div class="field is-error">
+          <label class="field__label" for="sg-grade">年级</label>
+          <select class="select" id="sg-grade"><option>请选择</option><option>五年级</option></select>
+          <span class="field__error">请选择年级</span>
+        </div>
+        <div class="field">
+          <label class="field__label" for="sg-note">补充说明</label>
+          <textarea class="textarea" id="sg-note" placeholder="可选"></textarea>
+        </div>
+        <div>
+          <p class="field__label">错因（多选）</p>
+          <label class="check"><input type="checkbox" checked>原因暂不明确</label>
+          <label class="check"><input type="checkbox">计算错误</label>
+          <label class="check"><input type="checkbox">粗心（须手动勾选）</label>
+        </div>
+        <div>
+          <p class="field__label">单选题选项</p>
+          <div class="choices" data-choice="single">
+            <button class="choice is-selected"><span class="choice__key">A</span>0.25</button>
+            <button class="choice"><span class="choice__key">B</span>2.5</button>
+            <button class="choice is-correct"><span class="choice__key">C</span>答对时（结果页）</button>
+            <button class="choice is-wrong"><span class="choice__key">D</span>答错时（结果页，橙色不用红色）</button>
+          </div>
+        </div>
+        <div>
+          <p class="field__label">判断题</p>
+          <div class="choices choices--row" data-choice="single">
+            <button class="choice"><svg class="icon"><use href="#i-check"></use></svg>对</button>
+            <button class="choice"><svg class="icon"><use href="#i-close"></use></svg>错</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 7. 弹窗与抽屉 ============ -->
+    <section class="section" id="sg-overlays">
+      <h2 class="section__title">7. 弹窗、二次确认、重输密码、抽屉</h2>
+
+      <p class="sg-label">二次确认（可撤销操作用 Toast 撤销，不可撤销才弹窗）</p>
+      <div class="modal-mask modal-mask--inline">
+        <div class="modal" role="dialog" aria-labelledby="sg-m1">
+          <h3 class="modal__title" id="sg-m1">看答案？</h3>
+          <div class="modal__body"><p>看答案后，这一小问就不算独立完成啦。</p></div>
+          <div class="modal__actions"><button class="btn btn--secondary">再想想</button><button class="btn btn--primary">看答案</button></div>
+        </div>
+      </div>
+
+      <p class="sg-label">重输密码（高风险操作：整档导出/删除、备份还原、图片授权、厂商清单）</p>
+      <div class="modal-mask modal-mask--inline">
+        <div class="modal" role="dialog" aria-labelledby="sg-m2">
+          <h3 class="modal__title" id="sg-m2"><svg class="icon"><use href="#i-lock"></use></svg> 请输入登录密码</h3>
+          <div class="modal__body">
+            <p>撤回“厂商 A”的图片授权需要再次验证身份。撤回后立即生效。</p>
+            <div class="field is-error">
+              <input class="input" type="password" placeholder="登录密码" aria-label="登录密码" autocomplete="current-password">
+              <span class="field__error">密码不正确，还可尝试 4 次</span>
+            </div>
+          </div>
+          <div class="modal__actions"><button class="btn btn--secondary">取消</button><button class="btn btn--primary">确认</button></div>
+        </div>
+      </div>
+
+      <p class="sg-label">整档删除：重输密码后，再输入学生昵称确认</p>
+      <div class="modal-mask modal-mask--inline">
+        <div class="modal modal--danger" role="alertdialog" aria-labelledby="sg-m3">
+          <h3 class="modal__title" id="sg-m3">删除“小明”的全部数据</h3>
+          <div class="modal__body">
+            <div class="alert alert--error"><svg class="icon"><use href="#i-alert"></use></svg><div class="alert__body">删除后无法恢复：错题、作答、掌握度、报告和照片都会清除，并写入删除登记。</div></div>
+            <div class="field">
+              <label class="field__label" for="sg-del">请输入学生昵称“小明”以确认</label>
+              <input class="input" id="sg-del" placeholder="小明">
+            </div>
+          </div>
+          <div class="modal__actions modal__actions--stack"><button class="btn btn--secondary">取消</button><button class="btn btn--danger" disabled>永久删除</button></div>
+        </div>
+      </div>
+
+      <p class="sg-label">AI 原始输出抽屉（只读；正常 / 已过期）</p>
+      <div class="segmented" data-single-select style="margin-bottom: var(--sp-2)">
+        <button class="segmented__item is-active" data-panel="sg-drawer">保留期内</button>
+        <button class="segmented__item" data-panel="sg-drawer-expired">超过 180 天</button>
+      </div>
+      <div class="drawer drawer--inline" id="sg-drawer" role="dialog" aria-labelledby="sg-d1">
+        <div class="drawer__header"><span class="drawer__title" id="sg-d1">AI 原始输出</span><button class="btn btn--text btn--icon" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+        <div class="drawer__body">
+          <dl class="drawer__meta">
+            <dt>场景</dt><dd>题目识别</dd>
+            <dt>模型</dt><dd>厂商 A · vision-model-x</dd>
+            <dt>Prompt</dt><dd>recognize-v3</dd>
+            <dt>置信度</dt><dd>0.72（低于阈值，进待确认）</dd>
+            <dt>时间</dt><dd>2026-12-03 19:42</dd>
+          </dl>
+          <pre class="code-block">{
+  "stem": "计算：3/4 + 1/6 = ?",
+  "student_answer": "4/10",
+  "fields_confidence": { "stem": 0.93, "student_answer": 0.61 }
+}</pre>
+        </div>
+      </div>
+      <div class="drawer drawer--inline" id="sg-drawer-expired" hidden role="dialog" aria-labelledby="sg-d2">
+        <div class="drawer__header"><span class="drawer__title" id="sg-d2">AI 原始输出</span><button class="btn btn--text btn--icon" aria-label="关闭"><svg class="icon"><use href="#i-close"></use></svg></button></div>
+        <div class="drawer__body">
+          <dl class="drawer__meta">
+            <dt>场景</dt><dd>题目识别</dd>
+            <dt>模型</dt><dd>厂商 A · vision-model-x</dd>
+            <dt>Prompt</dt><dd>recognize-v3</dd>
+            <dt>时间</dt><dd>2026-05-20 08:10</dd>
+          </dl>
+          <div class="alert alert--neutral"><svg class="icon"><use href="#i-clock"></use></svg><div class="alert__body">原始输出已过期（超过 180 天已清除），调用元数据保留。</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8. 反馈 ============ -->
+    <section class="section" id="sg-status">
+      <h2 class="section__title">8. 进度、骨架屏、空状态、错误、离线、Toast</h2>
+
+      <p class="sg-label">后台任务提示（可离开页面，完成后首页与待办提醒）</p>
+      <div class="stack stack--sm">
+        <div class="job-banner" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <div class="job-banner__main"><div class="job-banner__title">正在识别 3 张照片</div><div>已完成 1 张，可以先离开</div>
+            <div class="progress"><span class="progress__bar" style="width: 33%"></span></div></div>
+        </div>
+        <div class="job-banner" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <div class="job-banner__main"><div class="job-banner__title">正在生成 PDF</div>
+            <div class="progress"><span class="progress__bar progress__bar--indeterminate"></span></div></div>
+        </div>
+        <div class="job-banner job-banner--done"><svg class="icon"><use href="#i-check"></use></svg><div class="job-banner__main"><div class="job-banner__title">识别完成 3 张</div><div>2 题待你确认</div></div><button class="btn btn--text">去确认</button></div>
+        <div class="job-banner job-banner--failed"><svg class="icon"><use href="#i-alert"></use></svg><div class="job-banner__main"><div class="job-banner__title">1 张识别未成功</div><div>照片模糊，可重拍或手动录入</div></div><button class="btn btn--text">处理</button></div>
+      </div>
+
+      <p class="sg-label">提示条</p>
+      <div class="stack stack--sm">
+        <div class="alert"><svg class="icon"><use href="#i-info"></use></svg><div class="alert__body">请避开试卷上的姓名、班级、学校。</div></div>
+        <div class="alert alert--success"><svg class="icon"><use href="#i-check"></use></svg><div class="alert__body">本批已全部入库。</div><button class="btn btn--text alert__action">撤销</button></div>
+        <div class="alert alert--warning"><svg class="icon"><use href="#i-alert"></use></svg><div class="alert__body"><div class="alert__title">推导答案与红笔批改不一致</div>请核对“正确答案”一栏。</div></div>
+        <div class="alert alert--error"><svg class="icon"><use href="#i-alert"></use></svg><div class="alert__body">保存失败，请稍后重试。</div><button class="btn btn--text alert__action">重试</button></div>
+        <div class="alert alert--neutral"><svg class="icon"><use href="#i-refresh"></use></svg><div class="alert__body">数据已更新：改判后掌握度已重算。</div><button class="btn btn--text alert__action">重新生成</button></div>
+      </div>
+
+      <p class="sg-label">离线提示</p>
+      <div class="offline-bar" style="position: static; border-radius: var(--r-md)"><svg class="icon icon--sm"><use href="#i-wifi-off"></use></svg>网络已断开，已填写的内容会保留<button class="btn btn--text">重试</button></div>
+
+      <p class="sg-label">Toast（2 秒自动消失；可带“撤销”）</p>
+      <div class="row">
+        <div class="toast toast--inline">已加入错题本</div>
+        <div class="toast toast--inline">已丢弃 1 题<button class="btn btn--text">撤销</button></div>
+        <button class="btn btn--secondary" data-toast="已保存">点我弹出</button>
+      </div>
+
+      <p class="sg-label">骨架屏</p>
+      <div class="card">
+        <div class="row row--nowrap"><span class="skeleton skeleton--avatar"></span><div class="grow"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text skeleton--w80"></span></div></div>
+        <span class="skeleton skeleton--block" style="margin-top: var(--sp-3)"></span>
+      </div>
+
+      <p class="sg-label">空状态 / 请求失败</p>
+      <div class="grid-2">
+        <div class="card empty" style="padding: var(--sp-6) var(--sp-3)">
+          <div class="empty__icon"><svg class="icon"><use href="#i-book"></use></svg></div>
+          <div class="empty__title">还没有错题</div>
+          <div class="empty__desc">拍一道做错的题试试</div>
+          <div class="empty__action"><button class="btn btn--primary">拍错题</button></div>
+        </div>
+        <div class="card error-block" style="padding: var(--sp-6) var(--sp-3)">
+          <div class="error-block__icon"><svg class="icon"><use href="#i-wifi-off"></use></svg></div>
+          <div class="error-block__title">没加载出来</div>
+          <div class="error-block__desc">网络不太好</div>
+          <div class="error-block__action"><button class="btn btn--secondary">重试</button></div>
+          <div class="error-block__code">请求编号 R-7F2A</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 9. 公式与图片 ============ -->
+    <section class="section" id="sg-math">
+      <h2 class="section__title">9. 公式块、图片查看、公式编辑</h2>
+      <div class="sg-demo stack">
+        <p class="sg-label">题干公式（原型用 HTML 近似，正式实现用 KaTeX）</p>
+        <p class="question-stem">计算：<span class="math"><span class="frac"><span class="frac__num">3</span><span class="frac__den">4</span></span> + <span class="frac"><span class="frac__num">1</span><span class="frac__den">6</span></span> = ?</span></p>
+        <div class="formula formula--block"><span class="mixed">2<span class="frac"><span class="frac__num">1</span><span class="frac__den">3</span></span></span> × 1.5 = 3.5　　0.6 m² = 6000 cm²　　<math><mi>a</mi><mo>×</mo><mi>b</mi><mo>=</mo><mn>12</mn></math></div>
+
+        <p class="sg-label">图片查看（双指缩放；黄框高亮 AI 框选区域；黑块为遮挡）</p>
+        <div class="viewer" data-viewer>
+          <div class="viewer__img"><div class="viewer__paper">
+            姓名：<span class="viewer__mask-block">小明小明</span><br>
+            3. 计算 3/4 + 1/6 = 4/10<br>
+            4. 0.25 × 4 = 1
+          </div></div>
+          <div class="viewer__hl" style="left: 12%; top: 38%; width: 72%; height: 20%"></div>
+          <span class="viewer__hint">第 3 题</span>
+          <div class="viewer__controls">
+            <button class="btn btn--icon" data-zoom="out" aria-label="缩小"><svg class="icon"><use href="#i-zoom-out"></use></svg></button>
+            <button class="btn btn--icon" data-zoom="reset" aria-label="还原"><svg class="icon"><use href="#i-refresh"></use></svg></button>
+            <button class="btn btn--icon" data-zoom="in" aria-label="放大"><svg class="icon"><use href="#i-zoom-in"></use></svg></button>
+          </div>
+        </div>
+
+        <p class="sg-label">家长修改识别公式（P-P04：结构化按钮 + 源码模式，用户已定）</p>
+        <div class="segmented" data-single-select>
+          <button class="segmented__item is-active" data-panel="sg-edit-visual">可视编辑</button>
+          <button class="segmented__item" data-panel="sg-edit-source">源码</button>
+        </div>
+        <div id="sg-edit-visual" class="stack stack--sm">
+          <div class="answer-input" data-answer id="sg-stem-edit" data-strip="expr" data-placeholder="点此修改题干中的算式"></div>
+          <div class="row">
+            <button class="btn btn--neutral" data-toast="插入分数模板（原型示意）">插入分数</button>
+            <button class="btn btn--neutral" data-toast="插入带分数模板（原型示意）">带分数</button>
+            <button class="btn btn--neutral" data-toast="插入单位（原型示意）">单位</button>
+            <button class="btn btn--neutral" data-toast="插入平方（原型示意）">x²</button>
+          </div>
+          <p class="t-hint">文字部分用系统键盘；算式用上方按钮或数字键盘。下方实时预览渲染结果。</p>
+        </div>
+        <div id="sg-edit-source" class="stack stack--sm" hidden>
+          <textarea class="textarea" style="font-family: var(--font-mono)" aria-label="公式源码">计算：\frac{3}{4} + \frac{1}{6} = ?</textarea>
+          <p class="t-hint">源码用 LaTeX 子集（\frac、\times、\div、^2、单位文字）；保存前校验能否渲染，失败时标出位置。</p>
+          <div class="formula formula--block"><span class="frac"><span class="frac__num">3</span><span class="frac__den">4</span></span> + <span class="frac"><span class="frac__num">1</span><span class="frac__den">6</span></span> = ?</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 10. 分数键盘 ============ -->
+    <section class="section" id="sg-numpad">
+      <h2 class="section__title">10. 答题输入与数字键盘（可交互）</h2>
+      <div class="sg-demo stack" data-audience="student">
+        <p class="sg-label">填空题：输入框嵌在题干里（点下划线处）</p>
+        <p class="question-stem">
+          <span class="frac"><span class="frac__num">2</span><span class="frac__den">5</span></span> 化成小数是
+          <span class="answer-input answer-input--inline" data-answer id="sg-a1" data-placeholder="　"></span>，
+          0.75 化成分数是 <span class="answer-input answer-input--inline" data-answer id="sg-a2" data-placeholder="　"></span>。
+        </p>
+        <p class="sg-label">计算 / 应用题：题干下方整行输入框，按题面绑定单位显示单位条</p>
+        <p class="question-stem">一支笔 1.2 元，买 5 支要多少钱？</p>
+        <div class="answer-input" data-answer id="sg-a3" data-strip="units" data-units="元,角,分" data-placeholder="点此填写最终答案"></div>
+        <div class="answer-preview" data-answer-preview="sg-a3"></div>
+        <p class="question-stem">计算：<span class="mixed">1<span class="frac"><span class="frac__num">1</span><span class="frac__den">2</span></span></span> + <span class="frac"><span class="frac__num">3</span><span class="frac__den">4</span></span></p>
+        <div class="answer-input" data-answer id="sg-a4" data-placeholder="试试“带分数”键"></div>
+        <div class="answer-preview" data-answer-preview="sg-a4"></div>
+        <button class="btn btn--secondary btn--block"><svg class="icon"><use href="#i-camera"></use></svg>拍作答过程（仅保存给家长看）</button>
+        <p class="t-hint">点任一输入框，键盘出现在下方；正式页面键盘固定在屏幕底部（.numpad--docked）。</p>
+      </div>
+      <div class="numpad" data-numpad data-shared data-audience="student" hidden></div>
+    </section>
+
+    <!-- ============ 11. 状态切换演示 ============ -->
+    <section class="section" id="sg-states">
+      <h2 class="section__title">11. 页面状态写法（顶部工具条可切换）</h2>
+      <p class="t-caption" style="margin-bottom: var(--sp-3)">每个状态块写 <code>data-state="名称"</code>；访问 <code>?state=empty</code> 直接打开对应状态。</p>
+
+      <div data-state="default">
+        <ul class="list">
+          <li class="list-item"><div class="list-item__main"><div class="list-item__title">小数乘法 · 第 2 题</div><div class="list-item__desc">12 月 3 日 · 计算错误</div></div><span class="tag tag--pending">待确认</span></li>
+          <li class="list-item"><div class="list-item__main"><div class="list-item__title">分数加法 · 第 5 题</div><div class="list-item__desc">12 月 2 日 · 原因暂不明确</div></div><span class="tag tag--fact">已入库</span></li>
+        </ul>
+      </div>
+      <div data-state="loading">
+        <div class="card"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text"></span><span class="skeleton skeleton--text skeleton--w60"></span></div>
+      </div>
+      <div data-state="empty">
+        <div class="card empty"><div class="empty__icon"><svg class="icon"><use href="#i-todo"></use></svg></div><div class="empty__title">都处理完啦</div><div class="empty__desc">新的识别结果会出现在这里</div></div>
+      </div>
+      <div data-state="error">
+        <div class="card error-block"><div class="error-block__icon"><svg class="icon"><use href="#i-alert"></use></svg></div><div class="error-block__title">加载失败</div><div class="error-block__desc">服务暂时不可用，已填写的内容不会丢失。</div><div class="error-block__action"><button class="btn btn--secondary">重试</button></div><div class="error-block__code">请求编号 R-9C1E</div></div>
+      </div>
+      <div data-state="offline">
+        <div class="offline-bar" style="position: static; border-radius: var(--r-md)"><svg class="icon icon--sm"><use href="#i-wifi-off"></use></svg>网络已断开，显示的是上次加载的内容<button class="btn btn--text">重试</button></div>
+        <ul class="list" style="margin-top: var(--sp-2)"><li class="list-item"><div class="list-item__main"><div class="list-item__title">小数乘法 · 第 2 题</div><div class="list-item__desc">离线时不可提交</div></div></li></ul>
+      </div>
+      <div data-state="forbidden">
+        <div class="card error-block"><div class="error-block__icon"><svg class="icon"><use href="#i-lock"></use></svg></div><div class="error-block__title">没有权限查看</div><div class="error-block__desc">这个页面只对家长开放。</div><div class="error-block__action"><button class="btn btn--secondary">回到首页</button></div></div>
+      </div>
+    </section>
+
+    <!-- ============ 12. 密度对比 ============ -->
+    <section class="section">
+      <h2 class="section__title">12. 学生端与家长端的密度和语气</h2>
+      <div class="grid-2">
+        <div data-audience="student" class="card stack stack--sm">
+          <span class="t-caption">学生端 17 px · 按钮 48</span>
+          <div class="t-body">还差 2 题就完成今天的练习啦！</div>
+          <span class="tag band--good">还不错</span>
+          <button class="btn btn--primary btn--block">继续</button>
+        </div>
+        <div data-audience="parent" class="card stack stack--sm">
+          <span class="t-caption">家长端 16 px · 按钮 44</span>
+          <div class="t-body">今日练习 6/8 题，正确率 75%。</div>
+          <span class="tag mastery--basic">基本掌握 72</span>
+          <button class="btn btn--primary btn--block">查看详情</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* 样式指南专用：显示 token 取值、渲染图标表（只读 CSS 变量，不写颜色值） */
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("[data-swatches]").forEach(function (box) {
+    var cs = getComputedStyle(box);
+    box.innerHTML = box.getAttribute("data-swatches").split(",").map(function (t) {
+      return '<div class="sg-swatch"><div class="sg-swatch__chip" style="background: var(' + t + ')"></div>' +
+        "<span>" + t.replace("--c-", "") + "</span><code>" + cs.getPropertyValue(t).trim() + "</code></div>";
+    }).join("");
+  });
+  var names = Array.prototype.map.call(document.querySelectorAll("symbol[id^='i-']"), function (s) { return s.id.slice(2); });
+  document.getElementById("sg-icon-grid").innerHTML = names.map(function (n) {
+    return '<figure><svg class="icon"><use href="#i-' + n + '"></use></svg><figcaption>' + n + "</figcaption></figure>";
+  }).join("");
+});
+</script>
+</body>
+</html>

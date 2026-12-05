@@ -82,3 +82,5 @@
 - 2026-12-05 T014 第三轮审核标为 BLOCKED，剩余清单停用与图片写出串行、还原接管独占与分阶段恢复两项阻塞。
 - 2026-12-05 T014 按第 3 轮审核修订 R3-1～R3-4（清单停用与外发串行、还原接管独占与重建期恢复、监护锁序、审计追溯），经用户指示不再复审，直接定版。
 - 2026-12-05 T015 第五阶段收口：docs/08 §2 页面对照与 §19 错误码汇总；docs/07 新增 `api_request_replays`、`admin_request_replays`、`kp_draft_requests`、`public_question_figures`（共 105 张）；docs/06 补还原接管、`/ready` 维护字段、nginx 探针超时、管理端聚合契约；docs/09 补 `image_gate` 清单行锁序；决策 0011 改为已采纳。
+- 2026-12-05 T016 视觉与组件规范、数学输入方案、原型共用样式（分支 task/T016，待审核）：docs/13 §5～§6；`prototypes/assets/`（tokens.css、components.css、proto.js）与 `prototypes/style-guide.html`；用户选定配色“青绿 · 冷灰”、V1 不做在线竖式、家长改公式用结构化按钮 + 源码模式（决策 0013）。
+- 2026-12-05 T016 独立审核通过（DONE，分支 task/T016）：无 P0/P1，记录 3 项 P2、1 项 P3；对比度、正则扫描及 375×812 / 1280×800 浏览器实测均通过，待用户决定是否合并到 main。
