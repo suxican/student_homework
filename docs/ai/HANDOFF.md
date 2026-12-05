@@ -4,7 +4,7 @@
 
 - **更新时间**：2026-12-04
 - **更新者**：Claude（Sonnet 5.5，按用户指示完成 docs/07 收口并把 T013、T014 设为 READY）
-- **当前分支**：`main`（未推送远程）。`task/T009～T012` 的分支与 worktree 已按用户授权删除（均已合并）。进行中：`task/T013`（worktree `D:\codespace\student_homework-T013`，用户未信任该目录，会话尚未启动）、`task/T014`（worktree `D:\codespace\student_homework-T014`，已有执行会话）。
+- **当前分支**：`main`（未推送远程）。`task/T009～T012` 的分支与 worktree 已按用户授权删除（均已合并）。`task/T013` 已合并（worktree `D:\codespace\student_homework-T013` 与分支待用户授权后删除）。进行中：`task/T014`（worktree `D:\codespace\student_homework-T014`，已有执行会话）。
 
 ## 任务状态
 
@@ -15,7 +15,7 @@
 | T010 | docs/07-A：profile、curriculum、recognition、mistakes | DONE（已合并） | 无 |
 | T011 | docs/07-B：practice、mastery、review | DONE（已合并） | 无 |
 | T012 | docs/07-C：core、ai、generation、report、printing、ops | DONE（已合并，245bade；P3 意见留给第八阶段） | T009 |
-| T013 | docs/08-A：公共、学生端、家长端 API | **READY** | T010～T012 |
+| T013 | docs/08-A：公共、学生端、家长端 API | DONE（已合并，cba927c；P2/P3 意见见任务记录） | T010～T012 |
 | T014 | docs/08-B：管理端 API | **READY** | T010～T012 |
 
 docs/07 已是 v0.1：101 张表（学生数据表 60、不级联控制表 3、系统表 38），§1、§2、§16、§17 已汇总，决策 ADR-015～018 已写入 DECISIONS.md。
