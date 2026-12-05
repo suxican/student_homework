@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-P07 学情仪表盘与下钻</title>
+<meta name="proto-states" content="default=正常;loading=加载中;empty=无学习记录;low-sample=样本不足;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P07" data-page-title="学情仪表盘与下钻" data-doc="docs/13 §9.1" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar">
+    <h1 class="navbar__title navbar__title--left">学情 · 小明（五上）</h1>
+    <button type="button" class="navbar__action" data-toast="跳转 P-P10 错题诊断（/p/diagnosis）">
+      <span>诊断</span>
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+    </button>
+  </header>
+
+  <main class="page page--with-tabbar">
+    <!-- 离线提示条（静态流，避免与顶部栏重叠） -->
+    <div data-state="offline" class="stack">
+      <div class="offline-bar" style="position: static; border-radius: var(--r-md);">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>当前已离线，展示最近缓存数据</span>
+        <button type="button" class="btn btn--text" data-toast="当前无网络，恢复后可刷新">重试</button>
+      </div>
+    </div>
+
+    <!-- 学科与时间范围筛选（default / low-sample / offline 显示） -->
+    <section data-state="default low-sample offline" class="stack stack--sm">
+      <div class="chips" data-single-select aria-label="学科筛选">
+        <button type="button" class="chip is-active">数学</button>
+        <button type="button" class="chip" disabled title="V1.0-b 开放">语文(B)</button>
+        <button type="button" class="chip" disabled title="V1.0-b 开放">英语(B)</button>
+      </div>
+      <div class="row row--between">
+        <div class="chips" data-single-select aria-label="时间范围">
+          <button type="button" class="chip is-active" data-toast="切换区间：近 7 天（11/29～12/05）">近 7 天</button>
+          <button type="button" class="chip" data-toast="切换区间：近 30 天（11/06～12/05）">近 30 天</button>
+        </div>
+        <div class="segmented" data-single-select aria-label="时间粒度">
+          <button type="button" class="segmented__item is-active">日</button>
+          <button type="button" class="segmented__item">周</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 正常态（default / offline 共用主体） -->
+    <div data-state="default offline" class="section stack">
+      <!-- 核心指标卡（4 张，均支持下钻） -->
+      <div class="grid-2">
+        <a href="#p07-drill-mastery" class="card card--tappable" data-toast="下钻 P-P08：/p/mastery?subject=MATH">
+          <div class="row row--between">
+            <span class="stat__label">掌握率</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </div>
+          <div class="stat">
+            <span class="stat__value">68%</span>
+            <span class="stat__hint">已掌握 19/28 个已学点</span>
+          </div>
+        </a>
+
+        <a href="#p07-drill-time" class="card card--tappable" data-toast="下钻 P-P20：/p/practice/history?date_field=answered_at&from_date=2026-12-05">
+          <div class="row row--between">
+            <span class="stat__label">今日学习时间</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </div>
+          <div class="stat">
+            <span class="stat__value">32 分</span>
+            <span class="stat__hint">近 7 天共 3.4 小时</span>
+          </div>
+        </a>
+
+        <a href="#p07-drill-review" class="card card--tappable" data-toast="下钻当日复习明细（GET /daily-reviews/today?include_settled=true）">
+          <div class="row row--between">
+            <span class="stat__label">今日复习</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </div>
+          <div class="stat">
+            <span class="stat__value">4/5 项</span>
+            <span class="stat__hint">完成率 80%（A 阶段）</span>
+          </div>
+        </a>
+
+        <a href="#p07-drill-consolidation" class="card card--tappable" data-toast="下钻 P-P20：/p/practice/history?source=daily_consolidation&plan_date=2026-12-05">
+          <div class="row row--between">
+            <span class="stat__label">每日巩固</span>
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+          </div>
+          <div class="stat">
+            <span class="stat__value">1/1</span>
+            <span class="stat__hint">今日已交卷 · 100%</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- 错题数与正确率趋势（静态 SVG 示意，第八阶段用 ECharts） -->
+      <section class="card stack stack--sm">
+        <div class="card__header" style="margin-bottom: 0;">
+          <h2 class="card__title">错题数与正确率趋势</h2>
+          <span class="tag tag--outline">第八阶段 ECharts</span>
+        </div>
+        <p class="t-hint">柱：新增错题数 · 折线：练习正确率（点选日期可下钻）</p>
+        <svg viewBox="0 0 320 150" role="img" aria-label="近 7 天错题数与正确率趋势图">
+          <!-- 网格线 -->
+          <line x1="28" y1="20" x2="306" y2="20" stroke="var(--c-divider)" stroke-width="1"></line>
+          <line x1="28" y1="55" x2="306" y2="55" stroke="var(--c-divider)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <line x1="28" y1="90" x2="306" y2="90" stroke="var(--c-divider)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <line x1="28" y1="120" x2="306" y2="120" stroke="var(--c-border)" stroke-width="1"></line>
+          <!-- 左轴刻度 -->
+          <text x="4" y="24" style="font-size: var(--fs-xs); fill: var(--c-text-3);">100%</text>
+          <text x="10" y="59" style="font-size: var(--fs-xs); fill: var(--c-text-3);">70%</text>
+          <text x="10" y="94" style="font-size: var(--fs-xs); fill: var(--c-text-3);">40%</text>
+          <!-- 新增错题柱 -->
+          <rect x="40" y="88" width="16" height="32" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <rect x="78" y="98" width="16" height="22" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <rect x="116" y="74" width="16" height="46" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <rect x="154" y="98" width="16" height="22" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <rect x="192" y="108" width="16" height="12" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <rect x="230" y="98" width="16" height="22" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <rect x="268" y="108" width="16" height="12" rx="3" fill="var(--c-warning-soft)" stroke="var(--c-warning)"></rect>
+          <!-- 正确率折线 -->
+          <polyline fill="none" stroke="var(--c-primary)" stroke-width="2.5" points="48,72 86,62 124,78 162,56 200,48 238,52 276,42"></polyline>
+          <circle cx="48" cy="72" r="4" fill="var(--c-primary)"></circle>
+          <circle cx="86" cy="62" r="4" fill="var(--c-primary)"></circle>
+          <circle cx="124" cy="78" r="4" fill="var(--c-primary)"></circle>
+          <circle cx="162" cy="56" r="4" fill="var(--c-primary)"></circle>
+          <circle cx="200" cy="48" r="4" fill="var(--c-primary)"></circle>
+          <circle cx="238" cy="52" r="4" fill="var(--c-primary)"></circle>
+          <circle cx="276" cy="42" r="4" fill="var(--c-primary)"></circle>
+          <!-- 日期刻度 -->
+          <text x="36" y="140" style="font-size: var(--fs-xs); fill: var(--c-text-3);">11/29</text>
+          <text x="112" y="140" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/01</text>
+          <text x="188" y="140" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/03</text>
+          <text x="264" y="140" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/05</text>
+        </svg>
+        <div class="row">
+          <button type="button" class="btn btn--text" data-toast="下钻 P-S02：/p/mistakes?hist_subject=MATH&first_error_from=2026-12-01&first_error_to=2026-12-02">
+            查看 12/01 新增错题（4 题）
+          </button>
+          <button type="button" class="btn btn--text" data-toast="下钻 P-P20：/p/practice/history?subject=MATH&date_field=answered_at&from_date=2026-12-05">
+            查看 12/05 练习记录
+          </button>
+        </div>
+      </section>
+
+      <!-- 学习时间趋势（静态 SVG 示意，第八阶段用 ECharts） -->
+      <section class="card stack stack--sm">
+        <div class="card__header" style="margin-bottom: 0;">
+          <h2 class="card__title">学习时间趋势（分钟）</h2>
+          <span class="t-caption">按有效小问去重</span>
+        </div>
+        <svg viewBox="0 0 320 120" role="img" aria-label="近 7 天学习时间趋势图">
+          <line x1="28" y1="20" x2="306" y2="20" stroke="var(--c-divider)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <line x1="28" y1="55" x2="306" y2="55" stroke="var(--c-divider)" stroke-width="1" stroke-dasharray="3 3"></line>
+          <line x1="28" y1="90" x2="306" y2="90" stroke="var(--c-border)" stroke-width="1"></line>
+          <text x="4" y="24" style="font-size: var(--fs-xs); fill: var(--c-text-3);">45m</text>
+          <text x="4" y="59" style="font-size: var(--fs-xs); fill: var(--c-text-3);">25m</text>
+          <rect x="40" y="54" width="22" height="36" rx="4" fill="var(--c-primary-soft)" stroke="var(--c-primary)"></rect>
+          <rect x="78" y="42" width="22" height="48" rx="4" fill="var(--c-primary-soft)" stroke="var(--c-primary)"></rect>
+          <rect x="116" y="30" width="22" height="60" rx="4" fill="var(--c-primary-soft)" stroke="var(--c-primary)"></rect>
+          <rect x="154" y="60" width="22" height="30" rx="4" fill="var(--c-primary-soft)" stroke="var(--c-primary)"></rect>
+          <rect x="192" y="46" width="22" height="44" rx="4" fill="var(--c-primary-soft)" stroke="var(--c-primary)"></rect>
+          <rect x="230" y="34" width="22" height="56" rx="4" fill="var(--c-primary-soft)" stroke="var(--c-primary)"></rect>
+          <rect x="268" y="40" width="22" height="50" rx="4" fill="var(--c-primary)"></rect>
+          <text x="38" y="110" style="font-size: var(--fs-xs); fill: var(--c-text-3);">11/29</text>
+          <text x="114" y="110" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/01</text>
+          <text x="190" y="110" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/03</text>
+          <text x="266" y="110" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/05</text>
+        </svg>
+        <div class="row row--between">
+          <span class="t-hint">点击柱条下钻当日练习记录</span>
+          <a href="p20-result-regrade.html" class="btn btn--text">查看今日明细</a>
+        </div>
+      </section>
+
+      <!-- 薄弱知识点 Top 5 -->
+      <section class="stack stack--sm">
+        <div class="section__title" style="margin-bottom: 0;">
+          <span>薄弱知识点 Top 5</span>
+          <button type="button" class="btn btn--text" data-toast="下钻 P-P08：/p/mastery?subject=MATH&weak_only=true">全部</button>
+        </div>
+        <ul class="list">
+          <li>
+            <a href="p09-mastery-detail.html" class="list-item">
+              <div class="list-item__main">
+                <div class="list-item__title">小数除法 · 商的近似数</div>
+                <div class="list-item__desc">第三单元 · 可信度 高（0.82）· 有效 6 次</div>
+                <div class="meter" style="margin-top: var(--sp-2);">
+                  <span class="meter__bar meter__bar--not-mastered" style="width: 34%;"></span>
+                </div>
+              </div>
+              <div class="list-item__extra">
+                <span class="tag mastery--not-mastered">未掌握 34</span>
+              </div>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+          <li>
+            <a href="p09-mastery-detail.html" class="list-item">
+              <div class="list-item__main">
+                <div class="list-item__title">简易方程 · 列方程解应用题</div>
+                <div class="list-item__desc">第五单元 · 可信度 中（0.74）· 有效 5 次</div>
+                <div class="meter" style="margin-top: var(--sp-2);">
+                  <span class="meter__bar meter__bar--weak" style="width: 52%;"></span>
+                </div>
+              </div>
+              <div class="list-item__extra">
+                <span class="tag mastery--weak">薄弱 52</span>
+              </div>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+          <li>
+            <a href="p09-mastery-detail.html" class="list-item">
+              <div class="list-item__main">
+                <div class="list-item__title">多边形面积 · 梯形面积公式</div>
+                <div class="list-item__desc">第六单元 · 可信度 中（0.68）· 有效 4 次</div>
+                <div class="meter" style="margin-top: var(--sp-2);">
+                  <span class="meter__bar meter__bar--weak" style="width: 61%;"></span>
+                </div>
+              </div>
+              <div class="list-item__extra">
+                <span class="tag mastery--weak">薄弱 61</span>
+              </div>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 高频错题 -->
+      <section class="stack stack--sm">
+        <div class="section__title" style="margin-bottom: 0;">
+          <span>高频错题（重复 ≥ 2 次）</span>
+          <button type="button" class="btn btn--text" data-toast="下钻 P-S02 家长视图：/p/mistakes?hist_subject=MATH&is_repeated=true">错题本</button>
+        </div>
+        <ul class="list">
+          <li>
+            <a href="#p07-mistake-1" class="list-item" data-toast="下钻 P-S03 家长视图：/p/mistakes/m-101">
+              <div class="list-item__main">
+                <div class="list-item__title">计算 2.3 ÷ 4.9（保留两位小数）</div>
+                <div class="list-item__desc">五上·第三单元 · 错 3 次 · 最近 12/04</div>
+              </div>
+              <div class="list-item__extra">
+                <span class="tag tag--pending">复习中</span>
+              </div>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+          <li>
+            <a href="#p07-mistake-2" class="list-item" data-toast="下钻 P-S03 家长视图：/p/mistakes/m-108">
+              <div class="list-item__main">
+                <div class="list-item__title">甲乙两车相向而行求相遇时间</div>
+                <div class="list-item__desc">五上·第五单元 · 错 2 次 · 最近 12/02</div>
+              </div>
+              <div class="list-item__extra">
+                <span class="tag tag--pending">复习中</span>
+              </div>
+              <svg class="icon icon--sm list-item__arrow" aria-hidden="true"><use href="#i-chevron-right"></use></svg>
+            </a>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 错因分布 -->
+      <section class="card stack stack--sm">
+        <div class="card__header" style="margin-bottom: 0;">
+          <h2 class="card__title">错因分布</h2>
+          <span class="t-caption">点项下钻对应错题</span>
+        </div>
+        <a href="#p07-cause-1" class="stack stack--sm" style="text-decoration: none; color: inherit; min-height: var(--tap-min); justify-content: center;" data-toast="下钻 P-S02：/p/mistakes?hist_subject=MATH&cause_code=calc_error">
+          <div class="row row--between">
+            <span class="t-body">计算过程失误</span>
+            <span class="t-caption">8 题（42%）</span>
+          </div>
+          <div class="meter"><span class="meter__bar meter__bar--weak" style="width: 42%;"></span></div>
+        </a>
+        <a href="#p07-cause-2" class="stack stack--sm" style="text-decoration: none; color: inherit; min-height: var(--tap-min); justify-content: center;" data-toast="下钻 P-S02：/p/mistakes?hist_subject=MATH&cause_code=misread_condition">
+          <div class="row row--between">
+            <span class="t-body">审题遗漏关键条件</span>
+            <span class="t-caption">5 题（26%）</span>
+          </div>
+          <div class="meter"><span class="meter__bar meter__bar--basic" style="width: 26%;"></span></div>
+        </a>
+        <a href="#p07-cause-3" class="stack stack--sm" style="text-decoration: none; color: inherit; min-height: var(--tap-min); justify-content: center;" data-toast="下钻 P-S02：/p/mistakes?hist_subject=MATH&cause_code=formula_confusion">
+          <div class="row row--between">
+            <span class="t-body">公式/法则混淆</span>
+            <span class="t-caption">4 题（21%）</span>
+          </div>
+          <div class="meter"><span class="meter__bar" style="width: 21%;"></span></div>
+        </a>
+      </section>
+
+      <!-- 最新周报建议（三标签着色） -->
+      <section class="card stack stack--sm">
+        <div class="card__header" style="margin-bottom: 0;">
+          <h2 class="card__title">最新周报建议</h2>
+          <button type="button" class="btn btn--text" data-toast="跳转 P-P14 周报列表（/p/reports）">查看周报</button>
+        </div>
+        <div class="stack stack--sm">
+          <div class="row">
+            <span class="tag tag--fact">事实</span>
+            <span class="t-body grow">近 7 天“商的近似数”答错 4 次，其中 3 次在四舍五入进位环节出错。</span>
+          </div>
+          <div class="row">
+            <span class="tag tag--guess">推测</span>
+            <span class="t-body grow">可能习惯算到要求位数即停，未多算一位再四舍五入。</span>
+          </div>
+          <div class="row">
+            <span class="tag tag--pending">待确认</span>
+            <span class="t-body grow">有 1 道拍照错题的错因尚未由家长确认，确认后将纳入统计。</span>
+          </div>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn--primary grow" data-toast="跳转 P-P11 布置专项练习：/p/practice/new?kp_codes=MATH-5A-U3-04">布置专项练习</button>
+          <a href="p12-print-compose.html" class="btn btn--secondary grow">组卷打印</a>
+        </div>
+      </section>
+
+      <!-- 学情子页快捷入口 -->
+      <section class="stack stack--sm">
+        <h2 class="section__title" style="margin-bottom: 0;">更多学情入口</h2>
+        <div class="grid-2">
+          <button type="button" class="btn btn--neutral" data-toast="跳转 P-S02 错题本家长视图（/p/mistakes）">错题本</button>
+          <button type="button" class="btn btn--neutral" data-toast="跳转 P-S06 知识点目录家长视图（/p/kp）">知识点目录</button>
+          <a href="p20-result-regrade.html" class="btn btn--neutral">练习历史与改判</a>
+          <a href="p12-print-compose.html" class="btn btn--neutral">组卷打印</a>
+        </div>
+      </section>
+    </div>
+
+    <!-- 样本不足态（low-sample） -->
+    <div data-state="low-sample" class="section stack">
+      <div class="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">有效样本积累中</div>
+          当前已学 12 个知识点中，仅 2 个有作答记录，其余为“待评估”，暂未生成薄弱点排行。
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="stat">
+            <span class="stat__label">掌握率</span>
+            <span class="stat__value">50%</span>
+            <span class="stat__hint">分母 2 个已评估点</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="stat">
+            <span class="stat__label">今日学习时间</span>
+            <span class="stat__value">14 分</span>
+            <span class="stat__hint">近 7 天共 2 次练习</span>
+          </div>
+        </div>
+      </div>
+      <div class="card stack stack--sm">
+        <div class="row">
+          <span class="tag tag--pending">待确认</span>
+          <span class="t-body grow">样本量不足 3 次，建议继续完成每日巩固或拍照录入近期错题。</span>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn--primary grow" data-toast="跳转 P-P11 布置专项练习">布置一次摸底练习</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 加载中（loading） -->
+    <div data-state="loading" class="stack">
+      <div class="grid-2">
+        <div class="card"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text skeleton--w80"></span></div>
+        <div class="card"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text skeleton--w80"></span></div>
+        <div class="card"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text skeleton--w60"></span></div>
+        <div class="card"><span class="skeleton skeleton--title"></span><span class="skeleton skeleton--text skeleton--w60"></span></div>
+      </div>
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--block"></span>
+      </div>
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+        <span class="skeleton skeleton--text skeleton--w60"></span>
+      </div>
+    </div>
+
+    <!-- 空状态（empty） -->
+    <div data-state="empty" class="empty">
+      <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg></div>
+      <h2 class="empty__title">还没有学习记录</h2>
+      <p class="empty__desc">拍照录入错题或布置一次巩固练习后，这里会自动统计掌握度与薄弱点。</p>
+      <div class="empty__action">
+        <button type="button" class="btn btn--primary" data-toast="跳转 P-S04 拍错题">去拍错题</button>
+        <button type="button" class="btn btn--secondary" data-toast="跳转 P-P11 布置练习">布置练习</button>
+      </div>
+    </div>
+
+    <!-- 请求失败（error） -->
+    <div data-state="error" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+      <h2 class="error-block__title">学情数据加载失败</h2>
+      <p class="error-block__desc">服务暂时未响应，请稍后重试，历史学习数据未受影响。</p>
+      <p class="error-block__code">请求编号：REQ-20261205-P07A</p>
+      <div class="error-block__action">
+        <button type="button" class="btn btn--primary" data-toast="重新请求 GET /dashboard">重试</button>
+      </div>
+    </div>
+
+    <!-- 无权限（forbidden） -->
+    <div data-state="forbidden" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+      <h2 class="error-block__title">无权限查看该学情页</h2>
+      <p class="error-block__desc">仅当前学生的监护家长可查看完整学情仪表盘与下钻数据。</p>
+      <div class="error-block__action">
+        <button type="button" class="btn btn--secondary" data-toast="返回首页">返回首页</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 家长端底部导航（首页 · 待办 · [拍错题] · 学情* · 报告） -->
+  <nav class="tabbar" aria-label="家长端主导航">
+    <a href="p01-home.html" class="tabbar__item">
+      <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
+      <span>首页</span>
+    </a>
+    <a href="p03-recognition-queue.html" class="tabbar__item">
+      <svg class="icon" aria-hidden="true"><use href="#i-todo"></use></svg>
+      <span class="badge">3</span>
+      <span>待办</span>
+    </a>
+    <a href="../student/s04-capture.html" class="tabbar__fab">
+      <span class="tabbar__fab-circle"><svg class="icon" aria-hidden="true"><use href="#i-camera"></use></svg></span>
+      <span>拍错题</span>
+    </a>
+    <a href="p07-dashboard.html" class="tabbar__item is-active" aria-current="page">
+      <svg class="icon" aria-hidden="true"><use href="#i-chart"></use></svg>
+      <span>学情</span>
+    </a>
+    <button type="button" class="tabbar__item" data-toast="跳转 P-P14 周报列表（/p/reports）">
+      <svg class="icon" aria-hidden="true"><use href="#i-report"></use></svg>
+      <span>报告</span>
+    </button>
+  </nav>
+</div>
+</body>
+</html>

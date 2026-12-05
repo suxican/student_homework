@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-P13 打印预览</title>
+<meta name="proto-states" content="default=草稿预览;loading=加载中;rendering=PDF生成中;ready=PDF已就绪;render-failed=生成失败;source-invalid=题源已失效;empty=题单为空;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P13" data-page-title="打印预览" data-doc="docs/13 §9.5" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar">
+    <a href="p12-print-compose.html" class="navbar__back" aria-label="返回组卷打印">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">打印预览</h1>
+    <a href="p12-print-compose.html" class="navbar__action">改题单</a>
+  </header>
+
+  <main class="page page--with-actionbar">
+    <!-- 离线提示 -->
+    <div data-state="offline" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="offline-bar" style="position: static; border-radius: var(--r-md);">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>当前已离线，无法生成或下载 PDF</span>
+      </div>
+    </div>
+
+    <!-- 后台生成 PDF 进度（rendering） -->
+    <div data-state="rendering" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">正在后台排版并生成 A4 PDF（publishing）</div>
+          <div>你可以先离开本页，生成完成后可随时回来下载。</div>
+          <div class="progress"><span class="progress__bar" style="width: 68%;"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 生成完成（ready，含降级提示） -->
+    <div data-state="ready" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="job-banner job-banner--done">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div class="job-banner__main">
+          <div class="job-banner__title">A4 PDF 已就绪（共 2 页，含答案页）</div>
+          <div>限时下载链接 24 小时内有效，点击下方按钮安全下载。</div>
+        </div>
+      </div>
+      <div class="alert alert--neutral">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          若发生排版降级（raster_pdf），建议下载后核对公式与配图清晰度。
+        </div>
+      </div>
+    </div>
+
+    <!-- 生成失败（render-failed） -->
+    <div data-state="render-failed" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="job-banner job-banner--failed">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div class="job-banner__main">
+          <div class="job-banner__title">PDF 生成超时（JOB_TIMEOUT）</div>
+          <div>题单与留白参数已保留，点击重试即可重新排版导出。</div>
+        </div>
+        <button type="button" class="btn btn--secondary" data-toast="重新触发 POST .../renders">重试</button>
+      </div>
+    </div>
+
+    <!-- 题源已失效（source-invalid） -->
+    <div data-state="source-invalid" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="alert alert--warning">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">检测到题源失效（PRINT_SOURCE_INVALID）</div>
+          第 2 题原错题刚被修改内容、尚未重新确认打印资格。已阻断导出，请返回组卷页确认或替换。
+        </div>
+      </div>
+    </div>
+
+    <!-- 主体预览（default / rendering / ready / render-failed / source-invalid / offline） -->
+    <div data-state="default rendering ready render-failed source-invalid offline" class="stack">
+      <!-- 排版设置 -->
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <strong>排版模式</strong>
+          <div class="segmented" data-single-select aria-label="排版模式">
+            <button type="button" class="segmented__item is-active" data-toast="重排文字模式：公式清晰、自动留白">重排文字</button>
+            <button type="button" class="segmented__item" data-toast="原图裁剪模式：原错题保留遮挡后的原图区域，题库题仍重排">原图裁剪</button>
+          </div>
+        </div>
+
+        <div class="stack stack--sm">
+          <span class="field__label">计算题作答留白（calculation_space_mm）</span>
+          <div class="chips" data-single-select aria-label="计算题留白">
+            <button type="button" class="chip">小 15mm</button>
+            <button type="button" class="chip is-active">中 25mm</button>
+            <button type="button" class="chip">大 35mm</button>
+          </div>
+        </div>
+
+        <div class="stack stack--sm">
+          <span class="field__label">应用题作答留白（word_problem_space_mm）</span>
+          <div class="chips" data-single-select aria-label="应用题留白">
+            <button type="button" class="chip">小 30mm</button>
+            <button type="button" class="chip is-active">中 45mm</button>
+            <button type="button" class="chip">大 60mm</button>
+          </div>
+        </div>
+
+        <div class="row row--between">
+          <div>
+            <div class="t-body">附答案与解析页</div>
+            <div class="t-hint">独立成页放在试卷末尾，方便撕下</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" role="switch" checked aria-label="附答案与解析页">
+            <span class="switch__track"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 配图检查 -->
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">配图检查（1 题含图形）</h2>
+          <span class="tag tag--fact">已遮挡个人信息</span>
+        </div>
+        <div class="row row--between">
+          <span class="t-caption">第 2 题 · 长方形菜地示意图（F-REC-12）</span>
+          <button type="button" class="btn btn--secondary" data-open="p13-fig-modal">查看配图</button>
+        </div>
+      </section>
+
+      <!-- A4 排版预览（比例 210:297） -->
+      <section class="stack stack--sm">
+        <div class="row row--between">
+          <strong>A4 排版预览（210 × 297）</strong>
+          <div class="segmented" data-single-select aria-label="预览页切换">
+            <button type="button" class="segmented__item is-active" data-panel="p13-page-1">第 1 页：试题</button>
+            <button type="button" class="segmented__item" data-panel="p13-page-2">第 2 页：答案</button>
+          </div>
+        </div>
+
+        <!-- A4 第 1 页：试题 -->
+        <div id="p13-page-1" class="card card--flat stack" style="aspect-ratio: 210 / 297; overflow-y: auto;">
+          <div style="text-align: center; border-bottom: 1px solid var(--c-border); padding-bottom: var(--sp-2);">
+            <div class="t-subtitle">五上数学 · 小数除法专项练习卷</div>
+            <div class="t-hint">日期：2026-12-05 · 第 1 页 / 共 2 页 · 姓名：________</div>
+          </div>
+
+          <!-- 题 1 -->
+          <div class="stack stack--sm">
+            <div class="t-body"><strong>1.</strong> 列竖式计算，得数保留两位小数：</div>
+            <div class="formula formula--block">3.6 ÷ 0.24 = ______ &nbsp;&nbsp; 12.56 ÷ 4 = ______</div>
+            <div class="card card--flat" style="border-style: dashed; min-height: 64px; display: flex; align-items: center; justify-content: center;">
+              <span class="t-hint">计算题留白区（25 mm）</span>
+            </div>
+          </div>
+
+          <!-- 题 2 -->
+          <div class="stack stack--sm">
+            <div class="row row--between">
+              <div class="t-body"><strong>2.</strong> 一块长方形菜地面积是 18.6 m²，长 6.2 米，要在四周装篱笆，至少需要多长篱笆？</div>
+            </div>
+            <div data-state="source-invalid" class="alert alert--error">
+              <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+              <div class="alert__body">本题源已失效，需返回 P-P12 重新确认或替换。</div>
+            </div>
+            <div class="card card--flat" style="background: var(--c-surface-2); text-align: center; padding: var(--sp-2);">
+              <svg viewBox="0 0 220 72" role="img" aria-label="长方形菜地示意图" style="max-height: 68px;">
+                <rect x="30" y="14" width="160" height="44" fill="var(--c-surface)" stroke="var(--c-text)" stroke-width="1.5"></rect>
+                <text x="86" y="40" style="font-size: var(--fs-xs); fill: var(--c-text);">面积 18.6 m²</text>
+                <text x="90" y="10" style="font-size: var(--fs-xs); fill: var(--c-text-2);">长 6.2 m</text>
+              </svg>
+            </div>
+            <div class="card card--flat" style="border-style: dashed; min-height: 96px; display: flex; align-items: center; justify-content: center;">
+              <span class="t-hint">应用题留白区（45 mm）</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- A4 第 2 页：答案与解析 -->
+        <div id="p13-page-2" class="card card--flat stack" style="aspect-ratio: 210 / 297; overflow-y: auto;" hidden>
+          <div style="text-align: center; border-bottom: 1px solid var(--c-border); padding-bottom: var(--sp-2);">
+            <div class="t-subtitle">参考答案与解析（附页）</div>
+            <div class="t-hint">五上数学 · 小数除法专项练习卷 · 第 2 页 / 共 2 页</div>
+          </div>
+          <div class="stack stack--sm">
+            <div><strong>1.</strong> 答案：<span class="math">15</span>；<span class="math">3.14</span></div>
+            <p class="t-caption">解析：3.6 ÷ 0.24 = 360 ÷ 24 = 15；12.56 ÷ 4 = 3.14。</p>
+          </div>
+          <hr class="divider">
+          <div class="stack stack--sm">
+            <div><strong>2.</strong> 答案：<span class="math">18.4 米</span></div>
+            <p class="t-caption">解析：宽 = 18.6 ÷ 6.2 = 3（米）；周长 = (6.2 + 3) × 2 = 18.4（米）。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 加载中 -->
+    <div data-state="loading" class="stack">
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text skeleton--w60"></span>
+      </div>
+      <div class="card"><span class="skeleton skeleton--block" style="height: 260px;"></span></div>
+    </div>
+
+    <!-- 空状态 -->
+    <div data-state="empty" class="empty">
+      <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg></div>
+      <h2 class="empty__title">当前题单没有题目</h2>
+      <p class="empty__desc">请先在组卷页挑选合资格题目，再进入打印预览。</p>
+      <div class="empty__action">
+        <a href="p12-print-compose.html" class="btn btn--primary">去组卷选题目</a>
+      </div>
+    </div>
+
+    <!-- 请求失败 -->
+    <div data-state="error" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+      <h2 class="error-block__title">打印预览加载失败</h2>
+      <p class="error-block__desc">题单草稿已安全保存，请点击重试。</p>
+      <p class="error-block__code">请求编号：REQ-20261205-P13E</p>
+      <div class="error-block__action">
+        <button type="button" class="btn btn--primary" data-toast="重新请求 GET /print-jobs/{id}">重试</button>
+      </div>
+    </div>
+
+    <!-- 无权限 -->
+    <div data-state="forbidden" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+      <h2 class="error-block__title">无权限访问该打印卷</h2>
+      <p class="error-block__desc">仅该生监护家长可预览与导出打印卷 PDF。</p>
+      <div class="error-block__action">
+        <a href="p07-dashboard.html" class="btn btn--secondary">返回学情</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 按状态切换底部操作栏 -->
+  <div data-state="default" class="actionbar">
+    <button type="button" class="btn btn--primary btn--lg" data-toast="已提交后台排版渲染（POST .../renders），可先离开">生成并导出 A4 PDF</button>
+  </div>
+  <div data-state="rendering" class="actionbar">
+    <button type="button" class="btn btn--primary btn--lg is-loading" disabled>后台生成中…</button>
+  </div>
+  <div data-state="ready" class="actionbar">
+    <button type="button" class="btn btn--secondary" data-toast="重新触发渲染">重新生成</button>
+    <button type="button" class="btn btn--primary" data-toast="已签发限时令牌并开始下载 A4 PDF">下载 A4 PDF</button>
+  </div>
+  <div data-state="render-failed" class="actionbar">
+    <button type="button" class="btn btn--primary btn--lg" data-toast="重新触发 POST .../renders">重试生成 PDF</button>
+  </div>
+  <div data-state="source-invalid" class="actionbar">
+    <a href="p12-print-compose.html" class="btn btn--primary btn--lg">返回替换失效题</a>
+  </div>
+  <div data-state="offline" class="actionbar">
+    <button type="button" class="btn btn--primary btn--lg" disabled>离线暂不可导出</button>
+  </div>
+
+  <!-- 配图核对弹窗 -->
+  <div id="p13-fig-modal" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-labelledby="p13-fig-title">
+      <h2 id="p13-fig-title" class="modal__title">第 2 题配图核对</h2>
+      <div class="modal__body">
+        <div class="viewer" data-viewer>
+          <span class="viewer__hint">配图预览 · 确认清晰无个人信息</span>
+          <div class="viewer__img" data-scale="1">
+            <div class="viewer__paper" style="display: flex; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 200 100" role="img" aria-label="配图放大预览">
+                <rect x="20" y="20" width="160" height="60" fill="var(--c-surface)" stroke="var(--c-text)" stroke-width="2"></rect>
+                <text x="64" y="54" style="font-size: var(--fs-sm); fill: var(--c-text);">面积 18.6 m²</text>
+              </svg>
+            </div>
+          </div>
+          <div class="viewer__controls">
+            <button type="button" class="btn btn--icon" data-zoom="out" aria-label="缩小">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-out"></use></svg>
+            </button>
+            <button type="button" class="btn btn--icon" data-zoom="in" aria-label="放大">
+              <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-in"></use></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--primary" data-close="p13-fig-modal">确认无误</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
