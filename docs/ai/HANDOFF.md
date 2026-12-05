@@ -14,7 +14,7 @@
 | T016 | 视觉与组件规范、公式与分数输入、原型共用样式 | DONE（Antigravity 审核通过，已合并 8a60bf1） | 无 |
 | T017 | 学生端页面线框与原型 | READY | T016 |
 | T018 | 家长端工作台、待办与审核、我的 | READY | T016 |
-| T019 | 家长端学情、改判与打印 | READY | T016 |
+| T019 | 家长端学情、改判与打印 | DONE（Claude 审核通过，实现与审核记录在 `task/T019`，待用户决定是否合并） | T016 |
 | T020 | 管理端与公共页面 | READY | T016 |
 | T021 | 第六阶段收口 | TODO | T016～T020 |
 
@@ -23,6 +23,8 @@
 - T016 合并到 `main`：docs/13 §5～§6、决策 0013、`prototypes/assets/{tokens.css,components.css,proto.js}`、`prototypes/style-guide.html`。
 - 用户已定（2026-12-05）：配色“青绿 · 冷灰”；V1 不做在线竖式；家长修改识别公式用结构化按钮 + 源码模式。
 - 按已确认的方案 §2，T017～T020 设为 READY；同步 TASKS.md、PROGRESS.md、各任务记录状态。
+
+- T019 独立审核通过（无 P0/P1，2 项 P2、1 项 P3，见 `docs/ai/tasks/T019.md` 审核记录）；P2-1（仪表盘复习/巩固卡下钻与 docs/08 `Drilldown.target` 不一致）转 T021。
 
 ## 下一步
 
