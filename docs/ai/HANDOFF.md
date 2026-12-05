@@ -22,7 +22,6 @@
 
 1. 把 T022～T026 分给各工具并行执行，提示词：「读 AGENTS.md，按执行剧本做任务 <ID>（目录 D:\codespace\student_homework-<ID>，分支 task/<ID>）」。建议：T022、T024 → Claude；T023、T026 → Codex；T025 → Codex 或 Antigravity。审核者与执行者错开（见各任务详情）。
 2. T022～T026 审核通过并合并后做 T027，交用户验收第七阶段；然后规划者按 docs/14 §11 建第一批第八阶段 T 任务。
-3. 误建的空分支 `task/T028`（`ai-kit task new --help` 被当成建任务，worktree 已移除）待用户授权后删除；下一个自动编号会跳过 T028，手动指定编号即可。
 
 ## 本次已定（用户 2026-12-05）
 
