@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-P20 作答详情与改判</title>
+<meta name="proto-states" content="default=已判分(可改判);loading=加载中;empty=无作答记录;awaiting-manual=待家长补判;regrade-modal=改判弹窗;regraded=改判后已重算;abandoned=超时放弃;ai-trace=AI原始输出抽屉;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P20" data-page-title="作答详情与改判" data-doc="docs/13 §9.3" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar">
+    <a href="p07-dashboard.html" class="navbar__back" aria-label="返回练习历史或学情">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">作答详情与改判</h1>
+    <button type="button" class="navbar__action" data-open="p20-ai-drawer" aria-label="查看 AI 原始输出">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-code"></use></svg>
+    </button>
+  </header>
+
+  <main class="page">
+    <!-- 离线提示 -->
+    <div data-state="offline" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="offline-bar" style="position: static; border-radius: var(--r-md);">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>当前已离线，改判操作暂不可提交</span>
+      </div>
+    </div>
+
+    <!-- 改判后提示条（regraded） -->
+    <div data-state="regraded" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="alert alert--success">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">改判已生效，受影响知识点已重算</div>
+          <div>已重放“商的近似数（52 → 61 分）”掌握度并同步更新复习排期。</div>
+          <div class="row" style="margin-top: var(--sp-2);">
+            <a href="p09-mastery-detail.html" class="btn btn--text">查看掌握度</a>
+          </div>
+        </div>
+      </div>
+      <div class="alert alert--neutral">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">相关历史报告已标“数据已更新”</div>
+          第 48 周数学周报已标记数据变更，可前往重新生成新版。
+        </div>
+        <button type="button" class="btn btn--text alert__action" data-toast="跳转 P-P14 周报列表（/p/reports）">去周报</button>
+      </div>
+    </div>
+
+    <!-- 待家长补判提示（awaiting-manual） -->
+    <div data-state="awaiting-manual" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="alert alert--warning">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">有 1 个小问待家长人工判分</div>
+          自动判分无法唯一判定该小问，请核对作答过程照片与参考答案后完成判分。
+        </div>
+      </div>
+    </div>
+
+    <!-- 超时放弃提示（abandoned） -->
+    <div data-state="abandoned" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="alert alert--neutral">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">本次练习已超时结束（abandoned）</div>
+          已提交或保存的 2 个小问已照常结算掌握度证据，其余未作答小问记为未作答。
+        </div>
+      </div>
+    </div>
+
+    <!-- 主体内容（default / regraded / awaiting-manual / abandoned / offline / regrade-modal / ai-trace） -->
+    <div data-state="default regraded awaiting-manual abandoned offline regrade-modal ai-trace" class="stack">
+      <!-- 练习总览卡 -->
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <h2 class="card__title">专项练习 · 小数除法</h2>
+          <span class="tag tag--success" data-state="default regraded offline regrade-modal ai-trace">已判分</span>
+          <span class="tag tag--pending" data-state="awaiting-manual">待人工判分</span>
+          <span class="tag tag--fact" data-state="abandoned">已超时结束</span>
+        </div>
+        <p class="t-caption">2026-12-04 19:15 · 来源：家长布置 · 用时 12 分 30 秒</p>
+        <div class="grid-2">
+          <div class="stat">
+            <span class="stat__label">有效小问正确率</span>
+            <span class="stat__value" data-state="default offline regrade-modal ai-trace">75%</span>
+            <span class="stat__value" data-state="regraded">100%</span>
+            <span class="stat__value" data-state="awaiting-manual">待补判</span>
+            <span class="stat__value" data-state="abandoned">50%</span>
+          </div>
+          <div class="stat">
+            <span class="stat__label">小问统计</span>
+            <span class="stat__value" data-state="default offline regrade-modal ai-trace">3/4 对</span>
+            <span class="stat__value" data-state="regraded">4/4 对</span>
+            <span class="stat__value" data-state="awaiting-manual">2 对 · 1 待判</span>
+            <span class="stat__value" data-state="abandoned">1 对 · 1 错 · 2 未答</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第 1 题（多小问 + 过程照片 + 改判） -->
+      <section class="card stack">
+        <div class="row row--between">
+          <h2 class="card__title">第 1 题 · 计算题（2 小问）</h2>
+          <span class="tag tag--outline">主考点：商的近似数</span>
+        </div>
+        <p class="question-stem">列竖式计算下面各题，得数保留两位小数。</p>
+
+        <!-- 小问 (1) -->
+        <div class="card card--flat stack stack--sm">
+          <div class="row row--between">
+            <strong>小问 (1)：12.56 ÷ 4</strong>
+            <span class="tag tag--success">独立正确</span>
+          </div>
+          <div class="row row--between">
+            <span>学生答案：<strong class="math">3.14</strong></span>
+            <span>标准答案：<strong class="math">3.14</strong></span>
+          </div>
+          <p class="t-caption">判分来源：mathcheck 自动判分 · 未用提示 · 用时 65 秒</p>
+          <p class="t-caption">参考解析（家长默认展开）：12.56 ÷ 4 = 3.14，正好除尽，保留两位小数仍为 3.14。</p>
+          <div class="row" style="justify-content: flex-end;">
+            <button type="button" class="btn btn--neutral" data-open="p20-regrade-dialog">改判为错</button>
+          </div>
+        </div>
+
+        <!-- 小问 (2)：按状态呈现不同判分与回流态 -->
+        <div class="card card--flat card--warning stack stack--sm" data-state="default offline regrade-modal ai-trace">
+          <div class="row row--between">
+            <strong>小问 (2)：2.3 ÷ 4.9</strong>
+            <span class="tag tag--pending">答错</span>
+          </div>
+          <div class="row row--between">
+            <span>学生答案：<strong class="math">0.46</strong></span>
+            <span>标准答案：<strong class="math">0.47</strong></span>
+          </div>
+          <p class="t-caption">判分来源：mathcheck 自动判分 · 未用提示 · 用时 92 秒</p>
+          <div class="row row--between">
+            <span class="tag tag--fact">事实 · 已加入错题本</span>
+            <button type="button" class="btn btn--text" data-toast="跳转 P-S03 错题详情家长视图">查看错题</button>
+          </div>
+          <p class="t-caption">参考解析：2.3 ÷ 4.9 = 23 ÷ 49 ≈ 0.469，千分位是 9 需进 1，保留两位小数为 0.47。</p>
+          <div class="row">
+            <span class="tag tag--pending">待确认错因</span>
+            <span class="t-caption">四舍五入进位遗漏（AI 候选，待确认）</span>
+          </div>
+          <div class="row" style="justify-content: flex-end;">
+            <button type="button" class="btn btn--primary" data-open="p20-regrade-dialog">改判为对</button>
+          </div>
+        </div>
+
+        <!-- 小问 (2) 改判后态（regraded） -->
+        <div class="card card--flat card--highlight stack stack--sm" data-state="regraded">
+          <div class="row row--between">
+            <strong>小问 (2)：2.3 ÷ 4.9</strong>
+            <span class="tag tag--success">人工改判为对</span>
+          </div>
+          <div class="row row--between">
+            <span>学生答案：<strong class="math">0.46</strong></span>
+            <span>标准答案：<strong class="math">0.47</strong></span>
+          </div>
+          <p class="t-caption">改判记录（seq=2 · 家长）：过程照片草稿已写出 0.47，录入时误点成 0.46。</p>
+          <div class="row row--between">
+            <span class="tag tag--fact">关联回流错题：已撤销</span>
+            <button type="button" class="btn btn--neutral" data-open="p20-regrade-dialog">改回为错</button>
+          </div>
+        </div>
+
+        <!-- 小问 (2) 待人工判分态（awaiting-manual） -->
+        <div class="card card--flat card--warning stack stack--sm" data-state="awaiting-manual">
+          <div class="row row--between">
+            <strong>小问 (2)：估算并说明理由</strong>
+            <span class="tag tag--pending">待家长判分</span>
+          </div>
+          <p class="t-body">学生答案：把 4.9 看成 5，2.3 ÷ 5 = 0.46，所以商比 0.46 略大。</p>
+          <p class="t-caption">参考评分要点：将除数估大为 5，得出商略大于 0.46 且方向说明正确即算对。</p>
+          <div class="row">
+            <button type="button" class="btn btn--primary grow" data-toast="已判为对（POST .../regrades）">判为对</button>
+            <button type="button" class="btn btn--danger-ghost grow" data-toast="已判为错并回流错题本">判为错</button>
+          </div>
+        </div>
+
+        <!-- 小问 (2) 超时未作答态（abandoned） -->
+        <div class="card card--flat stack stack--sm" data-state="abandoned">
+          <div class="row row--between">
+            <strong>小问 (2)：2.3 ÷ 4.9</strong>
+            <span class="tag tag--fact">未作答</span>
+          </div>
+          <p class="t-caption">练习超时自动结束时该小问为空，不回流错题本。</p>
+        </div>
+
+        <!-- 作答过程照片（.viewer 缩放） -->
+        <div class="stack stack--sm">
+          <div class="row row--between">
+            <strong>学生上传的作答过程照片</strong>
+            <span class="tag tag--fact">仅本地保存</span>
+          </div>
+          <div class="viewer" data-viewer>
+            <span class="viewer__hint">过程照片 · 可缩放核对</span>
+            <div class="viewer__img" data-scale="1">
+              <div class="viewer__paper">
+                <div><strong>竖式草稿（示意）</strong></div>
+                <div>23 ÷ 49：</div>
+                <div>0.469 → 千分位 9 进 1 → 0.47</div>
+                <div class="t-hint">（手写笔迹：0.47）</div>
+              </div>
+            </div>
+            <div class="viewer__controls">
+              <button type="button" class="btn btn--icon" data-zoom="out" aria-label="缩小">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-out"></use></svg>
+              </button>
+              <button type="button" class="btn btn--icon" data-zoom="reset" aria-label="重置缩放">1:1</button>
+              <button type="button" class="btn btn--icon" data-zoom="in" aria-label="放大">
+                <svg class="icon icon--sm" aria-hidden="true"><use href="#i-zoom-in"></use></svg>
+              </button>
+            </div>
+          </div>
+          <p class="t-hint">说明：A 阶段过程照片仅保存供家长人工查看，不触发 AI 步骤诊断或图片外发。</p>
+        </div>
+      </section>
+
+      <!-- 内联改判弹窗静态演示（regrade-modal 状态） -->
+      <section data-state="regrade-modal" class="modal-mask modal-mask--inline">
+        <div class="modal" role="dialog" aria-labelledby="p20-inline-regrade-title">
+          <h2 id="p20-inline-regrade-title" class="modal__title">改判小问 (2) 为“对”</h2>
+          <div class="modal__body">
+            <p>改判后将记录审计日志、撤销自动回流的错题，并触发相关知识点重放重算与历史周报标记“数据已更新”。</p>
+            <div class="field">
+              <label class="field__label" for="p20-inline-reason">改判原因<span class="req">*</span></label>
+              <textarea id="p20-inline-reason" class="textarea">过程照片中已正确算出 0.47，填报时误触写成 0.46。</textarea>
+            </div>
+          </div>
+          <div class="modal__actions">
+            <button type="button" class="btn btn--neutral" data-toast="已取消">取消</button>
+            <button type="button" class="btn btn--primary" data-toast="已提交改判，正在重放掌握度">确认改判</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 内联 AI 原始输出抽屉演示（ai-trace 状态，含 180 天已过期态） -->
+      <section data-state="ai-trace" class="stack">
+        <div class="drawer drawer--inline">
+          <div class="drawer__header">
+            <h2 class="drawer__title">AI 调用元数据与原始输出（保留期内）</h2>
+          </div>
+          <div class="drawer__body">
+            <dl class="drawer__meta">
+              <dt>场景</dt><dd>answer_cause_hint（错因候选分析）</dd>
+              <dt>模型</dt><dd>deepseek-chat</dd>
+              <dt>Prompt 版本</dt><dd>cause-math-v1.2</dd>
+              <dt>置信度</dt><dd>0.62（低于阈值，仅作待确认候选）</dd>
+              <dt>调用时间</dt><dd>2026-12-04 19:28:14</dd>
+            </dl>
+            <pre class="code-block">{"cause_candidates":[{"code":"rounding_carry","confidence":0.62,"basis":"student_answer=0.46, expected=0.47"}]}</pre>
+          </div>
+        </div>
+        <div class="drawer drawer--inline">
+          <div class="drawer__header">
+            <h2 class="drawer__title">历史调用（超过 180 天已过期态）</h2>
+          </div>
+          <div class="drawer__body">
+            <dl class="drawer__meta">
+              <dt>场景</dt><dd>answer_cause_hint</dd>
+              <dt>模型</dt><dd>deepseek-chat</dd>
+              <dt>调用时间</dt><dd>2026-05-10 18:05:22</dd>
+            </dl>
+            <div class="alert alert--neutral">
+              <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+              <div class="alert__body">原始输出已过期（超过 180 天已清除，调用元数据与掌握度证据追溯保留）。</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 加载中 -->
+    <div data-state="loading" class="stack">
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+      </div>
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--block"></span>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div data-state="empty" class="empty">
+      <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></div>
+      <h2 class="empty__title">暂无练习作答记录</h2>
+      <p class="empty__desc">孩子完成一次练习后，可在这里核对每道小问的对错与作答过程照片。</p>
+      <div class="empty__action">
+        <button type="button" class="btn btn--primary" data-toast="跳转 P-P11 布置练习">去布置练习</button>
+      </div>
+    </div>
+
+    <!-- 请求失败 -->
+    <div data-state="error" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+      <h2 class="error-block__title">作答详情加载失败</h2>
+      <p class="error-block__desc">请检查网络后重试，已保存的作答与改判记录不会丢失。</p>
+      <p class="error-block__code">请求编号：REQ-20261205-P20C</p>
+      <div class="error-block__action">
+        <button type="button" class="btn btn--primary" data-toast="重新请求作答详情">重试</button>
+      </div>
+    </div>
+
+    <!-- 无权限 -->
+    <div data-state="forbidden" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+      <h2 class="error-block__title">无权限执行家长改判</h2>
+      <p class="error-block__desc">仅当前学生的监护家长可查看家长视图并按小问人工改判。</p>
+      <div class="error-block__action">
+        <a href="p07-dashboard.html" class="btn btn--secondary">返回学情</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 交互式改判弹窗 -->
+  <div id="p20-regrade-dialog" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-labelledby="p20-dialog-title">
+      <h2 id="p20-dialog-title" class="modal__title">按小问人工改判</h2>
+      <div class="modal__body">
+        <p>提交后将触发受影响知识点重算，相关历史周报将标记“数据已更新”。</p>
+        <div class="field">
+          <label class="field__label" for="p20-reason-input">改判原因<span class="req">*</span></label>
+          <textarea id="p20-reason-input" class="textarea" placeholder="写明改判依据（最多 500 字）"></textarea>
+        </div>
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--neutral" data-close="p20-regrade-dialog">取消</button>
+        <button type="button" class="btn btn--primary" data-close="p20-regrade-dialog" data-toast="已提交改判，受影响知识点已重算">确认改判</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 交互式 AI 原始输出抽屉 -->
+  <div id="p20-ai-drawer" hidden>
+    <div class="drawer-mask" data-close="p20-ai-drawer"></div>
+    <div class="drawer" role="dialog" aria-labelledby="p20-ai-title">
+      <div class="drawer__header">
+        <h2 id="p20-ai-title" class="drawer__title">AI 原始输出（只读追溯）</h2>
+        <button type="button" class="btn btn--icon btn--text" data-close="p20-ai-drawer" aria-label="关闭">
+          <svg class="icon" aria-hidden="true"><use href="#i-close"></use></svg>
+        </button>
+      </div>
+      <div class="drawer__body">
+        <dl class="drawer__meta">
+          <dt>记录类型</dt><dd>answer_record（按 student_id 鉴权）</dd>
+          <dt>模型</dt><dd>deepseek-chat</dd>
+          <dt>Prompt 版本</dt><dd>cause-math-v1.2</dd>
+          <dt>置信度</dt><dd>0.62</dd>
+          <dt>调用时间</dt><dd>2026-12-04 19:28:14</dd>
+        </dl>
+        <pre class="code-block">{"cause_candidates":[{"code":"rounding_carry","confidence":0.62}]}</pre>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

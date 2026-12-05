@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-P12 组卷打印</title>
+<meta name="proto-states" content="default=正常选题;loading=加载中;empty=无可用候选;has-invalid=含失效题待替换;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P12" data-page-title="组卷打印" data-doc="docs/13 §9.4" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar">
+    <a href="p07-dashboard.html" class="navbar__back" aria-label="返回学情仪表盘">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">组卷打印</h1>
+    <button type="button" class="navbar__action" data-toast="查看历史打印卷（跨任务事项建议补列表端点）">历史卷</button>
+  </header>
+
+  <main class="page page--with-actionbar">
+    <!-- 离线提示 -->
+    <div data-state="offline" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="offline-bar" style="position: static; border-radius: var(--r-md);">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>当前已离线，保存草稿与补确认暂不可用</span>
+      </div>
+    </div>
+
+    <!-- 含失效题警告（has-invalid） -->
+    <div data-state="has-invalid" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="alert alert--warning">
+        <svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">草稿中有 1 道题已失效，请替换或移除</div>
+          第 2 题关联的 AI 题已在抽检中下架（retired），不可打印。替换后可继续预览导出。
+        </div>
+      </div>
+    </div>
+
+    <!-- 正常 / 含失效题 / 离线共用主体 -->
+    <div data-state="default has-invalid offline" class="stack">
+      <!-- 试卷基本信息 -->
+      <section class="card stack stack--sm">
+        <div class="field">
+          <label class="field__label" for="p12-title">试卷名称<span class="req">*</span></label>
+          <input id="p12-title" class="input" type="text" value="五上数学 · 小数除法专项练习卷">
+        </div>
+        <div class="field">
+          <label class="field__label" for="p12-date">打印日期</label>
+          <input id="p12-date" class="input" type="date" value="2026-12-05">
+        </div>
+      </section>
+
+      <!-- 候选筛选 -->
+      <section class="stack stack--sm">
+        <div class="chips" data-single-select aria-label="题目来源筛选">
+          <button type="button" class="chip is-active">全部候选</button>
+          <button type="button" class="chip">已验题库 / AI 题</button>
+          <button type="button" class="chip">原错题</button>
+        </div>
+        <div class="row row--between">
+          <span class="t-caption">当前范围：第三单元 · 商的近似数</span>
+          <button type="button" class="btn btn--text" data-toast="打开知识点/错题范围选择器">改范围</button>
+        </div>
+      </section>
+
+      <!-- 规则说明 -->
+      <div class="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          仅可勾选已验最终版本（verified）题与家长已确认的原错题；自动入库未确认错题须先确认才可打印。
+        </div>
+      </div>
+
+      <!-- 失效题高亮替换卡（仅 has-invalid 显示） -->
+      <article data-state="has-invalid" class="card card--warning stack stack--sm">
+        <div class="row row--between">
+          <span class="tag tag--danger">已失效 · 题目已下架</span>
+          <span class="t-caption">原题号 #2</span>
+        </div>
+        <p class="t-body" style="color: var(--c-text-2);">一根彩带长 5.6 米，每 0.75 米剪一段，最多能剪几段？</p>
+        <p class="t-caption">原因：发布后抽检判错已下架（retired），不可进入打印卷。</p>
+        <div class="row">
+          <button type="button" class="btn btn--primary grow" data-toast="已替换为同考点 verified 新题">一键替换同考点题</button>
+          <button type="button" class="btn btn--danger-ghost" data-toast="已从草稿移除">移除</button>
+        </div>
+      </article>
+
+      <!-- 合资格题 1：verified AI/题库题 -->
+      <article class="card stack stack--sm">
+        <label class="check">
+          <input type="checkbox" checked>
+          <span class="grow">
+            <span class="row row--between">
+              <span class="tag tag--success">已验 AI 题 · verified</span>
+              <span class="t-caption">计算题 · 难度 3</span>
+            </span>
+          </span>
+        </label>
+        <p class="t-body">1. 计算下面各题，得数保留两位小数：3.6 ÷ 0.24 = ____，12.56 ÷ 4 = ____</p>
+        <p class="t-caption">主考点：商的近似数 · 排版：重排文字（题库/AI 题恒为重排）</p>
+      </article>
+
+      <!-- 合资格题 2：家长已确认原错题（含配图） -->
+      <article class="card stack stack--sm">
+        <label class="check">
+          <input type="checkbox" checked>
+          <span class="grow">
+            <span class="row row--between">
+              <span class="tag tag--primary">家长已确认原错题</span>
+              <span class="t-caption">应用题 · 含配图</span>
+            </span>
+          </span>
+        </label>
+        <p class="t-body">2. 一块长方形菜地面积是 18.6 m²，长 6.2 米，要在四周装篱笆，至少需要多长篱笆？</p>
+        <div class="row">
+          <span class="tag tag--fact">配图：长方形菜地示意（已遮挡）</span>
+          <span class="tag tag--outline">支持重排 / 原图裁剪</span>
+        </div>
+      </article>
+
+      <!-- 未确认原错题：置灰不可勾选 + 一键去确认 -->
+      <article class="card card--flat stack stack--sm" style="background: var(--c-surface-2);">
+        <div class="row row--between">
+          <label class="check" style="color: var(--c-text-disabled); cursor: not-allowed;">
+            <input type="checkbox" disabled>
+            <span>未确认不可选</span>
+          </label>
+          <span class="tag tag--pending">待确认 · 不可打印</span>
+        </div>
+        <p class="t-body" style="color: var(--c-text-2);">3. 计算：4.5 ÷ 0.18 = ____（高置信度自动入库，尚未经家长确认）</p>
+        <div class="row row--between">
+          <span class="t-caption">核对题干与答案无误后即可勾选打印</span>
+          <button type="button" class="btn btn--secondary" data-open="p12-confirm-modal">一键去确认</button>
+        </div>
+      </article>
+    </div>
+
+    <!-- 加载中 -->
+    <div data-state="loading" class="stack">
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+      </div>
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+        <span class="skeleton skeleton--text skeleton--w60"></span>
+      </div>
+    </div>
+
+    <!-- 空状态 -->
+    <div data-state="empty" class="empty">
+      <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-print"></use></svg></div>
+      <h2 class="empty__title">当前范围没有可打印题目</h2>
+      <p class="empty__desc">只有已验题库/AI 题和家长已确认的原错题才能进入组卷。可放宽筛选范围或先确认待办错题。</p>
+      <div class="empty__action">
+        <button type="button" class="btn btn--primary" data-toast="清除知识点筛选，查看全部学科题目">查看全部题目</button>
+        <button type="button" class="btn btn--secondary" data-toast="跳转 P-P03 识别确认队列">去确认错题</button>
+      </div>
+    </div>
+
+    <!-- 请求失败 -->
+    <div data-state="error" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+      <h2 class="error-block__title">候选题目加载失败</h2>
+      <p class="error-block__desc">请重试加载，当前已勾选的题目不会丢失。</p>
+      <p class="error-block__code">请求编号：REQ-20261205-P12D</p>
+      <div class="error-block__action">
+        <button type="button" class="btn btn--primary" data-toast="重新请求 GET /print-candidates">重试</button>
+      </div>
+    </div>
+
+    <!-- 无权限 -->
+    <div data-state="forbidden" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+      <h2 class="error-block__title">无权限组卷打印</h2>
+      <p class="error-block__desc">仅当前学生的监护家长可进行组卷与 PDF 打印。</p>
+      <div class="error-block__action">
+        <a href="p07-dashboard.html" class="btn btn--secondary">返回学情</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部操作栏 -->
+  <div data-state="default" class="actionbar">
+    <div class="row grow" style="align-items: center;">
+      <strong>已选 2 题</strong>
+      <span class="t-caption">1 未确认不可选</span>
+    </div>
+    <a href="p13-print-preview.html" class="btn btn--primary">保存并去预览</a>
+  </div>
+  <div data-state="has-invalid" class="actionbar">
+    <div class="row grow" style="align-items: center;">
+      <strong style="color: var(--c-warning-text);">1 题待替换</strong>
+    </div>
+    <button type="button" class="btn btn--primary" disabled>请先替换失效题</button>
+  </div>
+  <div data-state="offline" class="actionbar">
+    <div class="row grow" style="align-items: center;">
+      <span class="t-caption">离线暂不可保存</span>
+    </div>
+    <button type="button" class="btn btn--primary" disabled>保存并去预览</button>
+  </div>
+
+  <!-- 一键补确认弹窗 -->
+  <div id="p12-confirm-modal" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-labelledby="p12-confirm-title">
+      <h2 id="p12-confirm-title" class="modal__title">核对并确认原错题</h2>
+      <div class="modal__body">
+        <p><strong>题干：</strong>计算 4.5 ÷ 0.18 = ____</p>
+        <p><strong>标准答案：</strong>25</p>
+        <p class="t-caption">确认后该错题将绑定当前内容版本并立即开放打印资格（POST .../parent-confirmation）。</p>
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--neutral" data-close="p12-confirm-modal">去详情修改</button>
+        <button type="button" class="btn btn--primary" data-close="p12-confirm-modal" data-toast="已确认该错题，现可勾选打印">确认无误</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

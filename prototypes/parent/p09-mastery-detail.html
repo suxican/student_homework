@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>P-P09 掌握度详情</title>
+<meta name="proto-states" content="default=正常(薄弱);loading=加载中;empty=待评估;unlearned=未学习;proficient=熟练;replaying=重放计算中;error=请求失败;offline=离线;forbidden=无权限">
+<link rel="stylesheet" href="../assets/tokens.css">
+<link rel="stylesheet" href="../assets/components.css">
+<script src="../assets/proto.js" defer></script>
+</head>
+<body data-page="P-P09" data-page-title="掌握度详情" data-doc="docs/13 §9.2" data-device="phone" data-audience="parent">
+<div class="app">
+  <header class="navbar">
+    <a href="p07-dashboard.html" class="navbar__back" aria-label="返回学情仪表盘">
+      <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"></use></svg>
+    </a>
+    <h1 class="navbar__title">掌握度详情</h1>
+    <button type="button" class="navbar__action" data-toast="跳转 P-S07 知识点详情（/p/kp/MATH-5A-U3-04）">知识点</button>
+  </header>
+
+  <main class="page page--with-actionbar">
+    <!-- 离线提示 -->
+    <div data-state="offline" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="offline-bar" style="position: static; border-radius: var(--r-md);">
+        <svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi-off"></use></svg>
+        <span>当前已离线，修正知识点暂不可提交</span>
+      </div>
+    </div>
+
+    <!-- 重放计算中提示（replaying） -->
+    <div data-state="replaying" class="stack" style="margin-bottom: var(--sp-3);">
+      <div class="job-banner">
+        <span class="spinner" aria-hidden="true"></span>
+        <div class="job-banner__main">
+          <div class="job-banner__title">正在按时间序重放证据并重算掌握度</div>
+          <div>你可以先离开本页，完成后自动更新分数与历史曲线。</div>
+          <div class="progress"><span class="progress__bar progress__bar--indeterminate"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 正常态 / 离线 / 重放中共用的主体（薄弱态示例） -->
+    <div data-state="default offline replaying" class="stack">
+      <!-- 掌握度总览 -->
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <div>
+            <h2 class="card__title">小数除法 · 商的近似数</h2>
+            <p class="t-hint">MATH-5A-U3-04 · 五上数学第三单元</p>
+          </div>
+          <span class="tag mastery--weak">薄弱</span>
+        </div>
+
+        <div class="row row--between" style="align-items: baseline;">
+          <div class="row" style="align-items: baseline;">
+            <span class="t-num t-num--xl">52</span>
+            <span class="t-caption">/ 100 分</span>
+          </div>
+          <span class="tag tag--fact">可信度：中（0.74）</span>
+        </div>
+
+        <div class="meter">
+          <span class="meter__bar meter__bar--weak" style="width: 52%;"></span>
+        </div>
+
+        <div class="row">
+          <span class="tag tag--outline">有效作答 5 次</span>
+          <span class="tag tag--outline">连续独立正确 1 次</span>
+          <span class="tag tag--pending">变式独立正确：未达成</span>
+        </div>
+        <p class="t-hint">参数版本：mastery-20261204-1 · 评估时间：2026-12-05 10:20（由确定性算法计算）</p>
+      </section>
+
+      <!-- 掌握度历史曲线（静态 SVG，第八阶段 ECharts） -->
+      <section class="card stack stack--sm">
+        <div class="card__header" style="margin-bottom: 0;">
+          <h2 class="card__title">掌握度历史曲线</h2>
+          <span class="tag tag--outline">第八阶段 ECharts</span>
+        </div>
+        <p class="t-hint">虚线标注参数版本或知识点改版；点选数据点可溯源证据</p>
+        <svg viewBox="0 0 320 156" role="img" aria-label="掌握度历史变化曲线">
+          <!-- 阈值参考线 -->
+          <line x1="30" y1="24" x2="306" y2="24" stroke="var(--c-m-proficient)" stroke-width="1" stroke-dasharray="2 3"></line>
+          <line x1="30" y1="54" x2="306" y2="54" stroke="var(--c-m-basic)" stroke-width="1" stroke-dasharray="2 3"></line>
+          <line x1="30" y1="90" x2="306" y2="90" stroke="var(--c-m-weak)" stroke-width="1" stroke-dasharray="2 3"></line>
+          <line x1="30" y1="126" x2="306" y2="126" stroke="var(--c-border)" stroke-width="1"></line>
+          <!-- 参数版本竖线 -->
+          <line x1="176" y1="14" x2="176" y2="126" stroke="var(--c-info)" stroke-width="1.5" stroke-dasharray="4 3"></line>
+          <text x="180" y="20" style="font-size: var(--fs-xs); fill: var(--c-info-text);">v20261204-1</text>
+          <!-- 左轴分值 -->
+          <text x="4" y="28" style="font-size: var(--fs-xs); fill: var(--c-text-3);">85</text>
+          <text x="4" y="58" style="font-size: var(--fs-xs); fill: var(--c-text-3);">65</text>
+          <text x="4" y="94" style="font-size: var(--fs-xs); fill: var(--c-text-3);">40</text>
+          <!-- 曲线 -->
+          <polyline fill="none" stroke="var(--c-primary)" stroke-width="2.5" points="50,96 106,104 162,84 224,78 282,70"></polyline>
+          <circle cx="50" cy="96" r="5" fill="var(--c-m-not-mastered)"></circle>
+          <circle cx="106" cy="104" r="5" fill="var(--c-m-not-mastered)"></circle>
+          <circle cx="162" cy="84" r="5" fill="var(--c-m-weak)"></circle>
+          <circle cx="224" cy="78" r="5" fill="var(--c-m-weak)"></circle>
+          <circle cx="282" cy="70" r="6" fill="var(--c-primary)" stroke="var(--c-surface)" stroke-width="2"></circle>
+          <!-- 横轴日期 -->
+          <text x="36" y="146" style="font-size: var(--fs-xs); fill: var(--c-text-3);">11/18</text>
+          <text x="94" y="146" style="font-size: var(--fs-xs); fill: var(--c-text-3);">11/24</text>
+          <text x="150" y="146" style="font-size: var(--fs-xs); fill: var(--c-text-3);">11/30</text>
+          <text x="212" y="146" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/01</text>
+          <text x="268" y="146" style="font-size: var(--fs-xs); fill: var(--c-text-3);">12/04</text>
+        </svg>
+        <div class="alert alert--neutral">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <div class="alert__body">
+            当前选中点（12/04）：52 分 · 权重 w=1.0 · 非同日重复 · <a href="#p09-ev-1">定位到对应证据</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 评估因素依据（F-MAS-06 11 项） -->
+      <section class="card stack stack--sm">
+        <div class="card__header" style="margin-bottom: 0;">
+          <h2 class="card__title">评估因素依据（F-MAS-06）</h2>
+          <span class="t-caption">11 项全透明</span>
+        </div>
+        <ul class="list">
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">1. 历史与近 30 天正确率</div>
+              <div class="list-item__desc">近 30 天 40%（2/5 有效小问），历史 40%（2/5）</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">2. 连续独立正确次数</div>
+              <div class="list-item__desc">当前 1 次（熟练需 ≥ 2 次）</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">3. 有效错误与重复错题</div>
+              <div class="list-item__desc">有效错误 3 次，含重复错题组 1 组</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">4. 题目难度档分布</div>
+              <div class="list-item__desc">基础 2 题、中等 3 题（BKT 按难度参数更新）</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">5. 解题平均耗时</div>
+              <div class="list-item__desc">平均 78 秒/小问（A 阶段仅记录，不影响分数）</div>
+            </div>
+            <span class="tag tag--outline">仅记录</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">6. 作答方式与权重</div>
+              <div class="list-item__desc">独立 4 次（w=1.0）、提示后正确 1 次（w=0.6）</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">7. 变式题验证</div>
+              <div class="list-item__desc">尚无变式题独立正确记录（熟练必备条件）</div>
+            </div>
+            <span class="tag tag--pending">未达成</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">8. 综合题主/次权重分配</div>
+              <div class="list-item__desc">A 阶段主考点 1.0 / 次考点 0.5，综合分配策略 V1.1 扩展</div>
+            </div>
+            <span class="tag tag--outline">部分暂缓</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">9. 遗忘间隔与复习排期</div>
+              <div class="list-item__desc">距上次作答 1 天；关联错题下次复习 12/07</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">10. 前置知识点状态</div>
+              <div class="list-item__desc">前置：小数除法基础（熟练 88）；前置缺失自动诊断 V1.1 启用</div>
+            </div>
+            <span class="tag tag--outline">诊断暂缓</span>
+          </li>
+          <li class="list-item">
+            <div class="list-item__main">
+              <div class="list-item__title">11. 样本量与可信度</div>
+              <div class="list-item__desc">有效样本 n_valid=5，时间衰减后可信度 0.74（中）</div>
+            </div>
+            <span class="tag tag--fact">事实 · 生效</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 作答与错题证据列表 -->
+      <section class="stack stack--sm">
+        <div class="section__title" style="margin-bottom: 0;">
+          <span>作答与错题证据（5 条）</span>
+          <span class="t-caption">均可点开溯源</span>
+        </div>
+
+        <article id="p09-ev-1" class="card stack stack--sm">
+          <div class="row row--between">
+            <span class="tag tag--success">独立正确</span>
+            <span class="t-caption">2026-12-04 19:20</span>
+          </div>
+          <div class="t-body">专项练习 · 第 1 题小问 (1) · 主知识点（权重 1.0）</div>
+          <div class="t-caption">难度 3 · 用时 65 秒 · 同日重复：否 · 来源：mathcheck 自动判分</div>
+          <div class="row">
+            <a href="p20-result-regrade.html" class="btn btn--secondary grow">查看作答详情</a>
+            <button type="button" class="btn btn--neutral" data-open="p09-correct-modal">修正知识点</button>
+          </div>
+        </article>
+
+        <article id="p09-ev-2" class="card stack stack--sm">
+          <div class="row row--between">
+            <span class="tag tag--pending">答错</span>
+            <span class="t-caption">2026-12-01 20:15</span>
+          </div>
+          <div class="t-body">拍照错题 · 2.3 ÷ 4.9（保留两位小数）· 主知识点（权重 1.0）</div>
+          <div class="t-caption">难度 3 · 重复错题组第 2 次 · 来源：家长已确认入库</div>
+          <div class="row">
+            <button type="button" class="btn btn--secondary grow" data-toast="跳转 P-S03 错题详情家长视图（/p/mistakes/m-101）">查看错题详情</button>
+            <button type="button" class="btn btn--neutral" data-open="p09-correct-modal">修正知识点</button>
+          </div>
+        </article>
+      </section>
+    </div>
+
+    <!-- 待评估状态（empty / unassessed） -->
+    <div data-state="empty" class="stack">
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <div>
+            <h2 class="card__title">多边形面积 · 组合图形面积</h2>
+            <p class="t-hint">MATH-5A-U6-05 · 五上数学第六单元</p>
+          </div>
+          <span class="tag mastery--unassessed">待评估</span>
+        </div>
+        <div class="row row--between">
+          <span class="t-num">— 分</span>
+          <span class="tag tag--fact">可信度：0.00（待积累）</span>
+        </div>
+      </section>
+      <div class="empty">
+        <div class="empty__icon"><svg class="icon" aria-hidden="true"><use href="#i-book"></use></svg></div>
+        <h2 class="empty__title">尚无有效作答证据</h2>
+        <p class="empty__desc">已到达该单元教学进度，但还没有相关练习或错题记录。布置专项练习后即可开始评估。</p>
+      </div>
+    </div>
+
+    <!-- 未学习状态（unlearned） -->
+    <div data-state="unlearned" class="stack">
+      <div class="alert">
+        <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+        <div class="alert__body">
+          <div class="alert__title">尚未到达当前教学进度</div>
+          当前孩子进度停留在第六单元；未学习知识点不计入薄弱点排行与掌握率分母。
+        </div>
+      </div>
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <div>
+            <h2 class="card__title">数学广角 · 植树问题</h2>
+            <p class="t-hint">MATH-5A-U7-01 · 五上数学第七单元</p>
+          </div>
+          <span class="tag mastery--unlearned">未学习</span>
+        </div>
+        <p class="t-caption">若学校已学到该单元，可在孩子档案中更新当前单元进度。</p>
+        <button type="button" class="btn btn--secondary" data-toast="跳转 P-P17 孩子档案修改当前单元">更新教学进度</button>
+      </section>
+    </div>
+
+    <!-- 熟练状态（proficient） -->
+    <div data-state="proficient" class="stack">
+      <section class="card stack stack--sm">
+        <div class="row row--between">
+          <div>
+            <h2 class="card__title">小数乘法 · 小数乘小数</h2>
+            <p class="t-hint">MATH-5A-U1-02 · 五上数学第一单元</p>
+          </div>
+          <span class="tag mastery--proficient">熟练</span>
+        </div>
+        <div class="row row--between" style="align-items: baseline;">
+          <div class="row" style="align-items: baseline;">
+            <span class="t-num t-num--xl">92</span>
+            <span class="t-caption">/ 100 分</span>
+          </div>
+          <span class="tag tag--success">可信度：高（0.91）</span>
+        </div>
+        <div class="meter"><span class="meter__bar meter__bar--proficient" style="width: 92%;"></span></div>
+        <div class="row">
+          <span class="tag tag--success">分数 ≥ 85 ✓</span>
+          <span class="tag tag--success">有效作答 7 次 ≥ 3 ✓</span>
+          <span class="tag tag--success">连续独立正确 4 次 ≥ 2 ✓</span>
+          <span class="tag tag--success">变式独立正确 ✓</span>
+        </div>
+        <p class="t-hint">参数版本：mastery-20261204-1 · 已进入低频抽查维护</p>
+      </section>
+    </div>
+
+    <!-- 加载中 -->
+    <div data-state="loading" class="stack">
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text skeleton--w60"></span>
+        <span class="skeleton skeleton--text"></span>
+      </div>
+      <div class="card"><span class="skeleton skeleton--block"></span></div>
+      <div class="card stack stack--sm">
+        <span class="skeleton skeleton--title"></span>
+        <span class="skeleton skeleton--text"></span>
+        <span class="skeleton skeleton--text skeleton--w80"></span>
+      </div>
+    </div>
+
+    <!-- 请求失败 -->
+    <div data-state="error" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"></use></svg></div>
+      <h2 class="error-block__title">掌握度详情加载失败</h2>
+      <p class="error-block__desc">无法获取当前知识点的评估与证据记录，请重试。</p>
+      <p class="error-block__code">请求编号：REQ-20261205-P09B</p>
+      <div class="error-block__action">
+        <button type="button" class="btn btn--primary" data-toast="重新请求掌握度详情">重试</button>
+      </div>
+    </div>
+
+    <!-- 无权限 -->
+    <div data-state="forbidden" class="error-block">
+      <div class="error-block__icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg></div>
+      <h2 class="error-block__title">无权限查看掌握度详情</h2>
+      <p class="error-block__desc">仅监护家长可查看完整分数、评估因素依据与证据重放记录。</p>
+      <div class="error-block__action">
+        <a href="p07-dashboard.html" class="btn btn--secondary">返回学情</a>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部固定操作栏 -->
+  <div data-state="default empty proficient unlearned offline" class="actionbar">
+    <button type="button" class="btn btn--primary" data-toast="跳转 P-P11：/p/practice/new?kp_codes=MATH-5A-U3-04">布置专项练习</button>
+    <a href="p12-print-compose.html" class="btn btn--secondary">组卷打印</a>
+  </div>
+
+  <!-- 修正知识点弹窗（点击“修正知识点”打开） -->
+  <div id="p09-correct-modal" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-labelledby="p09-correct-title">
+      <h2 id="p09-correct-title" class="modal__title">修正证据归属知识点</h2>
+      <div class="modal__body">
+        <p>修改后将按原发生时间迁移证据并触发受影响知识点的后台重放重算。</p>
+        <div class="field">
+          <label class="field__label" for="p09-kp-select">主知识点<span class="req">*</span></label>
+          <select id="p09-kp-select" class="select">
+            <option>MATH-5A-U3-04 商的近似数</option>
+            <option>MATH-5A-U3-03 一个数除以小数</option>
+            <option>MATH-5A-U3-05 循环小数</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="p09-kp-reason">更正原因<span class="req">*</span></label>
+          <input id="p09-kp-reason" class="input" type="text" placeholder="例如：该题主要考查除数是小数的竖式转化">
+        </div>
+      </div>
+      <div class="modal__actions">
+        <button type="button" class="btn btn--neutral" data-close="p09-correct-modal">取消</button>
+        <button type="button" class="btn btn--primary" data-close="p09-correct-modal" data-toast="已提交更正（POST .../corrections），后台重放中">确认修正</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
